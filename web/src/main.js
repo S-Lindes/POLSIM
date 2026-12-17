@@ -1,0 +1,104 @@
+import { supabase } from './supabase.js';
+import { el } from './util.js';
+import { pantallaAcceso } from './pantallas/acceso.js';
+import { pantallaPais } from './pantallas/pais.js';
+import { pantallaPersonaje } from './pantallas/personaje.js';
+import { pantallaTest } from './pantallas/test.js';
+import { pantallaPeriodico } from './pantallas/periodico.js';
+import { pantallaPanel } from './pantallas/panel.js';
+
+const app = document.getElementById('app');
+const cabeceraDerecha = document.getElementById('cabecera-derecha');
+
+/** Estado de la partida del jugador en este navegador. */
+const estado = {
+  sesion: null,
+  personaje: null,
+  paisElegido: null, // código del país elegido antes de crear el personaje
+  testHecho: false,  // provisional, hasta que exista el test ideológico
+};
+
+/** Cambia la pantalla visible. */
+function mostrar(nodo) {
+  app.replaceChildren(nodo);
+  window.scrollTo(0, 0);
+}
+
+function pintarCabecera() {
+  cabeceraDerecha.replaceChildren();
+  if (!estado.sesion) return;
+  const nombre = estado.personaje
+    ? `${estado.personaje.nombre} ${estado.personaje.apellidos}`
+    : estado.sesion.user.email;
+  cabeceraDerecha.append(
+    el('span', { class: 'cabecera-usuario' }, nombre),
+    el('button', { class: 'boton-enlace', onclick: cerrarSesion }, 'Salir'),
+  );
+}
+
+async function cerrarSesion() {
+  await supabase.auth.signOut();
+}
+
+async function cargarPersonaje() {
+  const { data, error } = await supabase.from('personajes').select('*').maybeSingle();
+  if (error) throw error;
+  estado.personaje = data;
+}
+
+/** Decide qué pantalla toca según el progreso del jugador. */
+export async function avanzar() {
+  try {
+    if (!estado.sesion) {
+      estado.personaje = null;
+      pintarCabecera();
+      return mostrar(pantallaAcceso());
+    }
+
+    await cargarPersonaje();
+    pintarCabecera();
+
+    if (!estado.personaje) {
+      if (!estado.paisElegido) {
+        return mostrar(await pantallaPais((codigo) => { estado.paisElegido = codigo; avanzar(); }));
+      }
+      return mostrar(await pantallaPersonaje(estado.paisElegido, {
+        alCrear: () => avanzar(),
+        alVolver: () => { estado.paisElegido = null; avanzar(); },
+      }));
+    }
+
+    if (!estado.personaje.bienvenida_vista) {
+      if (!estado.testHecho) {
+        return mostrar(pantallaTest(() => { estado.testHecho = true; avanzar(); }));
+      }
+      return mostrar(await pantallaPeriodico(async () => {
+        await supabase.rpc('marcar_bienvenida_vista');
+        avanzar();
+      }));
+    }
+
+    return mostrar(await pantallaPanel(estado.personaje));
+  } catch (error) {
+    console.error(error);
+    mostrar(el('section', { class: 'tarjeta' },
+      el('h2', {}, 'Algo ha fallado'),
+      el('p', {}, 'No se ha podido cargar el juego. Comprueba tu conexión y vuelve a intentarlo.'),
+      el('p', { class: 'nota' }, error.message || String(error)),
+      el('button', { class: 'boton', onclick: () => avanzar() }, 'Reintentar'),
+    ));
+  }
+}
+
+// Arranque: escuchar cambios de sesión (entrar / salir / confirmar email).
+let ultimoUsuario;
+supabase.auth.onAuthStateChange((_evento, sesion) => {
+  estado.sesion = sesion;
+  const usuario = sesion?.user?.id ?? null;
+  if (usuario === ultimoUsuario) return; // refresco de token: no hace falta repintar
+  ultimoUsuario = usuario;
+  estado.paisElegido = null;
+  estado.testHecho = false;
+  // Fuera del callback para no bloquear el cliente de Supabase.
+  setTimeout(avanzar, 0);
+});

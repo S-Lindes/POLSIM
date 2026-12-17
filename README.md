@@ -22,6 +22,17 @@ el turno se resuelve automáticamente a una hora fija. Habrá eventos puntuales 
 3. `git commit` + `git push` a `main`.
 4. Cloudflare Pages publica la web automáticamente; los cambios de base de datos y funciones se despliegan con la CLI de Supabase.
 
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm install` | Instala las dependencias (solo la primera vez) |
+| `npm run dev` | Arranca el juego en local en http://localhost:5173 |
+| `npm run build` | Genera la versión publicable en `dist/` |
+| `npx supabase migration new <nombre>` | Crea un archivo de migración nuevo |
+| `npx supabase db push --remote` | Aplica las migraciones pendientes a la base de datos de Supabase |
+
 ## Estado
 
-En preparación: aún no hay código del juego.
+**v0.1 en construcción.** Hecho: cuentas, elección de país, creación de personaje, periódico de
+bienvenida y panel del jugador. Pendiente: test ideológico, partidos, avales, campaña y elecciones.
