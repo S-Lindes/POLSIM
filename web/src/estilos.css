@@ -86,6 +86,35 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .formulario .boton { margin-top: 1rem; }
 .error { color: var(--acento); background: #fbe9e7; padding: .6rem .8rem; border-radius: var(--radio); margin: .6rem 0 0; }
 .aviso { color: var(--exito); background: #e8f1ea; padding: .6rem .8rem; border-radius: var(--radio); margin: .6rem 0 0; }
+.formulario-contenedor { padding: 0; }
+.formulario-contenedor .formulario { padding: 1.5rem; max-width: none; }
+.formulario .ayuda { margin: 0; font-size: .8rem; }
+
+/* Contraseña con botón "Mostrar" */
+.campo-clave { position: relative; display: flex; }
+.campo-clave input { flex: 1; padding-right: 5.5rem; }
+.boton-ojo {
+  position: absolute; right: .35rem; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; cursor: pointer; padding: .3rem .5rem;
+  color: var(--acento); font: 600 .8rem var(--sans); border-radius: var(--radio);
+}
+.boton-ojo:hover { background: rgba(140, 28, 19, .08); }
+.boton-ojo:focus-visible { outline: 2px solid var(--acento); }
+
+.requisitos { list-style: none; padding: 0; margin: .4rem 0 0; font-size: .85rem; color: var(--tinta-suave); display: grid; gap: .1rem; }
+.requisitos .cumple { color: var(--exito); font-weight: 600; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Google */
+.boton-google {
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  background: #fff; color: var(--tinta); border: 1px solid var(--linea); margin-top: .3rem;
+}
+.boton-google:hover:not(:disabled) { background: #f6f6f6; }
+.logo-google { font: 700 1.1rem var(--sans); color: #4285f4; }
+.separador { display: flex; align-items: center; gap: .6rem; color: var(--tinta-suave); font-size: .85rem; margin: .8rem 0 0; }
+.separador::before, .separador::after { content: ''; flex: 1; border-top: 1px solid var(--linea); }
+
 .detalle-ocupacion { border-left: 3px solid var(--acento); padding: .4rem 0 .1rem .8rem; margin-top: .5rem; }
 .detalle-ocupacion .nota { margin-bottom: .3rem; }
 

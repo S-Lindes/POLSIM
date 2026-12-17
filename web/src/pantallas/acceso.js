@@ -1,65 +1,175 @@
 import { supabase, mensajeError } from '../supabase.js';
 import { el, mostrarError } from '../util.js';
 
+/** Requisitos de la contraseña al crear cuenta. */
+const REQUISITOS = [
+  { texto: '8 o más caracteres', ok: (c) => [...c].length >= 8 },
+  { texto: 'Un número', ok: (c) => /\p{N}/u.test(c) },
+  { texto: 'Una mayúscula', ok: (c) => /\p{Lu}/u.test(c) },
+  { texto: 'Un símbolo (por ejemplo ! ? @ # $ % & *)', ok: (c) => /[^\p{L}\p{N}\s]/u.test(c) },
+];
+export const claveValida = (c) => REQUISITOS.every((r) => r.ok(c));
+
+/** Formato de nombre de usuario (igual que en la base de datos). */
+export const USUARIO_PATRON = /^[\p{L}\p{N}_.]{3,20}$/u;
+
+/** Campo de contraseña con botón para mostrarla u ocultarla. */
+function campoClave(id, autocomplete) {
+  const input = el('input', { type: 'password', id, autocomplete, required: true });
+  const boton = el('button', {
+    type: 'button', class: 'boton-ojo', 'aria-label': 'Mostrar contraseña', 'aria-pressed': 'false',
+    onclick: () => {
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      boton.textContent = visible ? 'Ocultar' : 'Mostrar';
+      boton.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      boton.setAttribute('aria-pressed', String(visible));
+    },
+  }, 'Mostrar');
+  return { input, nodo: el('div', { class: 'campo-clave' }, input, boton) };
+}
+
 /** Pantalla de inicio de sesión y registro. */
 export function pantallaAcceso() {
   let modo = 'entrar'; // 'entrar' | 'registro'
 
-  const titulo = el('h2', {});
-  const email = el('input', { type: 'email', id: 'email', autocomplete: 'email', required: true });
-  const clave = el('input', { type: 'password', id: 'clave', minlength: '6', required: true });
-  const error = el('p', { class: 'error', role: 'alert', hidden: true });
-  const aviso = el('p', { class: 'aviso', hidden: true });
-  const enviar = el('button', { class: 'boton', type: 'submit' });
-  const cambiar = el('button', { class: 'boton-enlace', type: 'button', onclick: alternar });
-  const pregunta = el('span', {});
+  const contenedor = el('div', { class: 'tarjeta formulario-contenedor' });
 
   function pintar() {
-    const registro = modo === 'registro';
-    titulo.textContent = registro ? 'Crear cuenta' : 'Iniciar sesión';
-    enviar.textContent = registro ? 'Crear cuenta' : 'Entrar';
-    pregunta.textContent = registro ? '¿Ya tienes cuenta? ' : '¿Es tu primera vez? ';
-    cambiar.textContent = registro ? 'Inicia sesión' : 'Crea una cuenta';
-    clave.autocomplete = registro ? 'new-password' : 'current-password';
-    mostrarError(error, '');
-    aviso.hidden = true;
+    contenedor.replaceChildren(modo === 'entrar' ? formularioEntrar() : formularioRegistro());
+  }
+  function cambiarA(nuevo) { modo = nuevo; pintar(); }
+
+  // ----------------------------------------------------------- Google
+  function botonGoogle() {
+    const error = el('p', { class: 'error', role: 'alert', hidden: true });
+    const boton = el('button', {
+      type: 'button', class: 'boton boton-google',
+      onclick: async () => {
+        mostrarError(error, '');
+        const { error: err } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin },
+        });
+        if (err) {
+          mostrarError(error, /not enabled|unsupported provider/i.test(err.message)
+            ? 'El acceso con Google todavía no está activado.'
+            : mensajeError(err));
+        }
+      },
+    }, el('span', { class: 'logo-google', 'aria-hidden': 'true' }, 'G'), 'Continuar con Google');
+    return [boton, error, el('div', { class: 'separador' }, el('span', {}, 'o'))];
   }
 
-  function alternar() {
-    modo = modo === 'entrar' ? 'registro' : 'entrar';
-    pintar();
+  // ----------------------------------------------------------- Entrar
+  function formularioEntrar() {
+    const ident = el('input', { id: 'ident', autocomplete: 'username', required: true,
+      placeholder: 'tu@email.com  o  Usuario#123' });
+    const clave = campoClave('clave', 'current-password');
+    const error = el('p', { class: 'error', role: 'alert', hidden: true });
+    const enviar = el('button', { class: 'boton', type: 'submit' }, 'Entrar');
+
+    async function alEnviar(e) {
+      e.preventDefault();
+      mostrarError(error, '');
+      enviar.disabled = true;
+      try {
+        let email = ident.value.trim();
+        if (!email.includes('@')) {
+          // Es un nombre de usuario: pedir al servidor el email (solo si la contraseña es correcta)
+          const { data, error: err } = await supabase.rpc('email_para_login', {
+            p_identificador: email, p_clave: clave.input.value,
+          });
+          if (err) throw err;
+          if (!data.ok) return mostrarError(error, data.error);
+          email = data.email;
+        }
+        const { error: err } = await supabase.auth.signInWithPassword({ email, password: clave.input.value });
+        if (err) throw err;
+        // main.js cambia de pantalla al detectar la sesión.
+      } catch (err) {
+        mostrarError(error, mensajeError(err));
+      } finally {
+        enviar.disabled = false;
+      }
+    }
+
+    return el('form', { class: 'formulario', onsubmit: alEnviar },
+      el('h2', {}, 'Iniciar sesión'),
+      ...botonGoogle(),
+      el('label', { for: 'ident' }, 'Email o nombre de usuario'), ident,
+      el('label', { for: 'clave' }, 'Contraseña'), clave.nodo,
+      error,
+      enviar,
+      el('p', { class: 'nota' }, '¿Es tu primera vez? ',
+        el('button', { class: 'boton-enlace', type: 'button', onclick: () => cambiarA('registro') }, 'Crea una cuenta')),
+    );
   }
 
-  async function alEnviar(e) {
-    e.preventDefault();
-    mostrarError(error, '');
-    aviso.hidden = true;
-    enviar.disabled = true;
-    try {
-      if (modo === 'registro') {
+  // ----------------------------------------------------------- Registro
+  function formularioRegistro() {
+    const usuario = el('input', { id: 'usuario', maxlength: '20', autocomplete: 'nickname', required: true });
+    const email = el('input', { type: 'email', id: 'email', autocomplete: 'email', required: true });
+    const clave = campoClave('clave', 'new-password');
+    const lista = el('ul', { class: 'requisitos', 'aria-live': 'polite' });
+    const error = el('p', { class: 'error', role: 'alert', hidden: true });
+    const aviso = el('p', { class: 'aviso', hidden: true });
+    const enviar = el('button', { class: 'boton', type: 'submit' }, 'Crear cuenta');
+
+    function pintarRequisitos() {
+      const c = clave.input.value;
+      lista.replaceChildren(...REQUISITOS.map((r) => {
+        const ok = r.ok(c);
+        return el('li', { class: ok ? 'cumple' : '' }, el('span', { 'aria-hidden': 'true' }, ok ? '✓ ' : '• '),
+          r.texto, el('span', { class: 'solo-lector' }, ok ? ' (cumplido)' : ' (pendiente)'));
+      }));
+    }
+    clave.input.addEventListener('input', pintarRequisitos);
+    pintarRequisitos();
+
+    async function alEnviar(e) {
+      e.preventDefault();
+      mostrarError(error, '');
+      aviso.hidden = true;
+      const nombre = usuario.value.trim();
+      if (!USUARIO_PATRON.test(nombre)) {
+        return mostrarError(error, 'El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números, "_" o ".".');
+      }
+      if (!claveValida(clave.input.value)) {
+        return mostrarError(error, 'La contraseña no cumple todos los requisitos.');
+      }
+      enviar.disabled = true;
+      try {
         const { data, error: err } = await supabase.auth.signUp({
           email: email.value.trim(),
-          password: clave.value,
-          options: { emailRedirectTo: window.location.origin },
+          password: clave.input.value,
+          options: { data: { usuario: nombre }, emailRedirectTo: window.location.origin },
         });
         if (err) throw err;
         if (!data.session) {
-          aviso.textContent = 'Te hemos enviado un email para confirmar tu cuenta. Ábrelo y vuelve aquí.';
+          aviso.textContent = 'Te hemos enviado un email para confirmar tu cuenta. Ábrelo en este mismo ordenador y volverás aquí.';
           aviso.hidden = false;
         }
-      } else {
-        const { error: err } = await supabase.auth.signInWithPassword({
-          email: email.value.trim(),
-          password: clave.value,
-        });
-        if (err) throw err;
+      } catch (err) {
+        mostrarError(error, mensajeError(err));
+      } finally {
+        enviar.disabled = false;
       }
-      // Si hay sesión, main.js cambia de pantalla automáticamente.
-    } catch (err) {
-      mostrarError(error, mensajeError(err));
-    } finally {
-      enviar.disabled = false;
     }
+
+    return el('form', { class: 'formulario', onsubmit: alEnviar },
+      el('h2', {}, 'Crear cuenta'),
+      ...botonGoogle(),
+      el('label', { for: 'usuario' }, 'Nombre de usuario'), usuario,
+      el('p', { class: 'nota ayuda' }, 'Puede repetirse: te identificará tu número de jugador (por ejemplo, Sergio#0).'),
+      el('label', { for: 'email' }, 'Email'), email,
+      el('label', { for: 'clave' }, 'Contraseña'), clave.nodo,
+      lista,
+      error, aviso,
+      enviar,
+      el('p', { class: 'nota' }, '¿Ya tienes cuenta? ',
+        el('button', { class: 'boton-enlace', type: 'button', onclick: () => cambiarA('entrar') }, 'Inicia sesión')),
+    );
   }
 
   pintar();
@@ -70,13 +180,6 @@ export function pantallaAcceso() {
       el('h1', {}, 'La dictadura ha caído.', el('br'), 'Ahora gobierna el pueblo.'),
       el('p', {}, 'POLSIM es un simulador político por turnos diarios. Crea tu personaje, funda un partido o únete a uno, haz campaña y lucha por un escaño en las primeras Cortes Constituyentes de Astoria. O quédate en casa y sufre lo que decidan los demás.'),
     ),
-    el('form', { class: 'tarjeta formulario', onsubmit: alEnviar },
-      titulo,
-      el('label', { for: 'email' }, 'Email'), email,
-      el('label', { for: 'clave' }, 'Contraseña'), clave,
-      error, aviso,
-      enviar,
-      el('p', { class: 'nota' }, pregunta, cambiar),
-    ),
+    contenedor,
   );
 }

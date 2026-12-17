@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js';
 import { el } from './util.js';
 import { pantallaAcceso } from './pantallas/acceso.js';
+import { pantallaUsuario } from './pantallas/usuario.js';
 import { pantallaPais } from './pantallas/pais.js';
 import { pantallaPersonaje } from './pantallas/personaje.js';
 import { pantallaTest } from './pantallas/test.js';
@@ -13,6 +14,7 @@ const cabeceraDerecha = document.getElementById('cabecera-derecha');
 /** Estado de la partida del jugador en este navegador. */
 const estado = {
   sesion: null,
+  perfil: null,      // { numero, usuario }
   personaje: null,
   paisElegido: null, // código del país elegido antes de crear el personaje
   testHecho: false,  // provisional, hasta que exista el test ideológico
@@ -27,11 +29,11 @@ function mostrar(nodo) {
 function pintarCabecera() {
   cabeceraDerecha.replaceChildren();
   if (!estado.sesion) return;
-  const nombre = estado.personaje
-    ? `${estado.personaje.nombre} ${estado.personaje.apellidos}`
+  const etiqueta = estado.perfil?.usuario
+    ? `${estado.perfil.usuario}#${estado.perfil.numero}`
     : estado.sesion.user.email;
   cabeceraDerecha.append(
-    el('span', { class: 'cabecera-usuario' }, nombre),
+    el('span', { class: 'cabecera-usuario' }, etiqueta),
     el('button', { class: 'boton-enlace', onclick: cerrarSesion }, 'Salir'),
   );
 }
@@ -40,23 +42,36 @@ async function cerrarSesion() {
   await supabase.auth.signOut();
 }
 
-async function cargarPersonaje() {
-  const { data, error } = await supabase.from('personajes').select('*').maybeSingle();
-  if (error) throw error;
-  estado.personaje = data;
+async function cargarDatos() {
+  const [perfil, personaje] = await Promise.all([
+    supabase.from('perfiles').select('numero, usuario').maybeSingle(),
+    supabase.from('personajes').select('*').maybeSingle(),
+  ]);
+  if (perfil.error) throw perfil.error;
+  if (personaje.error) throw personaje.error;
+  estado.perfil = perfil.data;
+  estado.personaje = personaje.data;
 }
 
 /** Decide qué pantalla toca según el progreso del jugador. */
 export async function avanzar() {
   try {
     if (!estado.sesion) {
+      estado.perfil = null;
       estado.personaje = null;
       pintarCabecera();
       return mostrar(pantallaAcceso());
     }
 
-    await cargarPersonaje();
+    await cargarDatos();
     pintarCabecera();
+
+    if (!estado.perfil) {
+      throw new Error('Tu cuenta no tiene perfil de jugador. Sal y vuelve a entrar; si sigue pasando, avisa al administrador.');
+    }
+    if (!estado.perfil.usuario) {
+      return mostrar(pantallaUsuario(estado.perfil, () => avanzar()));
+    }
 
     if (!estado.personaje) {
       if (!estado.paisElegido) {
