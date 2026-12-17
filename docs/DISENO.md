@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.4**.
+> Estado: **borrador v0.5**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -70,6 +70,50 @@ diputado, líder de partido, ministro, presidente del Congreso o presidente de l
 ### 3.1 Calendario semanal ⏳
 La propuesta inicial (lunes pleno, martes campaña…) **no vale**. Se definirá más adelante.
 
+### 3.2 Entrada al juego ✅
+Lo que ve un jugador nuevo, en este orden:
+
+1. **Iniciar sesión o crear cuenta.**
+2. **Elegir país.** De momento solo existe **Astoria**, pero la pantalla ya está pensada para
+   varios países.
+3. **Creación de personaje (básica):**
+   - Nombre y apellidos.
+   - Edad.
+   - Ocupación.
+4. **Periódico de bienvenida:** una portada que habla de **las primeras elecciones libres** de
+   Astoria. Ahí empieza el juego.
+5. A partir de aquí el jugador decide: **unirse a un partido, fundar uno o quedarse como
+   ciudadano**. Lo que se puede hacer dentro de un partido se definirá más adelante ⏳.
+
+❓ **Dudas sobre el personaje:**
+- ¿El jugador tiene **ideología propia** en los 3 ejes (p. ej. respondiendo unas preguntas al
+  crear el personaje), o solo la tienen los partidos?
+- **Edad:** 🟡 entre 18 y 80 años (para poder votar). ¿Tiene efectos en el juego?
+- **Ocupación:** ¿texto libre o una lista cerrada (abogado, profesor, empresario, obrero,
+  militar retirado…)? 🟡 Propuesta: lista cerrada, y que la ocupación decida el **patrimonio e
+  influencia iniciales** (un empresario empieza con más patrimonio; un sindicalista, con más
+  influencia).
+- ¿Un mismo jugador puede tener **un solo personaje** por país? 🟡 Propuesta: sí, uno.
+
+**Jugadores que llegan más tarde:** siguen los mismos pasos. El periódico de bienvenida mostrará
+la portada del día en lugar de la de las primeras elecciones.
+
+### 3.3 La primera semana: el año de la transición ✅
+- Entre la apertura del juego y las **elecciones constituyentes** pasa **una semana real**
+  (un año de juego), con Astoria gobernada por el Directorio.
+- 🟡 Propuesta de calendario de esa semana (pendiente del calendario general):
+
+| Día | Qué pasa |
+|---|---|
+| Lunes–Miércoles | Registro de jugadores, creación de personajes, fundación de partidos y afiliaciones. Campaña libre. |
+| Jueves | **Primarias** en los partidos con más de un afiliado (los afiliados votan a su líder). |
+| Viernes | El líder elabora la lista. **Cierre de listas a las 23:59.** |
+| Sábado | Último día de campaña. |
+| Domingo | **Jornada electoral**: votan jugadores y ciudadanos IA. Resultados a las 00:00 del lunes. |
+
+- ❓ En un partido recién fundado, ¿el **fundador es líder provisional** hasta las primarias?
+- ❓ ¿Hace falta un **mínimo de afiliados** para presentarse a las elecciones?
+
 ---
 
 ## 4. Ideología: tres ejes ✅
@@ -111,13 +155,20 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
 |---|---|---|
 | Ciudadano | Por defecto | Votar en elecciones, protestar, opinar, afiliarse |
 | Afiliado | Unirse a un partido | Votar en primarias, entrar en listas, hacer campaña |
-| Fundador / líder de partido | Fundar un partido o ganar primarias | Fijar programa y posición en los 3 ejes, ordenar listas, negociar pactos |
+| Fundador / líder de partido | Fundar un partido; el líder se elige en **primarias** antes de cada elección general | Fijar programa y posición en los 3 ejes, **elaborar la lista electoral**, negociar pactos |
 | Alcalde | Elecciones municipales | Gestionar su ciudad |
 | Diputado | Salir elegido en las listas | Votar y proponer leyes, control al gobierno |
 | Presidente del Congreso | Votación de los diputados | Fijar el orden del día y moderar el pleno |
 | Presidente de la República (y del Gobierno) | **Investidura** en el Congreso | Jefe de Estado y de Gobierno: nombrar ministros, dirigir el gobierno |
 | Ministro | Nombramiento del presidente | Gestionar su ministerio |
 
+- ✅ **Listas electorales:** las elabora el **líder del partido**. Una vez cerradas, no se pueden
+  cambiar hasta la siguiente legislatura.
+- ✅ **Quien llega con la legislatura empezada** puede afiliarse o fundar un partido, pero **no
+  puede entrar en el Congreso** hasta las siguientes elecciones.
+- ❓ Si un diputado jugador **deja el escaño** (dimite, es expulsado…), ¿quién lo sustituye? 🟡
+  Propuesta: el siguiente jugador de la lista que no salió elegido; si no queda nadie, un
+  diputado IA.
 - ✅ **Inactividad:** de momento **no se pierde el cargo** por no conectarse. ⏳ Se revisará.
 - 🟡 Si un diputado no vota, se considera abstención (o la postura del partido, a decidir).
 
@@ -226,7 +277,11 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 ## 14. Preguntas abiertas
 
 1. 🟡 **Censo electoral** ≈ 78 % de la población; **sin umbral** mínimo. (§7, §7.1)
-2. ⏳ **Circunscripciones** y reparto territorial. (§7)
-3. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
-4. ⏳ **Calendario semanal.**
-5. ⏳ **Inactividad.**
+2. ❓ **Personaje:** ¿ideología propia?, ¿la edad tiene efectos?, ¿ocupación libre o de lista?, ¿un personaje por jugador? (§3.2)
+3. ❓ **Primera semana:** calendario propuesto, líder provisional, mínimo de afiliados. (§3.3)
+4. ❓ **Sustitución** de diputados que dejan el escaño. (§6)
+5. ⏳ **Circunscripciones** y reparto territorial. (§7)
+6. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
+7. ⏳ **Calendario semanal.**
+8. ⏳ **Inactividad.**
+9. ⏳ **Qué se hace dentro de un partido.**
