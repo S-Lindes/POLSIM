@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.9**.
+> Estado: **borrador v0.10**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -112,19 +112,17 @@ Todas las elecciones generales, empezando por las constituyentes, siguen este es
 | Jueves | **Primarias**: los afiliados eligen a su líder. |
 | Viernes | El líder elabora la lista y el partido se **inscribe en la Junta Electoral** con sus avales. Cierre a las 23:59. |
 | Sábado | **Campaña electoral.** |
-| Domingo | **Campaña** y **jornada de reflexión**, y **elecciones**. ❓ Ver duda abajo. |
+| Domingo | **Jornada electoral** (horario abajo). |
 
-- ✅ **Escrutinio:** empieza el domingo a las **21:00 (hora de Madrid)** y dura **1 hora**. Los
-  resultados van apareciendo poco a poco hasta completarse a las 22:00 (noche electoral en
-  directo).
-- 🟡 Las urnas (votación de los jugadores) cierran a las 21:00, cuando empieza el escrutinio.
+**Horario del domingo electoral** ✅ (hora de Madrid):
 
-❓ **Duda sobre el domingo:** el domingo es a la vez día de campaña, de reflexión y de votación.
-Propuesta de horario:
-  - 00:00–?? campaña;
-  - ??–21:00 jornada de reflexión y votación (sin campaña);
-  - 21:00–22:00 escrutinio.
-  ¿O la campaña es solo el sábado y el domingo entero es reflexión y votación?
+| Hora | Qué pasa |
+|---|---|
+| 00:00–08:00 | Último tramo de **campaña**. |
+| 08:00–19:00 | **Votación** (abren y cierran las urnas). |
+| 19:00–21:00 | **Jornada de reflexión**: no se permite campaña. |
+| 21:00–22:00 | **Escrutinio** en directo: los resultados van apareciendo poco a poco. |
+| 22:00 | **Resultado definitivo.** |
 
 ### 3.5 Ocupaciones ✅ (provisional)
 Lista cerrada. Cada ocupación da un nivel inicial de **influencia** y **patrimonio**. Los niveles
@@ -221,13 +219,12 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
 - Los ciudadanos IA votan según su cercanía en los 3 ejes a cada partido, la popularidad, las
   campañas, los escándalos y la gestión. Por eso **la forma principal de ganar elecciones es
   convencer a la población IA**, no solo a los demás jugadores.
-- ✅ **Población de Astoria: 1 219 478 habitantes.**
+- ✅ **Población de Astoria: 1 283 327 habitantes** (suma de sus circunscripciones, §7.6).
 - ✅ **Censo electoral:** votan los mayores de 18 años, que son el **85 %** de la población
-  (≈ **1 036 556 electores**).
+  (**1 090 828 electores**).
 - 🟡 Los electores IA se simulan **por grupos sociales** (cuántas personas hay en cada grupo y cómo
   votan), no persona a persona.
-- ✅ Hay **varias circunscripciones**. Cada partido decide **en cuáles se presenta**.
-- ⏳ El número de circunscripciones, su población y sus escaños se definirán más adelante.
+- ✅ Hay **6 circunscripciones** (§7.6). Cada partido decide **en cuáles se presenta**.
 
 ### 7.1 Ley electoral ✅
 - **Fija para siempre:** la Constitución **no puede cambiarla**.
@@ -246,7 +243,7 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
 - Para presentarse en una circunscripción, un partido necesita avales de **al menos el 1 % de los
   electores de esa circunscripción**.
 - Si quiere presentarse en **todas**, tiene que recoger avales en **todas**. En total, el 1 % del
-  censo nacional son unos **10 366 avales**.
+  censo nacional son **10 912 avales**.
 - Los avales **no se piden directamente**: salen de dos cosas:
   1. **La popularidad** del partido en esa circunscripción.
   2. **La capacidad logística**: el dinero que el partido gasta en desplegar gente que recoja
@@ -288,47 +285,42 @@ El voto de los ciudadanos IA depende de:
 3. **Voto útil:** si hay dos partidos parecidos, el ciudadano IA suele inclinarse por el que tiene
    **más posibilidades** de conseguir escaño.
 
-### 7.6 Circunscripciones 🟡 (propuesta)
-Astoria se divide en **7 circunscripciones**. Los 52 escaños se reparten según la población
-(método del resto mayor). Los electores son el 85 % de la población y los avales, el 1 % de
-los electores.
+### 7.6 Circunscripciones ✅
+**Astoria es una isla**: no tiene fronteras terrestres. Se divide en **6 circunscripciones**.
+Los 52 escaños se reparten según la población (método del resto mayor; con Sainte-Laguë sale
+exactamente igual). Los electores son el 85 % de la población y los avales, el 1 % de los
+electores (redondeado hacia arriba).
 
-| Circunscripción | Población | Electores | Escaños | Avales necesarios | % aprox. para 1 escaño |
-|---|---:|---:|---:|---:|---:|
-| **Aurelia** (capital) | 318 642 | 270 846 | 14 | 2 709 | ~3,6 % |
-| **Ferrania** | 221 305 | 188 109 | 9 | 1 882 | ~5,6 % |
-| **Puerto Salvia** | 176 918 | 150 380 | 7 | 1 504 | ~7,1 % |
-| **Campos de Oria** | 162 447 | 138 080 | 7 | 1 381 | ~7,1 % |
-| **Lirena** | 131 276 | 111 585 | 6 | 1 116 | ~8,3 % |
-| **Montealto** | 118 530 | 100 751 | 5 | 1 008 | ~10 % |
-| **Las Marcas** | 90 360 | 76 806 | 4 | 769 | ~12,5 % |
-| **Total** | **1 219 478** | **1 036 557** | **52** | **10 369** | |
+| Circunscripción | Carácter | Población | Electores | Escaños | Avales | % aprox. para 1 escaño |
+|---|---|---:|---:|---:|---:|---:|
+| **Alcácer** | Capital, cosmopolita, industrial, administración y clases medias urbanas | 627 299 | 533 204 | 25 | 5 333 | ~2 % |
+| **Aldama** | Agricultura, ganadería y pequeña industria | 215 892 | 183 508 | 9 | 1 836 | ~5,6 % |
+| **Silves** | Turística, agricultura y ganadería, históricamente de izquierdas | 138 825 | 118 001 | 6 | 1 181 | ~8,3 % |
+| **Haría** | Turística, agricultura y servicios | 119 623 | 101 680 | 5 | 1 017 | ~10 % |
+| **Monsaraz** | Montañosa, turística, sector minero histórico | 99 407 | 84 496 | 4 | 845 | ~12,5 % |
+| **Monreal** | Montes agrícolas, ganadería, interior silencioso | 82 281 | 69 939 | 3 | 700 | ~16,7 % |
+| **Total** | | **1 283 327** | **1 090 828** | **52** | **10 912** | |
 
-**Perfil de cada circunscripción** (media de su población en los 3 ejes; dentro de cada una
-habrá grupos sociales muy distintos):
+- Alcácer tiene casi la **mitad de la población** y de los escaños (25 de 52): quien no tenga
+  presencia en la capital difícilmente gobernará.
+- En las circunscripciones pequeñas hace falta mucho más voto para conseguir escaño (hasta
+  ~16,7 % en Monreal). Los partidos pequeños tendrán que concentrarse donde sean fuertes.
 
-| Circunscripción | Carácter | Económico | Político | Social |
-|---|---|---:|---:|---:|
-| **Aurelia** | Capital: administración, servicios, clases medias urbanas | −5 | +25 | −25 |
-| **Ferrania** | Norte minero e industrial, siderurgia, sindicatos fuertes | −45 | +5 | −10 |
-| **Puerto Salvia** | Gran puerto comercial, comerciantes, navieras, apertura al exterior | +40 | +30 | −5 |
-| **Campos de Oria** | Llanura agrícola, pueblos, tradición religiosa, vive de ayudas | −20 | −10 | +35 |
-| **Lirena** | Ciudad universitaria y costa turística, población joven | −10 | +45 | −45 |
-| **Montealto** | Montaña, cuarteles, antiguo bastión del régimen militar | +10 | −40 | +45 |
-| **Las Marcas** | Frontera, identidad regional propia, lengua minoritaria | −5 | +10 | +10 |
+**Perfil ideológico de cada circunscripción** 🟡 (propuesta; media de su población en los
+3 ejes, dentro de cada una habrá grupos sociales muy distintos):
+
+| Circunscripción | Económico | Político | Social | Por qué |
+|---|---:|---:|---:|---|
+| **Alcácer** | −10 | +20 | −20 | Urbana y cosmopolita, mezcla de obreros industriales y clases medias |
+| **Aldama** | 0 | −10 | +25 | Rural y tradicional, con algo de industria |
+| **Silves** | −40 | +10 | −15 | Tradición de izquierdas |
+| **Haría** | +20 | +15 | 0 | Vive del turismo y los servicios: más pro-mercado |
+| **Monsaraz** | −30 | 0 | +5 | Herencia minera y sindical, pero de montaña |
+| **Monreal** | −5 | −25 | +40 | Interior aislado, el más conservador y apegado al orden |
 
 - Convención de signos: Económico −100 = más intervención del Estado / +100 = menos;
   Político −100 = más autoritario / +100 = más libertario; Social −100 = más progresista /
   +100 = más conservador.
-- **Las Marcas** da pie a un futuro debate territorial en la Constitución (autonomía,
-  lengua…).
-- ⚠️ **Efecto sobre la proporcionalidad:** en las circunscripciones pequeñas hace falta mucho más
-  voto para conseguir escaño (hasta ~12,5 % en Las Marcas). Va un poco en contra del objetivo de
-  que nadie se quede fuera. Alternativas:
-  - a) **Menos circunscripciones** y más grandes (p. ej. 4 o 5).
-  - b) Un sistema **mixto**: parte de los escaños por circunscripción y unos cuantos **escaños
-    nacionales de compensación** repartidos con todo el voto del país.
-  - c) Dejarlo así: obliga a los partidos pequeños a concentrarse donde son fuertes.
 
 ---
 
@@ -403,11 +395,10 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 ## 14. Preguntas abiertas
 
 1. 🟡 **Sin umbral** mínimo de votos. (§7.1)
-2. ❓ **Domingo** electoral: horario de campaña, reflexión y votación. (§3.4)
-3. ⏳ **Test ideológico** del personaje. (§3.2)
-4. 🟡 **Circunscripciones:** revisar la propuesta de 7 y su efecto en la proporcionalidad. (§7.6)
-5. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
-6. ⏳ **Calendario semanal.**
-7. ⏳ **Inactividad.**
-8. ⏳ **Qué se hace dentro de un partido.**
-9. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
+2. ⏳ **Test ideológico** del personaje. (§3.2)
+3. 🟡 **Perfil ideológico** de cada circunscripción. (§7.6)
+4. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
+5. ⏳ **Calendario semanal.**
+6. ⏳ **Inactividad.**
+7. ⏳ **Qué se hace dentro de un partido.**
+8. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
