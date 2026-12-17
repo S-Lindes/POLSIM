@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.7**.
+> Estado: **borrador v0.8**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -79,7 +79,7 @@ Lo que ve un jugador nuevo, en este orden:
 3. **Creación de personaje (básica):**
    - Nombre y apellidos.
    - Edad: **de 18 a 80 años**. Es solo ambientación, sin efectos en el juego.
-   - Ocupación: elegida de una **lista cerrada** (ver §3.4). Determina la **influencia y el
+   - Ocupación: elegida de una **lista cerrada** (ver §3.5). Determina la **influencia y el
      patrimonio iniciales**.
 4. **Test ideológico:** se abre nada más crear el personaje. Sitúa al jugador en los **3 ejes**.
    La ideología del jugador es **suya y separada de la de su partido**. ⏳ Las preguntas del test
@@ -97,13 +97,26 @@ la portada del día en lugar de la de las primeras elecciones.
 ### 3.3 La primera semana: el año de la transición ✅
 - Entre la apertura del juego y las **elecciones constituyentes** pasa **una semana real**
   (un año de juego), con Astoria gobernada por el Directorio.
-- ⏳ El reparto de tareas por días de esa semana se diseñará junto con el calendario general.
+- ✅ Esa semana sigue el esquema de **semana electoral** (§3.4).
 - ✅ En un partido recién fundado, **el fundador es el líder** hasta las primeras primarias.
 - ✅ **Requisitos para presentarse a unas elecciones:**
   - Al menos **5 afiliados**.
   - **Avales de ciudadanos IA** en cada circunscripción donde se presente (ver §7.3).
 
-### 3.4 Ocupaciones ✅ (provisional)
+### 3.4 La semana electoral ✅
+Todas las elecciones generales, empezando por las constituyentes, siguen este esquema:
+
+| Día | Qué pasa |
+|---|---|
+| Lunes–Viernes | **Recogida de avales** (5 días de plazo) y campaña. |
+| Jueves | **Primarias**: los afiliados eligen a su líder. |
+| Viernes | El líder elabora la lista y el partido se **inscribe en la Junta Electoral** con sus avales. Cierre a las 23:59. |
+| Sábado | ❓ ¿Último día de campaña o **jornada de reflexión**? |
+| Domingo | **Elecciones.** |
+
+❓ ¿Los resultados se publican **a las 00:00 del lunes** (al cerrar el día) o el **domingo por la noche** como evento en directo?
+
+### 3.5 Ocupaciones ✅ (provisional)
 Lista cerrada. Cada ocupación da un nivel inicial de **influencia** y **patrimonio**. Los niveles
 se convertirán en cifras concretas cuando se diseñe la economía personal.
 
@@ -229,7 +242,8 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
      firmas.
 - Por eso habrá partidos que solo puedan recoger firmas en una circunscripción, y otros que lo
   intenten en todas pero solo consigan presentarse en la mitad.
-- ❓ ¿Hay un **plazo** para recoger avales (p. ej. hasta el cierre de listas)?
+- ✅ **Plazo:** de lunes a viernes de la semana electoral (5 días); el viernes se presentan en la
+  Junta Electoral (§3.4).
 
 ### 7.4 Dinero y campaña de los partidos ✅
 Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miembros.
@@ -237,10 +251,12 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
 **De dónde sale el dinero:**
 - **Aportaciones de los jugadores** desde su propio patrimonio.
 - **Financiación que busca el líder:** particulares, empresas, lobbies, subvenciones, créditos…
-- ❓ ¿Cada fuente tiene su **precio**? Propuesta 🟡:
+- ✅ Cada fuente tiene su **precio**:
   - Los **créditos** se devuelven con intereses.
   - Las **empresas y lobbies** esperan favores a cambio (enlace con la política sucia, §9).
-  - Las **subvenciones** son públicas y dependen de los resultados electorales.
+  - Las **subvenciones públicas** se reparten **según los escaños**. Los partidos
+    **extraparlamentarios no reciben nada**. Por tanto, antes de las elecciones constituyentes
+    no hay subvenciones para nadie.
 
 **En qué se gasta:**
 - **Recoger avales:** desplegar gente que recoja firmas.
@@ -248,11 +264,18 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
   carteles, montar un stand, mítines y otros actos.
 - ⏳ Catálogo completo de actos de campaña, con su coste y su efecto.
 
-**Popularidad:**
-- 🟡 Se mide **por circunscripción** (hacer campaña en un sitio no te hace popular en otro).
-- ❓ ¿La popularidad **influye también en el voto** de los ciudadanos IA, además de en los avales?
-  Propuesta 🟡: sí, junto con la cercanía ideológica.
-- ❓ ¿La popularidad **baja con el tiempo** si el partido deja de hacer campaña?
+**Popularidad ✅:**
+- Se mide **por circunscripción** (hacer campaña en un sitio no te hace popular en otro).
+- Sube con los actos de campaña.
+- **Baja** con el paso del tiempo (si no se trabaja), con los **escándalos** y con las **malas
+  gestiones**.
+
+### 7.5 Cómo vota un ciudadano IA ✅
+El voto de los ciudadanos IA depende de:
+1. **Cercanía ideológica** en los 3 ejes.
+2. **Popularidad** del partido en su circunscripción.
+3. **Voto útil:** si hay dos partidos parecidos, el ciudadano IA suele inclinarse por el que tiene
+   **más posibilidades** de conseguir escaño.
 
 ---
 
@@ -327,13 +350,12 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 ## 14. Preguntas abiertas
 
 1. 🟡 **Sin umbral** mínimo de votos. (§7.1)
-2. ❓ **Avales:** ¿hay plazo? (§7.3)
-3. ❓ **Financiación:** ¿qué precio tiene cada fuente? (§7.4)
-4. ❓ **Popularidad:** ¿por circunscripción?, ¿influye en el voto?, ¿baja con el tiempo? (§7.4)
-5. ⏳ **Test ideológico** del personaje. (§3.2)
-6. ⏳ **Circunscripciones** y reparto territorial. (§7)
-7. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
-8. ⏳ **Calendario semanal.**
-9. ⏳ **Inactividad.**
-10. ⏳ **Qué se hace dentro de un partido.**
-11. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
+2. ❓ **Sábado** de la semana electoral: ¿campaña o jornada de reflexión? (§3.4)
+3. ❓ **Resultados:** ¿lunes a las 00:00 o noche electoral en directo? (§3.4)
+4. ⏳ **Test ideológico** del personaje. (§3.2)
+5. ⏳ **Circunscripciones** y reparto territorial. (§7)
+6. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
+7. ⏳ **Calendario semanal.**
+8. ⏳ **Inactividad.**
+9. ⏳ **Qué se hace dentro de un partido.**
+10. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
