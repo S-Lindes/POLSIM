@@ -1,0 +1,22 @@
+# Dependencias
+node_modules/
+
+# Secretos y configuración local (NUNCA subir)
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# Claude Code (ajustes locales)
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs y builds
+*.log
+dist/
+.wrangler/

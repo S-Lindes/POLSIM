@@ -1,0 +1,5 @@
+# Normaliza los finales de línea para que Windows y los servidores (Linux) no choquen
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
