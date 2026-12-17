@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.2**.
+> Estado: **borrador v0.3**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -24,21 +24,30 @@ diputado, líder de partido, ministro, presidente del Congreso o presidente de l
 
 ## 2. Astoria y su historia ✅
 
-- **Astoria** es una **república presidencialista**.
+- **Astoria** es una **república presidencialista**: el **presidente de la República y el
+  presidente del Gobierno son la misma persona** (jefe de Estado y de Gobierno a la vez).
+- El presidente **no se elige en las urnas**: lo elige el Congreso mediante **investidura**.
 - **Historia:** Astoria acaba de salir de una **dictadura militar**. El dictador murió y el régimen
   se desmontó **de forma pacífica**.
 - **Punto de partida:** las primeras elecciones de la historia democrática del país son a
   **Cortes Constituyentes**, la asamblea que redactará la Constitución.
 
-❓ **Dudas sobre la transición:**
-1. ¿La Constitución la **escriben los jugadores** en las Cortes Constituyentes (votando artículos
-   como el sistema electoral, el número de escaños, la duración del mandato presidencial o los
-   derechos), o ya viene escrita y las Cortes solo la ratifican? Propuesta 🟡: que la escriban los
-   jugadores, aunque el carácter de república presidencialista ya esté fijado. Sería la primera
-   gran partida colectiva del juego.
-2. ¿Quién gobierna mientras se redacta la Constitución? Propuesta 🟡: un **gobierno provisional
-   técnico** controlado por el sistema, que solo gestiona el día a día hasta las primeras
-   elecciones presidenciales.
+### 2.1 La transición ✅
+- **Hasta las primeras elecciones**, el país lo mantiene en marcha el **antiguo Directorio**
+  del régimen, controlado por la IA.
+- El Directorio **solo hace funcionar el país** (que los indicadores sigan su curso, pagar
+  sueldos, convocar las elecciones). **No toma ninguna decisión política**: no aprueba leyes, no
+  cambia impuestos y no interviene en la campaña.
+- 🟡 Tras las elecciones constituyentes, las Cortes **invisten al primer presidente** y el
+  Directorio se disuelve.
+
+### 2.2 La Constitución ✅
+- La **redactan los jugadores** en las Cortes Constituyentes.
+- Nosotros (los diseñadores) preparamos una serie de **puntos constitucionales**, cada uno con
+  varias opciones (p. ej. sistema electoral, duración de la legislatura, derechos, organización
+  territorial…). Las Cortes los **votan uno a uno** y la Constitución se va formando poco a poco.
+- ⏳ La lista de puntos y sus opciones se definirá más adelante.
+- 🟡 Las decisiones constitucionales cambian de verdad las reglas del juego a partir de ese momento.
 
 ---
 
@@ -105,7 +114,7 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
 | Alcalde | Elecciones municipales | Gestionar su ciudad |
 | Diputado | Salir elegido en las listas | Votar y proponer leyes, control al gobierno |
 | Presidente del Congreso | Votación de los diputados | Fijar el orden del día y moderar el pleno |
-| Presidente de la República | **Elección directa** por los votantes (sistema presidencialista) | Nombrar ministros, dirigir el gobierno; 🟡 posible veto a leyes |
+| Presidente de la República (y del Gobierno) | **Investidura** en el Congreso | Jefe de Estado y de Gobierno: nombrar ministros, dirigir el gobierno |
 | Ministro | Nombramiento del presidente | Gestionar su ministerio |
 
 - ✅ **Inactividad:** de momento **no se pierde el cargo** por no conectarse. ⏳ Se revisará.
@@ -115,19 +124,22 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
 
 ## 7. Elecciones ✅
 
-- Votan **los jugadores** y **la población simulada (IA)**, con **el mismo nivel de prioridad**.
-- 🟡 **Interpretación propuesta:** el resultado final es **50 % voto de los jugadores + 50 % voto
-  de la población simulada**. ❓ Confirmar. (Consecuencia: con pocos jugadores, cada voto de un
-  jugador pesa muchísimo; con miles, pesa como un ciudadano más dentro de su mitad.)
-- La población simulada vota según su cercanía en los 3 ejes a cada partido o candidato, la
-  popularidad, las campañas, los escándalos y la gestión.
+- Votan **los jugadores** y **los ciudadanos IA** (población simulada).
+- **El voto de un jugador vale exactamente lo mismo que el de un ciudadano IA.** Todos los votos
+  se suman en una sola urna.
+- Los ciudadanos IA votan según su cercanía en los 3 ejes a cada partido, la popularidad, las
+  campañas, los escándalos y la gestión. Por eso **la forma principal de ganar elecciones es
+  convencer a la población IA**, no solo a los demás jugadores.
+- ❓ **Tamaño del censo IA:** ¿cuántos ciudadanos IA hay? Ese número decide cuánto pesa cada
+  jugador. Propuesta 🟡: un censo de **10 000 ciudadanos IA**, organizados por grupos sociales.
 
-❓ **Escaños con pocos jugadores:** como no hay partidos del sistema, puede que un partido gane más
-escaños que afiliados tiene. Opciones:
-  - a) El Congreso tiene un **tamaño que crece** con el número de jugadores activos.
-  - b) Los escaños sobrantes los ocupan **diputados de relleno sin nombre** que votan lo que diga
-    el partido (no son partidos, solo "asientos").
-  - c) Los escaños sin persona quedan **vacíos**.
+### 7.1 Congreso ✅
+- **52 escaños**, siempre. Mayoría absoluta: **27**.
+- Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
+  ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
+- 🟡 **Ley electoral provisional** del Directorio para las elecciones constituyentes: una única
+  circunscripción nacional, reparto D'Hondt y umbral mínimo del 3 %. Las siguientes elecciones
+  usarán el sistema que fije la Constitución.
 
 ---
 
@@ -190,9 +202,9 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 
 | Versión | Contenido |
 |---|---|
-| **v0.1: Nace la democracia** | Cuentas, creación de personaje (nombre y posición en los 3 ejes), Astoria con indicadores, fundar partidos y afiliarse, primeras elecciones a Cortes Constituyentes (jugadores + población IA), reparto de escaños. |
-| **v0.2: La Constitución** | Cortes Constituyentes: redactar y votar la Constitución. Calendario semanal definitivo. |
-| **v0.3: El Gobierno** | Elecciones presidenciales, presidente, ministros, leyes del catálogo, cierre del año con indicadores. |
+| **v0.1: Nace la democracia** | Cuentas, creación de personaje (nombre y posición en los 3 ejes), Astoria con indicadores mantenida por el Directorio, fundar partidos y afiliarse, listas electorales, primeras elecciones a Cortes Constituyentes (jugadores + ciudadanos IA), reparto de los 52 escaños con diputados IA de relleno. |
+| **v0.2: La Constitución** | Investidura del primer presidente. Cortes Constituyentes: votar los puntos constitucionales. Calendario semanal definitivo. |
+| **v0.3: El Gobierno** | Presidente y ministros, leyes del catálogo, cierre del año con indicadores, primeras elecciones generales. |
 | **v0.4: Calle y cloacas** | Campaña, protestas, política sucia, escándalos, red social. |
 | **v0.5: Municipios y eventos en directo** | Ciudades, alcaldes, debates, noche electoral en directo. |
 | **v1.0: Geopolítica** | Varios países y relaciones internacionales. |
@@ -201,9 +213,8 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 
 ## 14. Preguntas abiertas
 
-1. ❓ ¿Los jugadores **redactan la Constitución** o ya viene escrita? (§2)
-2. ❓ ¿Quién gobierna durante la **transición**? (§2)
-3. ❓ ¿"Mismo nivel de prioridad" en las elecciones significa **50 % / 50 %**? (§7)
-4. ❓ ¿Qué hacemos con los **escaños sin jugador**? (§7)
-5. ⏳ **Calendario semanal.**
-6. ⏳ **Inactividad.**
+1. ❓ **Tamaño del censo IA** (propuesta: 10 000). (§7)
+2. ❓ ¿Te vale la **ley electoral provisional** (circunscripción única, D'Hondt, umbral 3 %)? (§7.1)
+3. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
+4. ⏳ **Calendario semanal.**
+5. ⏳ **Inactividad.**
