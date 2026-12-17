@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.5**.
+> Estado: **borrador v0.6**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -78,22 +78,18 @@ Lo que ve un jugador nuevo, en este orden:
    varios países.
 3. **Creación de personaje (básica):**
    - Nombre y apellidos.
-   - Edad.
-   - Ocupación.
-4. **Periódico de bienvenida:** una portada que habla de **las primeras elecciones libres** de
+   - Edad: **de 18 a 80 años**. Es solo ambientación, sin efectos en el juego.
+   - Ocupación: elegida de una **lista cerrada** (ver §3.4). Determina la **influencia y el
+     patrimonio iniciales**.
+4. **Test ideológico:** se abre nada más crear el personaje. Sitúa al jugador en los **3 ejes**.
+   La ideología del jugador es **suya y separada de la de su partido**. ⏳ Las preguntas del test
+   se crearán más adelante.
+5. **Periódico de bienvenida:** una portada que habla de **las primeras elecciones libres** de
    Astoria. Ahí empieza el juego.
-5. A partir de aquí el jugador decide: **unirse a un partido, fundar uno o quedarse como
+6. A partir de aquí el jugador decide: **unirse a un partido, fundar uno o quedarse como
    ciudadano**. Lo que se puede hacer dentro de un partido se definirá más adelante ⏳.
 
-❓ **Dudas sobre el personaje:**
-- ¿El jugador tiene **ideología propia** en los 3 ejes (p. ej. respondiendo unas preguntas al
-  crear el personaje), o solo la tienen los partidos?
-- **Edad:** 🟡 entre 18 y 80 años (para poder votar). ¿Tiene efectos en el juego?
-- **Ocupación:** ¿texto libre o una lista cerrada (abogado, profesor, empresario, obrero,
-  militar retirado…)? 🟡 Propuesta: lista cerrada, y que la ocupación decida el **patrimonio e
-  influencia iniciales** (un empresario empieza con más patrimonio; un sindicalista, con más
-  influencia).
-- ¿Un mismo jugador puede tener **un solo personaje** por país? 🟡 Propuesta: sí, uno.
+- ✅ **Un solo personaje por jugador.**
 
 **Jugadores que llegan más tarde:** siguen los mismos pasos. El periódico de bienvenida mostrará
 la portada del día en lugar de la de las primeras elecciones.
@@ -101,18 +97,37 @@ la portada del día en lugar de la de las primeras elecciones.
 ### 3.3 La primera semana: el año de la transición ✅
 - Entre la apertura del juego y las **elecciones constituyentes** pasa **una semana real**
   (un año de juego), con Astoria gobernada por el Directorio.
-- 🟡 Propuesta de calendario de esa semana (pendiente del calendario general):
+- ⏳ El reparto de tareas por días de esa semana se diseñará junto con el calendario general.
+- ✅ En un partido recién fundado, **el fundador es el líder** hasta las primeras primarias.
+- ✅ **Requisitos para presentarse a unas elecciones:**
+  - Al menos **5 afiliados**.
+  - **Avales de ciudadanos IA**, que el partido tiene que recoger. ❓ ¿Cuántos hacen falta y cómo se
+    consiguen (gastando influencia, haciendo campaña en la calle, un mínimo diario de acciones…)?
 
-| Día | Qué pasa |
-|---|---|
-| Lunes–Miércoles | Registro de jugadores, creación de personajes, fundación de partidos y afiliaciones. Campaña libre. |
-| Jueves | **Primarias** en los partidos con más de un afiliado (los afiliados votan a su líder). |
-| Viernes | El líder elabora la lista. **Cierre de listas a las 23:59.** |
-| Sábado | Último día de campaña. |
-| Domingo | **Jornada electoral**: votan jugadores y ciudadanos IA. Resultados a las 00:00 del lunes. |
+### 3.4 Ocupaciones 🟡 (propuesta)
+Lista cerrada. Cada ocupación da un nivel inicial de **influencia** y **patrimonio**. Los niveles
+se convertirán en cifras concretas cuando se diseñe la economía personal.
 
-- ❓ En un partido recién fundado, ¿el **fundador es líder provisional** hasta las primarias?
-- ❓ ¿Hace falta un **mínimo de afiliados** para presentarse a las elecciones?
+| Ocupación | Influencia | Patrimonio | Idea |
+|---|---|---|---|
+| Abogado/a | Media | Media-alta | Conoce las leyes y a los jueces |
+| Médico/a | Media | Media | Respetado/a por todos |
+| Profesor/a | Media | Baja | Buena llegada a la gente |
+| Catedrático/a universitario/a | Alta | Media | Prestigio intelectual |
+| Periodista | Alta | Baja | Contactos en la prensa |
+| Sindicalista | Alta | Baja | Moviliza trabajadores |
+| Obrero/a industrial | Baja | Muy baja | La voz de la fábrica |
+| Agricultor/a | Baja | Baja | El mundo rural |
+| Comerciante | Baja | Media | El pequeño negocio |
+| Empresario/a | Media | Alta | Dinero y contactos económicos |
+| Terrateniente | Media | Muy alta | Herencia del antiguo régimen |
+| Funcionario/a | Media | Media | Conoce la administración por dentro |
+| Militar retirado/a | Media | Media | Contactos en el antiguo Directorio |
+| Religioso/a | Alta | Muy baja | Influencia moral en la comunidad |
+| Estudiante | Baja | Muy baja | Energía y redes juveniles |
+| Exiliado/a retornado/a | Alta | Baja | Vuelve tras la dictadura con fama de opositor |
+| Artista / escritor/a | Media | Baja | Figura cultural |
+| Desempleado/a | Muy baja | Muy baja | Empieza desde cero |
 
 ---
 
@@ -131,8 +146,10 @@ horizontal:
 - 🟡 Escala de **−100 a +100** en cada eje (con un 0 de centro).
 - 🟡 Cada **medida legislativa** del catálogo tendrá también una posición en los tres ejes. Así se
   puede calcular cuánto se aleja un partido de su programa con lo que vota de verdad (coherencia).
-- 🟡 Cada **jugador** y cada **grupo de la población simulada** también tienen una posición en los
-  tres ejes, que sirve para calcular a quién votan.
+- ✅ Cada **jugador** tiene su propia posición en los tres ejes (test ideológico, §3.2),
+  separada de la de su partido.
+- 🟡 Cada **grupo de la población simulada** también tiene una posición en los tres ejes, que
+  sirve para calcular a quién vota.
 
 ---
 
@@ -166,9 +183,8 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
   cambiar hasta la siguiente legislatura.
 - ✅ **Quien llega con la legislatura empezada** puede afiliarse o fundar un partido, pero **no
   puede entrar en el Congreso** hasta las siguientes elecciones.
-- ❓ Si un diputado jugador **deja el escaño** (dimite, es expulsado…), ¿quién lo sustituye? 🟡
-  Propuesta: el siguiente jugador de la lista que no salió elegido; si no queda nadie, un
-  diputado IA.
+- ✅ Si un diputado jugador **deja el escaño** por cualquier motivo, el escaño pasa al
+  **siguiente de la lista**. 🟡 Si en la lista no queda nadie, lo ocupa un diputado IA.
 - ✅ **Inactividad:** de momento **no se pierde el cargo** por no conectarse. ⏳ Se revisará.
 - 🟡 Si un diputado no vota, se considera abstención (o la postura del partido, a decidir).
 
@@ -277,9 +293,9 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 ## 14. Preguntas abiertas
 
 1. 🟡 **Censo electoral** ≈ 78 % de la población; **sin umbral** mínimo. (§7, §7.1)
-2. ❓ **Personaje:** ¿ideología propia?, ¿la edad tiene efectos?, ¿ocupación libre o de lista?, ¿un personaje por jugador? (§3.2)
-3. ❓ **Primera semana:** calendario propuesto, líder provisional, mínimo de afiliados. (§3.3)
-4. ❓ **Sustitución** de diputados que dejan el escaño. (§6)
+2. 🟡 **Lista de ocupaciones** y sus niveles de influencia y patrimonio. (§3.4)
+3. ❓ **Avales IA:** cuántos y cómo se consiguen. (§3.3)
+4. ⏳ **Test ideológico** del personaje. (§3.2)
 5. ⏳ **Circunscripciones** y reparto territorial. (§7)
 6. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
 7. ⏳ **Calendario semanal.**
