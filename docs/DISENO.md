@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.3**.
+> Estado: **borrador v0.4**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -47,6 +47,7 @@ diputado, líder de partido, ministro, presidente del Congreso o presidente de l
   varias opciones (p. ej. sistema electoral, duración de la legislatura, derechos, organización
   territorial…). Las Cortes los **votan uno a uno** y la Constitución se va formando poco a poco.
 - ⏳ La lista de puntos y sus opciones se definirá más adelante.
+- ✅ La **ley electoral** (Sainte-Laguë, §7.1) **no** es uno de los puntos: no se puede cambiar.
 - 🟡 Las decisiones constitucionales cambian de verdad las reglas del juego a partir de ese momento.
 
 ---
@@ -130,16 +131,27 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
 - Los ciudadanos IA votan según su cercanía en los 3 ejes a cada partido, la popularidad, las
   campañas, los escándalos y la gestión. Por eso **la forma principal de ganar elecciones es
   convencer a la población IA**, no solo a los demás jugadores.
-- ❓ **Tamaño del censo IA:** ¿cuántos ciudadanos IA hay? Ese número decide cuánto pesa cada
-  jugador. Propuesta 🟡: un censo de **10 000 ciudadanos IA**, organizados por grupos sociales.
+- ✅ **Población de Astoria: 1 219 478 habitantes.**
+- 🟡 **Censo electoral:** solo votan los mayores de edad; propuesta de en torno al **78 %** de la
+  población (≈ 950 000 electores IA). Se simulan **por grupos sociales** (cuántas personas hay en
+  cada grupo y cómo votan), no persona a persona.
+- ⏳ **Circunscripciones:** el reparto territorial se definirá más adelante. Hasta entonces,
+  circunscripción única nacional.
 
-### 7.1 Congreso ✅
+### 7.1 Ley electoral ✅
+- **Fija para siempre:** la Constitución **no puede cambiarla**.
+- Reparto de escaños con el **método Sainte-Laguë**, el más proporcional, para que el menor número
+  posible de jugadores y partidos se quede fuera del Congreso (en pos de la diversión).
+- 🟡 **Sin umbral mínimo** de votos. Con 52 escaños en circunscripción única, basta con alrededor
+  del **1 % del voto** para conseguir un escaño.
+- Nota: cuando haya varias circunscripciones, cada una tendrá menos escaños y hará falta más
+  porcentaje de voto en ella para entrar. Habrá que tenerlo en cuenta al diseñar el reparto
+  territorial.
+
+### 7.2 Congreso ✅
 - **52 escaños**, siempre. Mayoría absoluta: **27**.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
-- 🟡 **Ley electoral provisional** del Directorio para las elecciones constituyentes: una única
-  circunscripción nacional, reparto D'Hondt y umbral mínimo del 3 %. Las siguientes elecciones
-  usarán el sistema que fije la Constitución.
 
 ---
 
@@ -213,8 +225,8 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 
 ## 14. Preguntas abiertas
 
-1. ❓ **Tamaño del censo IA** (propuesta: 10 000). (§7)
-2. ❓ ¿Te vale la **ley electoral provisional** (circunscripción única, D'Hondt, umbral 3 %)? (§7.1)
+1. 🟡 **Censo electoral** ≈ 78 % de la población; **sin umbral** mínimo. (§7, §7.1)
+2. ⏳ **Circunscripciones** y reparto territorial. (§7)
 3. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
 4. ⏳ **Calendario semanal.**
 5. ⏳ **Inactividad.**
