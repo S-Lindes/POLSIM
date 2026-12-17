@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.8**.
+> Estado: **borrador v0.9**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -108,13 +108,23 @@ Todas las elecciones generales, empezando por las constituyentes, siguen este es
 
 | Día | Qué pasa |
 |---|---|
-| Lunes–Viernes | **Recogida de avales** (5 días de plazo) y campaña. |
+| Lunes–Viernes | **Precampaña** y **recogida de avales** (5 días de plazo). |
 | Jueves | **Primarias**: los afiliados eligen a su líder. |
 | Viernes | El líder elabora la lista y el partido se **inscribe en la Junta Electoral** con sus avales. Cierre a las 23:59. |
-| Sábado | ❓ ¿Último día de campaña o **jornada de reflexión**? |
-| Domingo | **Elecciones.** |
+| Sábado | **Campaña electoral.** |
+| Domingo | **Campaña** y **jornada de reflexión**, y **elecciones**. ❓ Ver duda abajo. |
 
-❓ ¿Los resultados se publican **a las 00:00 del lunes** (al cerrar el día) o el **domingo por la noche** como evento en directo?
+- ✅ **Escrutinio:** empieza el domingo a las **21:00 (hora de Madrid)** y dura **1 hora**. Los
+  resultados van apareciendo poco a poco hasta completarse a las 22:00 (noche electoral en
+  directo).
+- 🟡 Las urnas (votación de los jugadores) cierran a las 21:00, cuando empieza el escrutinio.
+
+❓ **Duda sobre el domingo:** el domingo es a la vez día de campaña, de reflexión y de votación.
+Propuesta de horario:
+  - 00:00–?? campaña;
+  - ??–21:00 jornada de reflexión y votación (sin campaña);
+  - 21:00–22:00 escrutinio.
+  ¿O la campaña es solo el sábado y el domingo entero es reflexión y votación?
 
 ### 3.5 Ocupaciones ✅ (provisional)
 Lista cerrada. Cada ocupación da un nivel inicial de **influencia** y **patrimonio**. Los niveles
@@ -155,7 +165,8 @@ horizontal:
 | **Social** | Más progresista | Más conservador |
 
 - Cada **partido** se posiciona en los tres ejes **según su programa**.
-- 🟡 Escala de **−100 a +100** en cada eje (con un 0 de centro).
+- 🟡 Escala de **−100 a +100** en cada eje (con un 0 de centro). Signo negativo = columna
+  "Un extremo" de la tabla; positivo = columna "Otro extremo".
 - 🟡 Cada **medida legislativa** del catálogo tendrá también una posición en los tres ejes. Así se
   puede calcular cuánto se aleja un partido de su programa con lo que vota de verdad (coherencia).
 - ✅ Cada **jugador** tiene su propia posición en los tres ejes (test ideológico, §3.2),
@@ -277,6 +288,48 @@ El voto de los ciudadanos IA depende de:
 3. **Voto útil:** si hay dos partidos parecidos, el ciudadano IA suele inclinarse por el que tiene
    **más posibilidades** de conseguir escaño.
 
+### 7.6 Circunscripciones 🟡 (propuesta)
+Astoria se divide en **7 circunscripciones**. Los 52 escaños se reparten según la población
+(método del resto mayor). Los electores son el 85 % de la población y los avales, el 1 % de
+los electores.
+
+| Circunscripción | Población | Electores | Escaños | Avales necesarios | % aprox. para 1 escaño |
+|---|---:|---:|---:|---:|---:|
+| **Aurelia** (capital) | 318 642 | 270 846 | 14 | 2 709 | ~3,6 % |
+| **Ferrania** | 221 305 | 188 109 | 9 | 1 882 | ~5,6 % |
+| **Puerto Salvia** | 176 918 | 150 380 | 7 | 1 504 | ~7,1 % |
+| **Campos de Oria** | 162 447 | 138 080 | 7 | 1 381 | ~7,1 % |
+| **Lirena** | 131 276 | 111 585 | 6 | 1 116 | ~8,3 % |
+| **Montealto** | 118 530 | 100 751 | 5 | 1 008 | ~10 % |
+| **Las Marcas** | 90 360 | 76 806 | 4 | 769 | ~12,5 % |
+| **Total** | **1 219 478** | **1 036 557** | **52** | **10 369** | |
+
+**Perfil de cada circunscripción** (media de su población en los 3 ejes; dentro de cada una
+habrá grupos sociales muy distintos):
+
+| Circunscripción | Carácter | Económico | Político | Social |
+|---|---|---:|---:|---:|
+| **Aurelia** | Capital: administración, servicios, clases medias urbanas | −5 | +25 | −25 |
+| **Ferrania** | Norte minero e industrial, siderurgia, sindicatos fuertes | −45 | +5 | −10 |
+| **Puerto Salvia** | Gran puerto comercial, comerciantes, navieras, apertura al exterior | +40 | +30 | −5 |
+| **Campos de Oria** | Llanura agrícola, pueblos, tradición religiosa, vive de ayudas | −20 | −10 | +35 |
+| **Lirena** | Ciudad universitaria y costa turística, población joven | −10 | +45 | −45 |
+| **Montealto** | Montaña, cuarteles, antiguo bastión del régimen militar | +10 | −40 | +45 |
+| **Las Marcas** | Frontera, identidad regional propia, lengua minoritaria | −5 | +10 | +10 |
+
+- Convención de signos: Económico −100 = más intervención del Estado / +100 = menos;
+  Político −100 = más autoritario / +100 = más libertario; Social −100 = más progresista /
+  +100 = más conservador.
+- **Las Marcas** da pie a un futuro debate territorial en la Constitución (autonomía,
+  lengua…).
+- ⚠️ **Efecto sobre la proporcionalidad:** en las circunscripciones pequeñas hace falta mucho más
+  voto para conseguir escaño (hasta ~12,5 % en Las Marcas). Va un poco en contra del objetivo de
+  que nadie se quede fuera. Alternativas:
+  - a) **Menos circunscripciones** y más grandes (p. ej. 4 o 5).
+  - b) Un sistema **mixto**: parte de los escaños por circunscripción y unos cuantos **escaños
+    nacionales de compensación** repartidos con todo el voto del país.
+  - c) Dejarlo así: obliga a los partidos pequeños a concentrarse donde son fuertes.
+
 ---
 
 ## 8. El país simulado
@@ -350,12 +403,11 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 ## 14. Preguntas abiertas
 
 1. 🟡 **Sin umbral** mínimo de votos. (§7.1)
-2. ❓ **Sábado** de la semana electoral: ¿campaña o jornada de reflexión? (§3.4)
-3. ❓ **Resultados:** ¿lunes a las 00:00 o noche electoral en directo? (§3.4)
-4. ⏳ **Test ideológico** del personaje. (§3.2)
-5. ⏳ **Circunscripciones** y reparto territorial. (§7)
-6. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
-7. ⏳ **Calendario semanal.**
-8. ⏳ **Inactividad.**
-9. ⏳ **Qué se hace dentro de un partido.**
-10. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
+2. ❓ **Domingo** electoral: horario de campaña, reflexión y votación. (§3.4)
+3. ⏳ **Test ideológico** del personaje. (§3.2)
+4. 🟡 **Circunscripciones:** revisar la propuesta de 7 y su efecto en la proporcionalidad. (§7.6)
+5. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
+6. ⏳ **Calendario semanal.**
+7. ⏳ **Inactividad.**
+8. ⏳ **Qué se hace dentro de un partido.**
+9. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
