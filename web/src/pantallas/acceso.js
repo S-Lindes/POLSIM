@@ -37,7 +37,9 @@ export function pantallaAcceso() {
   const contenedor = el('div', { class: 'tarjeta formulario-contenedor' });
 
   function pintar() {
-    contenedor.replaceChildren(modo === 'entrar' ? formularioEntrar() : formularioRegistro());
+    const formulario = modo === 'entrar' ? formularioEntrar() : formularioRegistro();
+    if (contenedor.firstChild) formulario.classList.add('cambio-suave'); // al cambiar entre entrar y registro
+    contenedor.replaceChildren(formulario);
   }
   function cambiarA(nuevo) { modo = nuevo; pintar(); }
 

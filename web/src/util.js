@@ -1,3 +1,5 @@
+import { sonido } from './sonido.js';
+
 /** Crea elementos HTML de forma segura (sin inyectar HTML de los jugadores). */
 export function el(tag, attrs = {}, ...hijos) {
   const nodo = document.createElement(tag);
@@ -34,4 +36,46 @@ export const nombreOcupacion = (ocupacion, genero) =>
 export function mostrarError(caja, texto) {
   caja.textContent = texto || '';
   caja.hidden = !texto;
+  if (texto) {
+    sonido.error();
+    // Volver a lanzar la sacudida aunque el error ya estuviera visible
+    caja.classList.remove('sacudir');
+    void caja.offsetWidth;
+    caja.classList.add('sacudir');
+  }
+}
+
+/** ¿Ha pedido el jugador menos animaciones en su sistema? */
+export const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Espera unos milisegundos. */
+export const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Hace que un número "cuente" desde 0 hasta su valor final. */
+export function contarHasta(nodo, final, ms = 900) {
+  if (reducirMovimiento() || !final) { nodo.textContent = num(final); return; }
+  const inicio = performance.now();
+  const paso = (ahora) => {
+    const p = Math.min(1, (ahora - inicio) / ms);
+    nodo.textContent = num(Math.round(final * (1 - (1 - p) ** 3)));
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  nodo.textContent = num(0);
+  requestAnimationFrame(paso);
+}
+
+/** Icono SVG sencillo a partir de trazos (estilo línea). */
+export function icono(...trazos) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [k, v] of Object.entries({
+    viewBox: '0 0 24 24', width: '18', height: '18', fill: 'none', stroke: 'currentColor',
+    'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
+  })) svg.setAttribute(k, v);
+  for (const [tag, attrs] of trazos) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    svg.append(n);
+  }
+  return svg;
 }

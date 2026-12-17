@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
-import { el } from './util.js';
+import { el, icono, esperar, reducirMovimiento } from './util.js';
+import { ajustes, cambiarAjuste, instalarSonido, sonido } from './sonido.js';
 import { pantallaAcceso } from './pantallas/acceso.js';
 import { pantallaUsuario } from './pantallas/usuario.js';
 import { pantallaPais } from './pantallas/pais.js';
@@ -20,10 +21,47 @@ const estado = {
   repitiendoTest: false, // el jugador ha pulsado "Repetir el test" en el panel
 };
 
-/** Cambia la pantalla visible. */
-function mostrar(nodo) {
+/** Cambia la pantalla visible: la anterior se desvanece y la nueva entra suavemente. */
+async function mostrar(nodo) {
+  const anterior = app.firstElementChild;
+  if (anterior && !reducirMovimiento()) {
+    anterior.classList.add('pantalla-salida');
+    await esperar(180);
+  }
+  // El periódico tiene su propia entrada (girando).
+  if (!nodo.classList.contains('periodico')) nodo.classList.add('pantalla-entrada');
   app.replaceChildren(nodo);
   window.scrollTo(0, 0);
+}
+
+/** Botones de música y sonidos de la cabecera. */
+function pintarControlesSonido() {
+  const ICONOS = {
+    musica: () => icono(['path', { d: 'M9 18V5l12-2v13' }], ['circle', { cx: '6', cy: '18', r: '3' }], ['circle', { cx: '18', cy: '16', r: '3' }]),
+    efectos: () => icono(['path', { d: 'M11 5 6 9H2v6h4l5 4z' }], ['path', { d: 'M15.5 8.5a5 5 0 0 1 0 7' }], ['path', { d: 'M19 5a10 10 0 0 1 0 14' }]),
+  };
+  const NOMBRES = { musica: 'Música', efectos: 'Sonidos' };
+  const TITULOS = {
+    musica: ['Música activada (pulsa para quitarla)', 'Música desactivada (pulsa para ponerla)'],
+    efectos: ['Sonidos activados (pulsa para quitarlos)', 'Sonidos desactivados (pulsa para ponerlos)'],
+  };
+  const botones = Object.keys(ICONOS).map((clave) => {
+    const boton = el('button', {
+      type: 'button',
+      class: 'control-sonido',
+      'data-sonido': 'propio',
+      onclick: () => { cambiarAjuste(clave, !ajustes[clave]); actualizar(); },
+    }, ICONOS[clave](), el('span', { class: 'control-texto' }, NOMBRES[clave]));
+    const actualizar = () => {
+      const activo = ajustes[clave];
+      boton.classList.toggle('apagado', !activo);
+      boton.setAttribute('aria-pressed', String(activo));
+      boton.title = TITULOS[clave][activo ? 0 : 1];
+    };
+    actualizar();
+    return boton;
+  });
+  document.getElementById('controles-sonido').replaceChildren(...botones);
 }
 
 function pintarCabecera() {
@@ -93,10 +131,11 @@ export async function avanzar() {
     }
 
     if (!estado.personaje.bienvenida_vista) {
-      return mostrar(await pantallaPeriodico(async () => {
+      await mostrar(await pantallaPeriodico(async () => {
         await supabase.rpc('marcar_bienvenida_vista');
         avanzar();
       }));
+      return sonido.periodico();
     }
 
     return mostrar(await pantallaPanel(estado.personaje, {
@@ -113,7 +152,11 @@ export async function avanzar() {
   }
 }
 
-// Arranque: escuchar cambios de sesión (entrar / salir / confirmar email).
+// Arranque: sonido y controles de la cabecera.
+instalarSonido();
+pintarControlesSonido();
+
+// Escuchar cambios de sesión (entrar / salir / confirmar email).
 let ultimoUsuario;
 supabase.auth.onAuthStateChange((_evento, sesion) => {
   estado.sesion = sesion;

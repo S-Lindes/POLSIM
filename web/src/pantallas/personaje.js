@@ -1,5 +1,6 @@
 import { supabase } from '../supabase.js';
 import { el, num, coronas, mostrarError, nombreOcupacion } from '../util.js';
+import { sonido } from '../sonido.js';
 
 /**
  * Creación de personaje: nombre, apellidos, género, edad, ocupación y
@@ -34,11 +35,14 @@ export async function pantallaPersonaje(paisCodigo, { alCrear, alVolver }) {
     role: 'switch',
     'aria-checked': 'false',
     'aria-label': 'Género: hombre',
+    'data-sonido': 'propio',
     onclick: () => cambiarGenero(genero === 'hombre' ? 'mujer' : 'hombre'),
   }, el('span', { class: 'interruptor-bola' }));
 
   function cambiarGenero(nuevo) {
+    if (nuevo === genero) return;
     genero = nuevo;
+    sonido.interruptor(genero === 'mujer');
     const mujer = genero === 'mujer';
     interruptor.className = `interruptor ${genero}`;
     interruptor.setAttribute('aria-checked', String(mujer));
@@ -53,11 +57,21 @@ export async function pantallaPersonaje(paisCodigo, { alCrear, alVolver }) {
   etiquetaMujer.addEventListener('click', () => cambiarGenero('mujer'));
 
   // --- Edad: deslizador 18–80 -------------------------------------------------
-  const edadValor = el('strong', {}, '35');
+  const edadValor = el('strong', { class: 'edad-valor' }, '35');
   const edad = el('input', {
     id: 'edad', type: 'range', min: '18', max: '80', step: '1', value: '35', class: 'deslizador',
-    oninput: () => { edadValor.textContent = edad.value; },
+    oninput: () => {
+      edadValor.textContent = edad.value;
+      pintarRelleno();
+      // pequeño "salto" del número
+      edadValor.classList.remove('salto');
+      void edadValor.offsetWidth;
+      edadValor.classList.add('salto');
+    },
   });
+  // La parte recorrida del deslizador se pinta de color
+  const pintarRelleno = () => edad.style.setProperty('--pct', `${((edad.value - 18) / (80 - 18)) * 100}%`);
+  pintarRelleno();
 
   // --- Ocupación ----------------------------------------------------------------
   const nombresOcupacion = new Map();
@@ -109,6 +123,7 @@ export async function pantallaPersonaje(paisCodigo, { alCrear, alVolver }) {
     });
     enviar.disabled = false;
     if (err) return mostrarError(error, err.message);
+    sonido.exito();
     alCrear();
   }
 

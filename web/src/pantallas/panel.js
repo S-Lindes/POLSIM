@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js';
-import { el, num, segunGenero, nombreOcupacion } from '../util.js';
+import { el, num, segunGenero, nombreOcupacion, contarHasta } from '../util.js';
 import { barrasIdeologia } from '../ideologia.js';
 
 /** Panel principal del jugador. */
@@ -20,6 +20,12 @@ export async function pantallaPanel(personaje, { alRepetirTest }) {
   const electores = circ.reduce((a, c) => a + c.electores, 0);
   const escanos = circ.reduce((a, c) => a + c.escanos, 0);
 
+  // Las cifras "cuentan" desde 0 al entrar en el panel
+  const cifraInfluencia = el('b');
+  const cifraPatrimonio = el('b');
+  contarHasta(cifraInfluencia, personaje.influencia);
+  contarHasta(cifraPatrimonio, personaje.patrimonio, 1200);
+
   const ficha = el('section', { class: 'tarjeta' },
     el('p', { class: 'antetitulo' }, 'Tu personaje'),
     el('h2', {}, `${personaje.nombre} ${personaje.apellidos}`),
@@ -29,8 +35,8 @@ export async function pantallaPanel(personaje, { alRepetirTest }) {
       `Vive en ${residencia?.nombre ?? '—'}`,
     ),
     el('div', { class: 'recursos' },
-      el('div', { class: 'recurso' }, el('span', {}, 'Influencia'), el('strong', {}, num(personaje.influencia))),
-      el('div', { class: 'recurso' }, el('span', {}, 'Patrimonio'), el('strong', {}, num(personaje.patrimonio), el('small', { class: 'unidad' }, personaje.patrimonio === 1 ? ' corona' : ' coronas'))),
+      el('div', { class: 'recurso' }, el('span', {}, 'Influencia'), el('strong', {}, cifraInfluencia)),
+      el('div', { class: 'recurso' }, el('span', {}, 'Patrimonio'), el('strong', {}, cifraPatrimonio, el('small', { class: 'unidad' }, personaje.patrimonio === 1 ? ' corona' : ' coronas'))),
     ),
   );
 

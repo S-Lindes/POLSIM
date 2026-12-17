@@ -10,11 +10,14 @@
   </head>
   <body>
     <header class="cabecera">
-      <span class="marca">POLSIM</span>
-      <span id="cabecera-derecha"></span>
+      <span class="marca">POLSIM <small>simulador político</small></span>
+      <div class="cabecera-controles">
+        <span id="controles-sonido"></span>
+        <span id="cabecera-derecha"></span>
+      </div>
     </header>
     <main id="app" aria-live="polite">
-      <p class="cargando">Cargando…</p>
+      <p class="cargando">Cargando</p>
     </main>
     <script type="module" src="./src/main.js"></script>
   </body>

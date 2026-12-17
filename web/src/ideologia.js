@@ -20,8 +20,10 @@ export function etiquetaEje(eje, valor, genero) {
 /** Tres barras con la posición del personaje en cada eje. */
 export function barrasIdeologia(personaje) {
   return el('div', { class: 'ideologia' },
-    EJES.map((eje) => {
+    EJES.map((eje, i) => {
       const valor = personaje[`eje_${eje.clave}`] ?? 0;
+      const pos = (valor + 100) / 2; // 0..100 %
+      const retraso = `--retraso: ${0.25 + i * 0.18}s`;
       const [m, f] = [eje.negativo, eje.positivo].map((l) => segunGenero(personaje.genero, ...l));
       return el('div', { class: 'eje' },
         el('div', { class: 'eje-cabecera' },
@@ -33,8 +35,12 @@ export function barrasIdeologia(personaje) {
           role: 'img',
           'aria-label': `Eje ${eje.nombre.toLowerCase()}: ${etiquetaEje(eje, valor, personaje.genero)}`,
         },
+          el('span', {
+            class: 'eje-relleno',
+            style: `left: ${Math.min(50, pos)}%; width: ${Math.abs(pos - 50)}%; transform-origin: ${valor < 0 ? 'right' : 'left'}; ${retraso}`,
+          }),
           el('span', { class: 'eje-centro' }),
-          el('span', { class: 'eje-marca', style: `left: ${(valor + 100) / 2}%` }),
+          el('span', { class: 'eje-marca', style: `left: ${pos}%; ${retraso}` }),
         ),
         el('div', { class: 'eje-extremos' }, el('span', {}, m), el('span', {}, f)),
       );
