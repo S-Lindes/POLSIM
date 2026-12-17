@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.6**.
+> Estado: **borrador v0.7**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -101,10 +101,9 @@ la portada del día en lugar de la de las primeras elecciones.
 - ✅ En un partido recién fundado, **el fundador es el líder** hasta las primeras primarias.
 - ✅ **Requisitos para presentarse a unas elecciones:**
   - Al menos **5 afiliados**.
-  - **Avales de ciudadanos IA**, que el partido tiene que recoger. ❓ ¿Cuántos hacen falta y cómo se
-    consiguen (gastando influencia, haciendo campaña en la calle, un mínimo diario de acciones…)?
+  - **Avales de ciudadanos IA** en cada circunscripción donde se presente (ver §7.3).
 
-### 3.4 Ocupaciones 🟡 (propuesta)
+### 3.4 Ocupaciones ✅ (provisional)
 Lista cerrada. Cada ocupación da un nivel inicial de **influencia** y **patrimonio**. Los niveles
 se convertirán en cifras concretas cuando se diseñe la economía personal.
 
@@ -199,26 +198,61 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
   campañas, los escándalos y la gestión. Por eso **la forma principal de ganar elecciones es
   convencer a la población IA**, no solo a los demás jugadores.
 - ✅ **Población de Astoria: 1 219 478 habitantes.**
-- 🟡 **Censo electoral:** solo votan los mayores de edad; propuesta de en torno al **78 %** de la
-  población (≈ 950 000 electores IA). Se simulan **por grupos sociales** (cuántas personas hay en
-  cada grupo y cómo votan), no persona a persona.
-- ⏳ **Circunscripciones:** el reparto territorial se definirá más adelante. Hasta entonces,
-  circunscripción única nacional.
+- ✅ **Censo electoral:** votan los mayores de 18 años, que son el **85 %** de la población
+  (≈ **1 036 556 electores**).
+- 🟡 Los electores IA se simulan **por grupos sociales** (cuántas personas hay en cada grupo y cómo
+  votan), no persona a persona.
+- ✅ Hay **varias circunscripciones**. Cada partido decide **en cuáles se presenta**.
+- ⏳ El número de circunscripciones, su población y sus escaños se definirán más adelante.
 
 ### 7.1 Ley electoral ✅
 - **Fija para siempre:** la Constitución **no puede cambiarla**.
 - Reparto de escaños con el **método Sainte-Laguë**, el más proporcional, para que el menor número
   posible de jugadores y partidos se quede fuera del Congreso (en pos de la diversión).
-- 🟡 **Sin umbral mínimo** de votos. Con 52 escaños en circunscripción única, basta con alrededor
-  del **1 % del voto** para conseguir un escaño.
-- Nota: cuando haya varias circunscripciones, cada una tendrá menos escaños y hará falta más
-  porcentaje de voto en ella para entrar. Habrá que tenerlo en cuenta al diseñar el reparto
-  territorial.
+- 🟡 **Sin umbral mínimo** de votos.
+- Nota: cuantos menos escaños reparta una circunscripción, más porcentaje de voto hace falta en
+  ella para entrar. Habrá que tenerlo en cuenta al diseñar el reparto territorial.
 
 ### 7.2 Congreso ✅
 - **52 escaños**, siempre. Mayoría absoluta: **27**.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
+
+### 7.3 Avales ✅
+- Para presentarse en una circunscripción, un partido necesita avales de **al menos el 1 % de los
+  electores de esa circunscripción**.
+- Si quiere presentarse en **todas**, tiene que recoger avales en **todas**. En total, el 1 % del
+  censo nacional son unos **10 366 avales**.
+- Los avales **no se piden directamente**: salen de dos cosas:
+  1. **La popularidad** del partido en esa circunscripción.
+  2. **La capacidad logística**: el dinero que el partido gasta en desplegar gente que recoja
+     firmas.
+- Por eso habrá partidos que solo puedan recoger firmas en una circunscripción, y otros que lo
+  intenten en todas pero solo consigan presentarse en la mitad.
+- ❓ ¿Hay un **plazo** para recoger avales (p. ej. hasta el cierre de listas)?
+
+### 7.4 Dinero y campaña de los partidos ✅
+Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miembros.
+
+**De dónde sale el dinero:**
+- **Aportaciones de los jugadores** desde su propio patrimonio.
+- **Financiación que busca el líder:** particulares, empresas, lobbies, subvenciones, créditos…
+- ❓ ¿Cada fuente tiene su **precio**? Propuesta 🟡:
+  - Los **créditos** se devuelven con intereses.
+  - Las **empresas y lobbies** esperan favores a cambio (enlace con la política sucia, §9).
+  - Las **subvenciones** son públicas y dependen de los resultados electorales.
+
+**En qué se gasta:**
+- **Recoger avales:** desplegar gente que recoja firmas.
+- **Actos de campaña**, que suben la **popularidad** del partido: repartir panfletos, crear y pegar
+  carteles, montar un stand, mítines y otros actos.
+- ⏳ Catálogo completo de actos de campaña, con su coste y su efecto.
+
+**Popularidad:**
+- 🟡 Se mide **por circunscripción** (hacer campaña en un sitio no te hace popular en otro).
+- ❓ ¿La popularidad **influye también en el voto** de los ciudadanos IA, además de en los avales?
+  Propuesta 🟡: sí, junto con la cercanía ideológica.
+- ❓ ¿La popularidad **baja con el tiempo** si el partido deja de hacer campaña?
 
 ---
 
@@ -292,12 +326,14 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 
 ## 14. Preguntas abiertas
 
-1. 🟡 **Censo electoral** ≈ 78 % de la población; **sin umbral** mínimo. (§7, §7.1)
-2. 🟡 **Lista de ocupaciones** y sus niveles de influencia y patrimonio. (§3.4)
-3. ❓ **Avales IA:** cuántos y cómo se consiguen. (§3.3)
-4. ⏳ **Test ideológico** del personaje. (§3.2)
-5. ⏳ **Circunscripciones** y reparto territorial. (§7)
-6. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
-7. ⏳ **Calendario semanal.**
-8. ⏳ **Inactividad.**
-9. ⏳ **Qué se hace dentro de un partido.**
+1. 🟡 **Sin umbral** mínimo de votos. (§7.1)
+2. ❓ **Avales:** ¿hay plazo? (§7.3)
+3. ❓ **Financiación:** ¿qué precio tiene cada fuente? (§7.4)
+4. ❓ **Popularidad:** ¿por circunscripción?, ¿influye en el voto?, ¿baja con el tiempo? (§7.4)
+5. ⏳ **Test ideológico** del personaje. (§3.2)
+6. ⏳ **Circunscripciones** y reparto territorial. (§7)
+7. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
+8. ⏳ **Calendario semanal.**
+9. ⏳ **Inactividad.**
+10. ⏳ **Qué se hace dentro de un partido.**
+11. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
