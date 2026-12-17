@@ -34,5 +34,6 @@ el turno se resuelve automáticamente a una hora fija. Habrá eventos puntuales 
 
 ## Estado
 
-**v0.1 en construcción.** Hecho: cuentas, elección de país, creación de personaje, periódico de
-bienvenida y panel del jugador. Pendiente: test ideológico, partidos, avales, campaña y elecciones.
+**v0.1 en construcción.** Hecho: cuentas, elección de país, creación de personaje (con género,
+residencia y test ideológico), periódico de bienvenida y panel del jugador. Pendiente: partidos,
+avales, campaña y elecciones.

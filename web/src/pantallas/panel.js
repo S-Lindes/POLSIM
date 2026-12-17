@@ -1,18 +1,21 @@
 import { supabase } from '../supabase.js';
-import { el, num } from '../util.js';
+import { el, num, segunGenero, nombreOcupacion } from '../util.js';
+import { barrasIdeologia } from '../ideologia.js';
 
 /** Panel principal del jugador. */
-export async function pantallaPanel(personaje) {
+export async function pantallaPanel(personaje, { alRepetirTest }) {
   const [{ data: pais, error: e1 }, { data: ocup, error: e2 }, { data: circ, error: e3 }] = await Promise.all([
     supabase.from('paises').select('nombre, forma_estado').eq('id', personaje.pais_id).single(),
-    supabase.from('ocupaciones').select('nombre').eq('codigo', personaje.ocupacion).single(),
+    supabase.from('ocupaciones').select('nombre, nombre_femenino').eq('codigo', personaje.ocupacion).single(),
     supabase.from('circunscripciones')
-      .select('nombre, descripcion, poblacion, electores, escanos, avales')
+      .select('id, nombre, descripcion, poblacion, electores, escanos, avales')
       .eq('pais_id', personaje.pais_id)
       .order('poblacion', { ascending: false }),
   ]);
   if (e1 || e2 || e3) throw e1 || e2 || e3;
 
+  const g = personaje.genero;
+  const residencia = circ.find((c) => c.id === personaje.circunscripcion_id);
   const poblacion = circ.reduce((a, c) => a + c.poblacion, 0);
   const electores = circ.reduce((a, c) => a + c.electores, 0);
   const escanos = circ.reduce((a, c) => a + c.escanos, 0);
@@ -20,11 +23,21 @@ export async function pantallaPanel(personaje) {
   const ficha = el('section', { class: 'tarjeta' },
     el('p', { class: 'antetitulo' }, 'Tu personaje'),
     el('h2', {}, `${personaje.nombre} ${personaje.apellidos}`),
-    el('p', { class: 'nota' }, `${ocup.nombre} · ${personaje.edad} años · Ciudadano/a de ${pais.nombre}`),
+    el('p', { class: 'nota' },
+      `${nombreOcupacion(ocup, g)} · ${personaje.edad} años · ${segunGenero(g, 'Ciudadano', 'Ciudadana')} de ${pais.nombre}`,
+      el('br'),
+      `Vive en ${residencia?.nombre ?? '—'}`,
+    ),
     el('div', { class: 'recursos' },
       el('div', { class: 'recurso' }, el('span', {}, 'Influencia'), el('strong', {}, num(personaje.influencia))),
-      el('div', { class: 'recurso' }, el('span', {}, 'Patrimonio'), el('strong', {}, num(personaje.patrimonio))),
+      el('div', { class: 'recurso' }, el('span', {}, 'Patrimonio'), el('strong', {}, num(personaje.patrimonio), el('small', { class: 'unidad' }, personaje.patrimonio === 1 ? ' corona' : ' coronas'))),
     ),
+  );
+
+  const ideologia = el('section', { class: 'tarjeta' },
+    el('p', { class: 'antetitulo' }, 'Tu ideología · solo la ves tú'),
+    barrasIdeologia(personaje),
+    el('button', { class: 'boton boton-secundario', onclick: alRepetirTest }, 'Repetir el test'),
   );
 
   const acciones = el('section', { class: 'tarjeta' },
@@ -34,7 +47,7 @@ export async function pantallaPanel(personaje) {
       el('button', { class: 'boton', disabled: true, title: 'Próximamente' }, 'Fundar un partido'),
       el('button', { class: 'boton boton-secundario', disabled: true, title: 'Próximamente' }, 'Unirse a un partido'),
     ),
-    el('p', { class: 'nota' }, 'Los partidos llegan en la próxima actualización. De momento sigues siendo un ciudadano de a pie.'),
+    el('p', { class: 'nota' }, `Los partidos llegan en la próxima actualización. De momento sigues siendo ${segunGenero(g, 'un ciudadano', 'una ciudadana')} de a pie.`),
   );
 
   const paisInfo = el('section', { class: 'tarjeta' },
@@ -50,8 +63,8 @@ export async function pantallaPanel(personaje) {
         el('thead', {}, el('tr', {},
           el('th', {}, 'Circunscripción'), el('th', {}, 'Población'),
           el('th', {}, 'Escaños'), el('th', {}, 'Avales'))),
-        el('tbody', {}, circ.map((c) => el('tr', { title: c.descripcion },
-          el('td', {}, el('strong', {}, c.nombre), el('br'), el('small', {}, c.descripcion)),
+        el('tbody', {}, circ.map((c) => el('tr', { title: c.descripcion, class: c.id === personaje.circunscripcion_id ? 'fila-propia' : null },
+          el('td', {}, el('strong', {}, c.nombre), c.id === personaje.circunscripcion_id ? ' (vives aquí)' : '', el('br'), el('small', {}, c.descripcion)),
           el('td', {}, num(c.poblacion)),
           el('td', {}, c.escanos),
           el('td', {}, num(c.avales))))),
@@ -60,7 +73,7 @@ export async function pantallaPanel(personaje) {
   );
 
   return el('div', { class: 'panel' },
-    el('div', { class: 'panel-columna' }, ficha, acciones),
+    el('div', { class: 'panel-columna' }, ficha, ideologia, acciones),
     el('div', { class: 'panel-columna' }, paisInfo),
   );
 }

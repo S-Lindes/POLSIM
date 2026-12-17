@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.10**.
+> Estado: **borrador v0.11**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -76,14 +76,16 @@ Lo que ve un jugador nuevo, en este orden:
 1. **Iniciar sesión o crear cuenta.**
 2. **Elegir país.** De momento solo existe **Astoria**, pero la pantalla ya está pensada para
    varios países.
-3. **Creación de personaje (básica):**
+3. **Creación de personaje:**
    - Nombre y apellidos.
-   - Edad: **de 18 a 80 años**. Es solo ambientación, sin efectos en el juego.
-   - Ocupación: elegida de una **lista cerrada** (ver §3.5). Determina la **influencia y el
+   - **Género:** un interruptor **hombre (azul) / mujer (rosa)**. Cambia cómo se escriben la
+     ocupación y los textos del personaje (abogado/abogada, ciudadano/ciudadana…).
+   - **Edad:** un deslizador **de 18 a 80 años**. Es solo ambientación, sin efectos en el juego.
+   - **Ocupación:** elegida de una **lista cerrada** (ver §3.5). Determina la **influencia y el
      patrimonio iniciales**.
-4. **Test ideológico:** se abre nada más crear el personaje. Sitúa al jugador en los **3 ejes**.
-   La ideología del jugador es **suya y separada de la de su partido**. ⏳ Las preguntas del test
-   se crearán más adelante.
+   - **Circunscripción en la que vive** (ver §7.6). Ahí vota. ⏳ Podrá **mudarse** más adelante.
+4. **Test ideológico:** se abre nada más crear el personaje. Sitúa al jugador en los **3 ejes**
+   (ver §4.1). La ideología del jugador es **suya y separada de la de su partido**.
 5. **Periódico de bienvenida:** una portada que habla de **las primeras elecciones libres** de
    Astoria. Ahí empieza el juego.
 6. A partir de aquí el jugador decide: **unirse a un partido, fundar uno o quedarse como
@@ -124,30 +126,40 @@ Todas las elecciones generales, empezando por las constituyentes, siguen este es
 | 21:00–22:00 | **Escrutinio** en directo: los resultados van apareciendo poco a poco. |
 | 22:00 | **Resultado definitivo.** |
 
-### 3.5 Ocupaciones ✅ (provisional)
-Lista cerrada. Cada ocupación da un nivel inicial de **influencia** y **patrimonio**. Los niveles
-se convertirán en cifras concretas cuando se diseñe la economía personal.
+### 3.5 Ocupaciones ✅ (de momento)
+Lista cerrada. Cada ocupación da una **influencia** y un **patrimonio** iniciales (en coronas, §5).
+El nombre se adapta al género del personaje.
 
-| Ocupación | Influencia | Patrimonio | Idea |
-|---|---|---|---|
-| Abogado/a | Media | Media-alta | Conoce las leyes y a los jueces |
-| Médico/a | Media | Media | Respetado/a por todos |
-| Profesor/a | Media | Baja | Buena llegada a la gente |
-| Catedrático/a universitario/a | Alta | Media | Prestigio intelectual |
-| Periodista | Alta | Baja | Contactos en la prensa |
-| Sindicalista | Alta | Baja | Moviliza trabajadores |
-| Obrero/a industrial | Baja | Muy baja | La voz de la fábrica |
-| Agricultor/a | Baja | Baja | El mundo rural |
-| Comerciante | Baja | Media | El pequeño negocio |
-| Empresario/a | Media | Alta | Dinero y contactos económicos |
-| Terrateniente | Media | Muy alta | Herencia del antiguo régimen |
-| Funcionario/a | Media | Media | Conoce la administración por dentro |
-| Militar retirado/a | Media | Media | Contactos en el antiguo Directorio |
-| Religioso/a | Alta | Muy baja | Influencia moral en la comunidad |
-| Estudiante | Baja | Muy baja | Energía y redes juveniles |
-| Exiliado/a retornado/a | Alta | Baja | Vuelve tras la dictadura con fama de opositor |
-| Artista / escritor/a | Media | Baja | Figura cultural |
-| Desempleado/a | Muy baja | Muy baja | Empieza desde cero |
+| Ocupación | Influencia inicial | Coronas iniciales |
+|---|---:|---:|
+| Abogado / Abogada | +10 | 6.600 |
+| Juez / Jueza | +25 | 14.800 |
+| Funcionario / Funcionaria | +5 | 3.100 |
+| Militar retirado / retirada | +25 | 8.300 |
+| Profesor / Profesora de universidad | +35 | 4.200 |
+| Empresario / Empresaria | +10 | 25.000 |
+| Banquero / Banquera | +5 | 52.600 |
+| Consultor / Consultora | +0 | 18.500 |
+| Director / Directora de ONG | +30 | 2.000 |
+| CEO de una multinacional | +20 | 60.000 |
+| Periodista | +30 | 2.500 |
+| Influencer | +45 | 6.000 |
+| Actor / Actriz | +50 | 14.000 |
+| Líder sindical | +35 | 1.800 |
+| Activista | +30 | 1.400 |
+| Teólogo / Teóloga | +10 | 1.500 |
+| Médico / Médica | +5 | 6.200 |
+| Economista | +15 | 5.400 |
+| Ingeniero / Ingeniera | +0 | 3.800 |
+| Investigador / Investigadora | +15 | 2.600 |
+| Maestro / Maestra de escuela | +20 | 2.000 |
+| Agricultor / Agricultora | +0 | 1.700 |
+| Pequeño / Pequeña comerciante | +5 | 1.800 |
+| Albañil | +0 | 1.350 |
+| Minero / Minera | +5 | 1.500 |
+| Policía | +15 | 3.100 |
+| Bombero / Bombera | +20 | 4.000 |
+| Heredero / Heredera de una fortuna | +5 | 100.000 |
 
 ---
 
@@ -167,21 +179,74 @@ horizontal:
   "Un extremo" de la tabla; positivo = columna "Otro extremo".
 - 🟡 Cada **medida legislativa** del catálogo tendrá también una posición en los tres ejes. Así se
   puede calcular cuánto se aleja un partido de su programa con lo que vota de verdad (coherencia).
-- ✅ Cada **jugador** tiene su propia posición en los tres ejes (test ideológico, §3.2),
+- ✅ Cada **jugador** tiene su propia posición en los tres ejes (test ideológico, §4.1),
   separada de la de su partido.
 - 🟡 Cada **grupo de la población simulada** también tiene una posición en los tres ejes, que
   sirve para calcular a quién vota.
+
+### 4.1 Test ideológico del jugador ✅
+- **30 afirmaciones**, **10 por eje**, mostradas **mezcladas** (una por pantalla).
+- Respuestas: *Muy de acuerdo · De acuerdo · Neutral · En desacuerdo · Muy en desacuerdo*.
+- Puntos: una respuesta con **"muy"** suma **10** hacia el lado al que se inclina; sin "muy",
+  **5**; **neutral**, 0. Con 10 preguntas por eje, cada eje queda entre **−100 y +100**.
+- Se muestra con el nombre del lado y la intensidad, por ejemplo **"Autoritario · 45"**
+  (0 = **Centro**). Nombres de los lados:
+  - Económico: **Intervencionista** (−) ↔ **Liberal** (+).
+  - Político: **Autoritario/a** (−) ↔ **Libertario/a** (+).
+  - Social: **Progresista** (−) ↔ **Conservador/a** (+).
+- El jugador **ve su resultado**; **los demás no**.
+- El test se puede **repetir siempre que se quiera** (desde el panel). Cada vez sustituye al
+  anterior.
+- El cálculo lo hace el servidor; el navegador solo envía las respuestas.
+
+Afirmaciones (entre paréntesis, hacia dónde empuja estar **de acuerdo**):
+
+**Económico**
+1. El Estado debería crear impuestos específicos y progresivos sobre los grandes patrimonios para reducir la desigualdad. *(intervención)*
+2. El Gobierno debería fijar por ley un salario mínimo, aunque algunas empresas cierren. *(intervención)*
+3. Servicios esenciales como la energía o el transporte deberían estar gestionados directamente por el Estado. *(intervención)*
+4. Las leyes laborales deben dificultar y encarecer el despido para dar estabilidad a los trabajadores, aunque esto reduzca la rotación o la inversión. *(intervención)*
+5. El Estado debería intervenir el mercado de la vivienda aplicando topes estrictos sobre el precio del alquiler. *(intervención)*
+6. Es necesario aplicar aranceles para proteger la agricultura y la industria nacional frente a la competencia extranjera. *(intervención)*
+7. Ante una crisis económica, el Estado debe aumentar el gasto y endeudarse si es necesario para garantizar la continuidad de los servicios públicos. *(intervención)*
+8. Las pensiones deben sostenerse mediante un sistema público de reparto y no depender de fondos o planes privados. *(intervención)*
+9. Los sindicatos deberían tener más poder de actuación y participar en las decisiones del Estado. *(intervención)*
+10. El Estado debería crear una red de empresas públicas que garantice el pleno empleo de la sociedad, aunque esto signifique perder inversión extranjera. *(intervención)*
+
+**Social**
+1. La familia tradicional es la base de una sociedad y el Estado debe protegerla. *(conservador)*
+2. Las parejas del mismo sexo deberían poder casarse. *(progresista)*
+3. El aborto es un derecho y la sanidad pública debería cubrirlo. *(progresista)*
+4. La religión es la principal base de la moral y debería conservarse en las escuelas públicas. *(conservador)*
+5. La cultura y la tradición de Astoria deberían preservarse frente a la cultura extranjera. *(conservador)*
+6. Las personas con enfermedades graves e incurables o sufrimiento insoportable deberían tener el derecho legal a solicitar la eutanasia. *(progresista)*
+7. Muchos cambios culturales recientes van demasiado rápido y se imponen mediante la presión social. *(conservador)*
+8. Los centros educativos deberían impartir educación afectivo-sexual. *(progresista)*
+9. Las cuotas, las leyes contra la brecha salarial y las políticas de igualdad de género son necesarias para corregir desigualdades históricas. *(progresista)*
+10. El Estado debe priorizar el control estricto de la inmigración, y esta debe adaptarse a las costumbres locales. *(conservador)*
+
+**Político**
+1. El Estado debería poder vigilar las comunicaciones de los ciudadanos cuando lo considere necesario para prevenir delitos. *(autoritario)*
+2. La libertad de prensa es fundamental, incluso si esta va en contra del Gobierno actual. *(libertario)*
+3. En situaciones de crisis, el Gobierno debe poder limitar derechos temporalmente para garantizar la seguridad. *(autoritario)*
+4. Los adultos deben tener plena libertad para decidir sobre su cuerpo, el consumo de sustancias o su estilo de vida, siempre que no afecte directamente a terceras personas. *(libertario)*
+5. El Ejército debería tener un papel fundamental en garantizar la seguridad y la estabilidad de la nación. *(autoritario)*
+6. Ante manifestaciones o protestas que alteren el orden público, la policía debe actuar con contundencia y rapidez para garantizar el restablecimiento de la normalidad. *(autoritario)*
+7. El Gobierno debería aplicar mano dura contra aquellos que delincan o causen desorden. *(autoritario)*
+8. La mayor parte del poder político debería estar centralizado para garantizar coherencia y unidad. *(autoritario)*
+9. En zonas con altos índices de criminalidad o violencia, es legítimo desplegar fuerzas militares para recuperar el control de la situación. *(autoritario)*
+10. La policía debería tener más poder del que tiene actualmente para poder garantizar el orden. *(autoritario)*
 
 ---
 
 ## 5. Recursos personales ✅
 
-Cada jugador tiene dos recursos (de momento):
+La moneda de Astoria es la **corona**. Cada jugador tiene dos recursos (de momento):
 
 | Recurso | Qué representa | Propuesta de uso 🟡 |
 |---|---|---|
 | **Influencia** | Capital político: contactos, reconocimiento, poder de convocatoria | Se gana con cargos, apariciones públicas y apoyos. Se gasta en acciones políticas: proponer leyes, presionar, negociar, campañas. |
-| **Patrimonio** | Dinero personal | Se gana con el sueldo de los cargos y la actividad privada. Se gasta en donaciones al partido, financiar campañas o comprar voluntades (política sucia). |
+| **Patrimonio** | Dinero personal, en **coronas** | Se gana con el sueldo de los cargos y la actividad privada. Se gasta en donaciones al partido, financiar campañas o comprar voluntades (política sucia). |
 
 ---
 
@@ -395,10 +460,10 @@ Red social pública del juego, prensa (artículos), mensajes privados y chat de 
 ## 14. Preguntas abiertas
 
 1. 🟡 **Sin umbral** mínimo de votos. (§7.1)
-2. ⏳ **Test ideológico** del personaje. (§3.2)
-3. 🟡 **Perfil ideológico** de cada circunscripción. (§7.6)
-4. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
-5. ⏳ **Calendario semanal.**
-6. ⏳ **Inactividad.**
-7. ⏳ **Qué se hace dentro de un partido.**
-8. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
+2. 🟡 **Perfil ideológico** de cada circunscripción. (§7.6)
+3. ⏳ **Puntos constitucionales** y sus opciones. (§2.2)
+4. ⏳ **Calendario semanal.**
+5. ⏳ **Inactividad.**
+6. ⏳ **Qué se hace dentro de un partido.**
+7. ⏳ **Catálogo de actos de campaña** con coste y efecto. (§7.4)
+8. ⏳ **Mudarse** de circunscripción: coste, plazos y límites. (§3.2)

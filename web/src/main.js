@@ -17,7 +17,7 @@ const estado = {
   perfil: null,      // { numero, usuario }
   personaje: null,
   paisElegido: null, // código del país elegido antes de crear el personaje
-  testHecho: false,  // provisional, hasta que exista el test ideológico
+  repitiendoTest: false, // el jugador ha pulsado "Repetir el test" en el panel
 };
 
 /** Cambia la pantalla visible. */
@@ -83,17 +83,25 @@ export async function avanzar() {
       }));
     }
 
+    // Test ideológico: obligatorio la primera vez, repetible desde el panel.
+    if (!estado.personaje.test_hecho_en || estado.repitiendoTest) {
+      const terminar = () => { estado.repitiendoTest = false; avanzar(); };
+      return mostrar(await pantallaTest(estado.personaje, {
+        alTerminar: terminar,
+        alCancelar: estado.repitiendoTest ? terminar : null,
+      }));
+    }
+
     if (!estado.personaje.bienvenida_vista) {
-      if (!estado.testHecho) {
-        return mostrar(pantallaTest(() => { estado.testHecho = true; avanzar(); }));
-      }
       return mostrar(await pantallaPeriodico(async () => {
         await supabase.rpc('marcar_bienvenida_vista');
         avanzar();
       }));
     }
 
-    return mostrar(await pantallaPanel(estado.personaje));
+    return mostrar(await pantallaPanel(estado.personaje, {
+      alRepetirTest: () => { estado.repitiendoTest = true; avanzar(); },
+    }));
   } catch (error) {
     console.error(error);
     mostrar(el('section', { class: 'tarjeta' },
@@ -113,7 +121,7 @@ supabase.auth.onAuthStateChange((_evento, sesion) => {
   if (usuario === ultimoUsuario) return; // refresco de token: no hace falta repintar
   ultimoUsuario = usuario;
   estado.paisElegido = null;
-  estado.testHecho = false;
+  estado.repitiendoTest = false;
   // Fuera del callback para no bloquear el cliente de Supabase.
   setTimeout(avanzar, 0);
 });
