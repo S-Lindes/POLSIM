@@ -6,6 +6,7 @@ const REQUISITOS = [
   { texto: '8 o más caracteres', ok: (c) => [...c].length >= 8 },
   { texto: 'Un número', ok: (c) => /\p{N}/u.test(c) },
   { texto: 'Una mayúscula', ok: (c) => /\p{Lu}/u.test(c) },
+  { texto: 'Una minúscula', ok: (c) => /\p{Ll}/u.test(c) },
   { texto: 'Un símbolo (por ejemplo ! ? @ # $ % & *)', ok: (c) => /[^\p{L}\p{N}\s]/u.test(c) },
 ];
 export const claveValida = (c) => REQUISITOS.every((r) => r.ok(c));
