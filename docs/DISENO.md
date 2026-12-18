@@ -1,6 +1,6 @@
 # POLSIM: documento de diseño
 
-> Estado: **borrador v0.11**.
+> Estado: **borrador v0.12**.
 > ✅ = decidido · 🟡 = propuesta pendiente de confirmar · ❓ = pregunta abierta · ⏳ = se decidirá más adelante
 
 ---
@@ -81,18 +81,25 @@ Lo que ve un jugador nuevo, en este orden:
    1. **DNI:** se rellena escribiendo dentro del propio documento: apellidos, nombre,
       **género** (interruptor; la foto cambia entre una mujer y un hombre con traje) y **año de
       nacimiento** (la edad es el año actual menos ese año, de 18 a 80; la edad no sale en el DNI).
+      Si con el año escrito tendría menos de 18 o más de 80 años, se avisa al momento y se pide
+      otro año. Puede haber varios personajes con el mismo nombre y apellidos.
       **Flechas ↑ ↓** para cambiar de país (cambian el DNI); de momento solo existe **Astoria**.
-   2. **Postales:** una por circunscripción (ver §7.6); se elige **dónde vive** el personaje. Ahí
-      vota. ⏳ Podrá **mudarse** más adelante. Cada postal tiene su imagen (`web/public/postales/`).
+   2. **Postales:** se elige la **ciudad** donde vive el personaje (ver §7.7). Cada ciudad está en
+      una circunscripción, y ahí vota. ⏳ Podrá **mudarse** más adelante. Cada postal tiene su
+      imagen (`web/public/postales/`) y muestra la descripción y la población **de la ciudad**.
    3. **Anuncios de trabajo:** una página de anuncios de *La Gaceta*; en el anuncio principal
       «Se busca [desplegable]» se elige la **ocupación** (§3.5), que fija la influencia y el
-      patrimonio iniciales. La flecha → **firma** y crea el personaje.
+      patrimonio iniciales. El desplegable se abre **en dos columnas**. **Si no se elige ningún
+      puesto, el personaje queda desempleado.** La flecha → **firma** y crea el personaje.
 3. **«Ya sabemos quién eres»:** el DNI terminado entra girando; a los **2 segundos** aparece
    «Ahora falta saber qué piensas» y el botón para continuar al test.
 4. **Test ideológico:** se abre después del DNI. Sitúa al jugador en los **3 ejes**
-   (ver §4.1). La ideología del jugador es **suya y separada de la de su partido**.
-5. **Periódico de bienvenida:** una portada que habla de **las primeras elecciones libres** de
-   Astoria. Ahí empieza el juego.
+   (ver §4.1). La ideología del jugador es **suya y separada de la de su partido**. Tiene aspecto
+   de **examen de oposición**: cada pregunta es una hoja del cuadernillo, con casillas A–E que se
+   marcan con una X; al responder, **la hoja se pasa**. Debajo, una hoja de respuestas con las 30
+   casillas para saltar a cualquier pregunta; al final, una hoja de entrega y el acta de resultados.
+5. **Periódico de bienvenida** (al terminar el test): una portada que habla de **las primeras
+   elecciones libres** de Astoria. Ahí empieza el juego.
 6. A partir de aquí el jugador decide: **unirse a un partido, fundar uno o quedarse como
    ciudadano**. Lo que se puede hacer dentro de un partido se definirá más adelante ⏳.
 
@@ -137,6 +144,7 @@ El nombre se adapta al género del personaje.
 
 | Ocupación | Influencia inicial | Coronas iniciales |
 |---|---:|---:|
+| Desempleado / Desempleada (si no eliges trabajo) | +0 | 600 |
 | Abogado / Abogada | +10 | 6.600 |
 | Juez / Jueza | +25 | 14.800 |
 | Funcionario / Funcionaria | +5 | 3.100 |
@@ -373,6 +381,21 @@ electores (redondeado hacia arriba).
 
 - Alcácer tiene casi la **mitad de la población** y de los escaños (25 de 52): quien no tenga
   presencia en la capital difícilmente gobernará.
+- El carácter y la población de cada circunscripción son **datos internos** del juego (los usará
+  la IA). El jugador ve los de las ciudades (§7.7).
+
+### 7.7 Ciudades ✅
+Los personajes no viven en una circunscripción (que en realidad es una provincia), sino en una
+**ciudad** dentro de ella. De momento hay una ciudad por circunscripción, con el mismo nombre:
+
+| Ciudad | Descripción | Habitantes |
+|---|---|---:|
+| **Alcácer** | La capital y la ciudad más grande, cosmopolita y llena de vida | 417 000 |
+| **Aldama** | Ciudad portuaria tradicional e industrial | 112 000 |
+| **Silves** | Una ciudad de interior preciosa, con mucha historia | 51 000 |
+| **Haría** | Una ciudad con mucha vida nocturna y una ciudad antigua patrimonio de la humanidad | 65 000 |
+| **Monsaraz** | Una tranquila ciudad encalada en un valle fértil | 45 000 |
+| **Monreal** | Una ciudad tranquila, con un castillo que la corona y tradición agrícola | 32 000 |
 - En las circunscripciones pequeñas hace falta mucho más voto para conseguir escaño (hasta
   ~16,7 % en Monreal). Los partidos pequeños tendrán que concentrarse donde sean fuertes.
 

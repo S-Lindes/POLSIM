@@ -204,22 +204,6 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .opcion-texto { font-size: .82rem; color: var(--tinta-suave); }
 .opcion-datos { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--tinta-suave); margin-top: auto; }
 
-/* Test ideológico */
-.test { max-width: 720px; margin: 0 auto; }
-.test-cabecera { display: flex; justify-content: space-between; align-items: baseline; }
-.progreso { height: 6px; background: var(--linea); border-radius: 999px; overflow: hidden; margin: -.4rem 0 1.5rem; }
-.progreso span { display: block; height: 100%; background: var(--acento); transition: width .2s; }
-.test-afirmacion { font-size: clamp(1.2rem, 3vw, 1.6rem); min-height: 4.2em; outline: none; }
-.test-respuestas { display: grid; gap: .5rem; margin-bottom: 1.25rem; }
-.test-respuesta {
-  font: 600 1rem var(--sans); color: var(--tinta); cursor: pointer; text-align: left;
-  background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); padding: .75rem 1rem;
-}
-.test-respuesta:hover { border-color: var(--acento); }
-.test-respuesta.elegida { background: var(--acento); border-color: var(--acento); color: #fff; }
-.test-respuesta:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
-.test-navegacion { display: flex; flex-wrap: wrap; gap: .6rem; }
-.test-navegacion .boton:last-child:not(.boton-secundario) { margin-left: auto; }
 
 /* Barras de ideología */
 .ideologia { display: grid; gap: 1rem; margin: 0 0 1.25rem; }
@@ -387,23 +371,11 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .opcion-titulo { transition: color .2s; }
 .opcion input:checked + .opcion-cuerpo .opcion-titulo { color: var(--acento); }
 
-/* --- Test ideológico -------------------------------------------------------- */
-.progreso span { transition: width .45s cubic-bezier(.3, .8, .3, 1); background: linear-gradient(90deg, var(--acento-oscuro), var(--acento)); }
-.test-zona { overflow: hidden; padding: 4px; margin: -4px; }
+/* --- Transiciones entre pasos ---------------------------------------------- */
 .entra-derecha { animation: entraDerecha .32s cubic-bezier(.2, .7, .3, 1) both; }
 .entra-izquierda { animation: entraIzquierda .32s cubic-bezier(.2, .7, .3, 1) both; }
 .sale-izquierda { animation: saleIzquierda .19s ease-in both; }
 .sale-derecha { animation: saleDerecha .19s ease-in both; }
-.entra-derecha .test-respuesta, .entra-izquierda .test-respuesta { animation: entrada .35s cubic-bezier(.2, .7, .3, 1) both; }
-.test-respuesta:nth-child(2) { animation-delay: .03s; }
-.test-respuesta:nth-child(3) { animation-delay: .06s; }
-.test-respuesta:nth-child(4) { animation-delay: .09s; }
-.test-respuesta:nth-child(5) { animation-delay: .12s; }
-.test-respuesta {
-  transition: background .2s, color .2s, border-color .2s, padding-left .2s, box-shadow .2s;
-}
-.test-respuesta:hover:not(.elegida) { padding-left: 1.4rem; box-shadow: inset 4px 0 0 var(--acento); }
-.test-respuesta.elegida { animation: pulso .3s ease-out; box-shadow: 0 6px 14px -8px rgba(140, 28, 19, .7); }
 
 /* --- Barras de ideología ---------------------------------------------------- */
 .eje-relleno {
@@ -745,3 +717,212 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .postal:has(.con-foto) { padding: 5px 5px 0; }
 /* El sello "Aquí vivo" va en la esquina inferior derecha de la foto, sin tapar el título */
 .postal-imagen .postal-sello { top: auto; bottom: 14%; right: 5%; }
+
+/* =====================================================================
+   Creación de personaje: detalles finales
+   ===================================================================== */
+
+/* Aviso de edad bajo el DNI */
+.nota-edad { min-height: 1.6em; transition: color .25s; }
+.nota-edad.aviso { color: var(--acento); font-weight: 600; }
+.nota-edad.sacudir { animation: sacudir .4s ease-in-out; }
+
+/* Las postales caen una tras otra al entrar */
+.paso-ciudad .postal { animation: postalCae .5s var(--retraso, 0s) cubic-bezier(.2, .8, .3, 1.2) backwards; }
+.postal-reverso { transition: background .25s; }
+.postal.elegida .postal-sello { animation: selloCae .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+/* --- Desplegable de puestos en dos columnas --------------------------------- */
+.desplegable { position: relative; display: inline-block; vertical-align: baseline; }
+.anuncio-lista { display: inline-flex; align-items: center; gap: .35rem; line-height: 1.5; }
+.anuncio-lista.vacio { color: var(--tinta-suave); font-style: italic; }
+.desplegable-chevron { display: inline-flex; transition: transform .25s cubic-bezier(.3, .8, .3, 1.3); }
+.desplegable-chevron svg { width: 1em; height: 1em; }
+.desplegable.abierto .desplegable-chevron { transform: rotate(180deg); }
+.desplegable-valor { display: inline-block; }
+.desplegable-valor.cambia { animation: valorCambia .35s cubic-bezier(.2, .8, .3, 1.2); }
+.desplegable-panel {
+  position: absolute; z-index: 30; top: calc(100% + .45rem); left: 50%;
+  width: min(34rem, calc(100vw - 24px));
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px .6rem;
+  padding: .7rem; text-align: left; line-height: 1.3;
+  background: #fffdf6; border: 1px solid var(--tinta); border-radius: 4px;
+  box-shadow: 0 3px 0 rgba(29, 27, 24, .08), 0 24px 48px -18px rgba(60, 40, 10, .55);
+  transform-origin: top center;
+  transform: translateX(calc(-50% + var(--desvio, 0px))) translateY(-8px) scale(.96);
+  opacity: 0;
+  transition: opacity .18s ease, transform .2s cubic-bezier(.2, .8, .3, 1);
+}
+.desplegable.abierto .desplegable-panel { opacity: 1; transform: translateX(calc(-50% + var(--desvio, 0px))); }
+.desplegable-opcion {
+  font: 1rem var(--serif); color: var(--tinta); text-align: left; cursor: pointer;
+  background: none; border: 0; border-radius: 3px; padding: .32rem .55rem;
+  transition: background .15s, color .15s, padding-left .15s;
+}
+.desplegable.abierto .desplegable-opcion { animation: opcionAparece .3s var(--retraso, 0s) ease-out backwards; }
+.desplegable-opcion:hover, .desplegable-opcion:focus-visible {
+  background: rgba(140, 28, 19, .08); color: var(--acento); padding-left: .8rem; outline: none;
+}
+.desplegable-opcion[aria-selected="true"] { background: var(--acento); color: #fff; font-weight: 700; }
+.desplegable-ninguno {
+  grid-column: 1 / -1; margin-top: .35rem; padding-top: .5rem; text-align: center; font-style: italic;
+  color: var(--tinta-suave); border-top: 1px dashed var(--linea); border-radius: 0;
+}
+.anuncio-detalle.cambia { animation: entrada .35s cubic-bezier(.2, .7, .3, 1); }
+
+/* =====================================================================
+   Test ideológico: cuadernillo de examen de oposición
+   ===================================================================== */
+.examen { max-width: 760px; margin: 0 auto; }
+.examen-cabecera { position: relative; text-align: center; margin-bottom: 1.5rem; }
+.examen-cabecera h2 { margin: .1rem 0 .2rem; }
+.examen-cancelar { position: absolute; top: 0; right: 0; }
+
+/* El taco de hojas: dos hojas de adorno asoman por debajo */
+.examen-taco { position: relative; isolation: isolate; perspective: 2200px; }
+.examen-taco::before, .examen-taco::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: #fbf9f3; border: 1px solid #ddd5c4;
+  box-shadow: 0 2px 6px rgba(60, 40, 10, .12);
+}
+.examen-taco::before { transform: translate(7px, 8px) rotate(.8deg); }
+.examen-taco::after { transform: translate(3px, 4px) rotate(-.4deg); }
+
+.hoja {
+  position: relative; display: flex; flex-direction: column; min-height: 33rem;
+  padding: clamp(1.1rem, 3vw, 2rem) clamp(1.1rem, 4vw, 2.5rem) 1.1rem;
+  background-color: #fffefa;
+  /* Pauta muy suave, como papel de examen */
+  background-image: repeating-linear-gradient(transparent 0 31px, rgba(80, 110, 160, .07) 31px 32px);
+  border: 1px solid #d9d0bd; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 18px 40px -24px rgba(60, 40, 10, .45);
+  transform-origin: left center; backface-visibility: hidden;
+}
+.hoja-membrete {
+  display: flex; align-items: center; gap: .8rem;
+  padding-bottom: .7rem; border-bottom: 2px solid var(--tinta);
+}
+.hoja-escudo {
+  display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none;
+  border: 2px solid var(--acento); border-radius: 50%; color: var(--acento);
+  font: 700 .85rem var(--serif); letter-spacing: .05em;
+}
+.hoja-organismo { display: flex; flex-direction: column; line-height: 1.25; }
+.hoja-organismo strong { font: 700 .95rem var(--serif); text-transform: uppercase; letter-spacing: .08em; }
+.hoja-organismo span { font-size: .75rem; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; }
+.hoja-numero {
+  margin-left: auto; padding: .25rem .6rem; border: 1px solid var(--tinta);
+  font: 700 .8rem ui-monospace, 'Courier New', monospace; white-space: nowrap;
+}
+.hoja-aspirante {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: .6rem 0 1.4rem;
+  padding: .35rem .6rem; border: 1px dashed #bfb49c; font-size: .82rem; color: var(--tinta-suave);
+}
+.hoja-aspirante strong { color: var(--tinta); font-family: ui-monospace, 'Courier New', monospace; }
+.hoja-pregunta-num {
+  margin: 0 0 .2rem; font: 700 .78rem var(--sans); text-transform: uppercase; letter-spacing: .18em; color: var(--acento);
+}
+.hoja-afirmacion {
+  margin: 0 0 1.2rem; font: 600 clamp(1.15rem, 2.8vw, 1.5rem)/1.4 var(--serif); outline: none; min-height: 4.2em;
+}
+.hoja-instruccion { margin: 0 0 .5rem; font-size: .85rem; font-style: italic; color: var(--tinta-suave); }
+.hoja-casillas { display: grid; gap: .35rem; }
+
+.casilla {
+  display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left; cursor: pointer;
+  font: 1.02rem var(--serif); color: var(--tinta); background: none;
+  border: 0; border-radius: 4px; padding: .45rem .5rem;
+  transition: background .2s, transform .2s;
+}
+.casilla:hover { background: rgba(140, 28, 19, .05); transform: translateX(4px); }
+.casilla:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.casilla-caja {
+  display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none;
+  border: 2px solid var(--tinta); background: #fff; transition: border-color .2s;
+}
+.casilla:hover .casilla-caja { border-color: var(--acento); }
+.casilla-caja svg { width: 1.45rem; height: 1.45rem; overflow: visible; }
+.casilla-caja path {
+  fill: none; stroke: #1f3a8a; stroke-width: 3; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .12s;
+}
+.casilla.marcada .casilla-caja path { stroke-dashoffset: 0; }
+/* La X se dibuja en dos trazos, como con bolígrafo */
+.casilla.recien .casilla-caja path { animation: trazo .18s ease-out both; }
+.casilla.recien .casilla-caja path + path { animation-delay: .16s; }
+.casilla-letra { font-weight: 700; width: 1.4rem; }
+.casilla.marcada .casilla-texto { font-weight: 700; }
+.hoja-pie {
+  display: flex; justify-content: space-between; margin-top: auto; padding-top: 1rem;
+  border-top: 1px solid var(--linea); font-size: .72rem; color: var(--tinta-suave);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.hoja-entrega-accion { margin: 1.25rem 0; text-align: center; }
+
+/* Pasar hoja: hacia delante se levanta y se va; hacia atrás vuelve a caer encima */
+.hoja-pasa, .hoja-vuelve { position: absolute; top: 0; left: 0; width: 100%; z-index: 2; pointer-events: none; }
+.hoja-pasa { animation: pasarHoja .64s cubic-bezier(.45, .05, .55, .95) forwards; }
+.hoja-vuelve { animation: pasarHoja .64s cubic-bezier(.45, .05, .55, .95) reverse both; }
+.hoja-pasa::after, .hoja-vuelve::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 60%);
+  animation: sombraHoja .64s ease-in forwards;
+}
+.hoja-vuelve::after { animation-direction: reverse; }
+
+/* Hoja de respuestas: casillas numeradas */
+.examen-controles { margin-top: 1.6rem; transition: opacity .3s, transform .3s; }
+.examen-controles.se-va { opacity: 0; transform: translateY(10px); }
+.examen-pasar { display: flex; justify-content: space-between; gap: .6rem; }
+.examen-casillero-titulo {
+  margin: 1.1rem 0 .4rem; text-align: center; font: 700 .72rem var(--sans);
+  text-transform: uppercase; letter-spacing: .18em; color: var(--tinta-suave);
+}
+.examen-casillero { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.examen-casillero button {
+  width: 1.9rem; height: 1.9rem; cursor: pointer; padding: 0;
+  font: 600 .72rem ui-monospace, 'Courier New', monospace; color: var(--tinta-suave);
+  background: #fffefa; border: 1px solid #cfc5b0; border-radius: 2px;
+  transition: background .25s, color .25s, border-color .25s, transform .2s;
+}
+.examen-casillero button:hover { transform: translateY(-2px); border-color: var(--acento); }
+.examen-casillero button.hecha { background: #1f3a8a; border-color: #1f3a8a; color: #fff; animation: pulso .3s ease-out; }
+.examen-casillero button.actual { outline: 2px solid var(--acento); outline-offset: 1px; }
+.examen-casillero button.entrega { font-family: var(--sans); color: var(--acento); }
+
+/* Acta de resultados con sello */
+.hoja-acta { min-height: 0; }
+.acta-sello {
+  position: absolute; right: 7%; top: 5.5rem; padding: .3rem .9rem;
+  font: 900 1.25rem var(--sans); text-transform: uppercase; letter-spacing: .15em;
+  color: rgba(140, 28, 19, .82); border: 3px double rgba(140, 28, 19, .82); border-radius: 6px;
+  transform: rotate(-12deg); opacity: 0; pointer-events: none;
+}
+.hoja-acta.sellando .acta-sello { animation: estampar .45s .55s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+
+@keyframes postalCae { from { opacity: 0; transform: translateY(-24px) rotate(calc(var(--giro, 0deg) * 4)); } }
+@keyframes selloCae { from { opacity: 0; transform: rotate(-8deg) scale(1.8); } }
+@keyframes valorCambia { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes opcionAparece { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pasarHoja {
+  0% { transform: rotateY(0) translateZ(0); }
+  20% { transform: rotateY(-8deg) translateZ(20px) translateY(-6px); }
+  100% { transform: rotateY(-105deg) translateZ(40px) translateX(-6%); opacity: .6; }
+}
+@keyframes sombraHoja { from { opacity: 0; } to { opacity: 1; } }
+@keyframes estampar {
+  0% { opacity: 0; transform: rotate(-12deg) scale(2.2); }
+  100% { opacity: 1; transform: rotate(-12deg) scale(1); }
+}
+
+@media (max-width: 760px) {
+  .examen-cancelar { position: static; margin-top: .4rem; }
+  .hoja { min-height: 30rem; }
+  .hoja-organismo span { display: none; }
+  .acta-sello { top: 4.5rem; font-size: 1rem; }
+}
+@media (max-width: 480px) {
+  .desplegable-panel { grid-template-columns: 1fr 1fr; padding: .5rem; }
+  .desplegable-opcion { font-size: .88rem; padding: .3rem .35rem; }
+  .examen-casillero button { width: 1.7rem; height: 1.7rem; }
+}
+.hoja-entrega .hoja-afirmacion, .hoja-acta .hoja-afirmacion { min-height: 0; }

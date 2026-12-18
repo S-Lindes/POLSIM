@@ -8,8 +8,8 @@ import { tarjetaDni } from '../tarjeta-dni.js';
  * aparece el botón para pasar al test ideológico.
  */
 export async function pantallaDni(personaje, perfil, alContinuar) {
-  const [{ data: circ, error: e1 }, { data: pais, error: e2 }] = await Promise.all([
-    supabase.from('circunscripciones').select('nombre').eq('id', personaje.circunscripcion_id).single(),
+  const [{ data: ciudad, error: e1 }, { data: pais, error: e2 }] = await Promise.all([
+    supabase.from('ciudades').select('nombre').eq('id', personaje.ciudad_id).single(),
     supabase.from('paises').select('codigo, nombre').eq('id', personaje.pais_id).single(),
   ]);
   if (e1 || e2) throw e1 || e2;
@@ -23,7 +23,7 @@ export async function pantallaDni(personaje, perfil, alContinuar) {
       genero: personaje.genero,
       // Año de nacimiento: año en que se creó el personaje menos su edad
       nacimiento: new Date(personaje.creado_en).getFullYear() - personaje.edad,
-      residencia: circ.nombre,
+      residencia: ciudad.nombre,
     },
   });
   tarjeta.classList.add('carne-giro');

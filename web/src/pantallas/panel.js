@@ -4,15 +4,16 @@ import { barrasIdeologia } from '../ideologia.js';
 
 /** Panel principal del jugador. */
 export async function pantallaPanel(personaje, { alRepetirTest }) {
-  const [{ data: pais, error: e1 }, { data: ocup, error: e2 }, { data: circ, error: e3 }] = await Promise.all([
+  const [{ data: pais, error: e1 }, { data: ocup, error: e2 }, { data: circ, error: e3 }, { data: ciudad, error: e4 }] = await Promise.all([
     supabase.from('paises').select('nombre, forma_estado').eq('id', personaje.pais_id).single(),
     supabase.from('ocupaciones').select('nombre, nombre_femenino').eq('codigo', personaje.ocupacion).single(),
     supabase.from('circunscripciones')
       .select('id, nombre, descripcion, poblacion, electores, escanos, avales')
       .eq('pais_id', personaje.pais_id)
       .order('poblacion', { ascending: false }),
+    supabase.from('ciudades').select('nombre').eq('id', personaje.ciudad_id).single(),
   ]);
-  if (e1 || e2 || e3) throw e1 || e2 || e3;
+  if (e1 || e2 || e3 || e4) throw e1 || e2 || e3 || e4;
 
   const g = personaje.genero;
   const residencia = circ.find((c) => c.id === personaje.circunscripcion_id);
@@ -32,7 +33,7 @@ export async function pantallaPanel(personaje, { alRepetirTest }) {
     el('p', { class: 'nota' },
       `${nombreOcupacion(ocup, g)} · ${personaje.edad} años · ${segunGenero(g, 'Ciudadano', 'Ciudadana')} de ${pais.nombre}`,
       el('br'),
-      `Vive en ${residencia?.nombre ?? '—'}`,
+      `Vive en ${ciudad.nombre}${residencia && residencia.nombre !== ciudad.nombre ? ` (circunscripción de ${residencia.nombre})` : ''}`,
     ),
     el('div', { class: 'recursos' },
       el('div', { class: 'recurso' }, el('span', {}, 'Influencia'), el('strong', {}, cifraInfluencia)),

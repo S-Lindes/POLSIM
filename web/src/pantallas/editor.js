@@ -6,12 +6,12 @@ import { tarjetaDni } from '../tarjeta-dni.js';
 /**
  * Creación de personaje, un paso por pantalla (docs/DISENO.md §3.2):
  *   1. DNI: nombre, apellidos, género y año de nacimiento (flechas ↑↓ para cambiar de país).
- *   2. Postales: dónde vives.
- *   3. Anuncios de trabajo: tu ocupación.
+ *   2. Postales: la ciudad donde vives.
+ *   3. Anuncios de trabajo: tu ocupación (si no eliges ninguna, desempleado).
  * Las flechas ← → llevan al paso anterior o al siguiente.
  */
 
-// Imágenes de las postales (en web/public/postales/). Una circunscripción nueva sin imagen
+// Imágenes de las postales (en web/public/postales/). Una ciudad nueva sin imagen
 // usa un paisaje provisional dibujado con sus colores.
 const IMAGENES_POSTALES = {
   alcacer: '/postales/alcacer.webp',
@@ -47,14 +47,18 @@ const limpiar = (t) => t.trim().replace(/\s+/g, ' ');
 const enFrase = (t) => (/^\p{Lu}\p{Lu}/u.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 
 export async function pantallaEditor({ perfil, alSalir, alCrear }) {
-  const [paisesR, circsR, ocupR] = await Promise.all([
+  const [paisesR, ciudadesR, ocupR] = await Promise.all([
     supabase.from('paises').select('id, codigo, nombre').eq('activo', true).order('id'),
-    supabase.from('circunscripciones').select('id, pais_id, codigo, nombre, descripcion, poblacion').order('poblacion', { ascending: false }),
+    supabase.from('ciudades')
+      .select('codigo, nombre, descripcion, poblacion, circunscripciones!inner(pais_id)')
+      .order('poblacion', { ascending: false }),
     supabase.from('ocupaciones').select('*').order('orden'),
   ]);
-  for (const r of [paisesR, circsR, ocupR]) if (r.error) throw r.error;
+  for (const r of [paisesR, ciudadesR, ocupR]) if (r.error) throw r.error;
   const paises = paisesR.data;
-  const ocupaciones = ocupR.data;
+  // «Desempleado» no sale en la lista: es lo que eres si no eliges ningún trabajo.
+  const desempleo = ocupR.data.find((o) => o.codigo === 'desempleado');
+  const ocupaciones = ocupR.data.filter((o) => o.codigo !== 'desempleado');
 
   const anio = new Date().getFullYear();
   const anioMin = anio - 80;
@@ -67,12 +71,12 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
     apellidos: '',
     genero: 'hombre',
     nacimiento: anio - 35,
-    circunscripcion: null,
-    ocupacion: '',
+    ciudad: null,
+    ocupacion: '', // vacío = desempleado
   };
   const pais = () => paises[b.pais];
-  const circs = () => circsR.data.filter((c) => c.pais_id === pais().id);
-  const residencia = () => circs().find((c) => c.codigo === b.circunscripcion)?.nombre ?? null;
+  const ciudades = () => ciudadesR.data.filter((c) => c.circunscripciones.pais_id === pais().id);
+  const residencia = () => ciudades().find((c) => c.codigo === b.ciudad)?.nombre ?? null;
 
   const PASOS = ['Tu identidad', 'Dónde vives', 'Tu trabajo'];
   let paso = 0;
@@ -106,10 +110,10 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
     error,
   );
 
-  // Teclado: ← → para moverse (si no se está escribiendo)
+  // Teclado: ← → para moverse (si no se está escribiendo ni usando el desplegable)
   const alTeclado = (e) => {
     if (!seccion.isConnected) return document.removeEventListener('keydown', alTeclado);
-    if (e.target.closest('input, select, textarea')) return;
+    if (e.target.closest?.('input, select, textarea, .desplegable')) return;
     if (e.key === 'ArrowLeft') atras();
     if (e.key === 'ArrowRight') adelante();
   };
@@ -155,7 +159,7 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
 
   function adelante() {
     if (ocupado) return;
-    const problema = [validarIdentidad, validarCiudad, validarTrabajo][paso]();
+    const problema = [validarIdentidad, validarCiudad, () => ''][paso]();
     if (problema) return mostrarError(error, problema);
     if (paso < PASOS.length - 1) return ir(paso + 1);
     crear();
@@ -167,13 +171,20 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
     const a = limpiar(b.apellidos);
     if (n.length < 2 || n.length > 30 || !PATRON_NOMBRE.test(n)) return 'Escribe tu nombre en el DNI (de 2 a 30 letras).';
     if (a.length < 2 || a.length > 50 || !PATRON_NOMBRE.test(a)) return 'Escribe tus apellidos en el DNI (de 2 a 50 letras).';
-    if (!Number.isInteger(b.nacimiento) || b.nacimiento < anioMin || b.nacimiento > anioMax) {
-      return `El año de nacimiento debe estar entre ${anioMin} y ${anioMax} (de 18 a 80 años).`;
-    }
+    return problemaEdad();
+  }
+
+  /** Aviso si con el año escrito el personaje tendría menos de 18 o más de 80 años. */
+  function problemaEdad() {
+    if (!Number.isInteger(b.nacimiento) || b.nacimiento < 1000) return 'Escribe tu año de nacimiento en el DNI.';
+    const anos = anio - b.nacimiento;
+    const rango = `Elige otro año, entre ${anioMin} y ${anioMax}.`;
+    if (anos < 18) return `Con ese año tendrías ${Math.max(anos, 0)} años, y hay que tener al menos 18. ${rango}`;
+    if (anos > 80) return `Con ese año tendrías ${anos} años, y el máximo son 80. ${rango}`;
     return '';
   }
-  const validarCiudad = () => (b.circunscripcion ? '' : 'Elige una postal: la del lugar donde vives.');
-  const validarTrabajo = () => (b.ocupacion ? '' : 'Elige un trabajo en el anuncio.');
+
+  const validarCiudad = () => (b.ciudad ? '' : 'Elige una postal: la de la ciudad donde vives.');
 
   async function crear() {
     ocupado = true;
@@ -184,14 +195,14 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
       p_apellidos: limpiar(b.apellidos),
       p_genero: b.genero,
       p_edad: anio - b.nacimiento,
-      p_ocupacion: b.ocupacion,
-      p_circunscripcion: b.circunscripcion,
+      p_ocupacion: b.ocupacion || null,
+      p_ciudad: b.ciudad,
     });
     ocupado = false;
     der.boton.disabled = false;
     if (err) {
-      // Si el nombre ya existe, se vuelve al DNI para cambiarlo.
-      if (/nombre/i.test(err.message)) await ir(0);
+      // Si el problema está en el DNI, se vuelve a él.
+      if (/nombre|apellidos|años/i.test(err.message)) await ir(0);
       return mostrarError(error, err.message);
     }
     sonido.exito();
@@ -204,7 +215,7 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
     const cambiarPais = (d) => {
       if (!masPaises) return;
       b.pais = (b.pais + d + paises.length) % paises.length;
-      b.circunscripcion = null;
+      b.ciudad = null;
       pintar();
     };
     const flechaPais = (arriba) => el('button', {
@@ -214,12 +225,14 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
       onclick: () => cambiarPais(arriba ? -1 : 1),
     }, icono(['path', { d: arriba ? 'M18 15l-6-6-6 6' : 'M6 9l6 6 6-6' }]));
 
-    const edad = el('p', { class: 'editor-nota' });
+    // Debajo del DNI: la edad que tendrás, o un aviso si el año no vale.
+    const edad = el('p', { class: 'editor-nota nota-edad', 'aria-live': 'polite' });
     const pintarEdad = () => {
-      const anos = anio - b.nacimiento;
-      edad.textContent = Number.isInteger(b.nacimiento) && anos >= 18 && anos <= 80
-        ? `Tendrás ${anos} años.`
-        : `Año de nacimiento entre ${anioMin} y ${anioMax}.`;
+      const problema = problemaEdad();
+      const antes = edad.classList.contains('aviso');
+      edad.classList.toggle('aviso', !!problema);
+      edad.textContent = problema || `Tendrás ${anio - b.nacimiento} años.`;
+      if (problema && !antes) { edad.classList.remove('sacudir'); void edad.offsetWidth; edad.classList.add('sacudir'); }
     };
     pintarEdad();
 
@@ -241,25 +254,24 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
 
   // ------------------------------------------------------------ paso 2: postales
   function pasoCiudad() {
-    const postales = circs().map((c, i) => {
+    const postales = ciudades().map((c, i) => {
       const [cielo, medio, tierra] = COLORES_POSTALES[c.codigo] ?? ['#ddd', '#aaa', '#888'];
       const imagen = IMAGENES_POSTALES[c.codigo];
-      const elegida = b.circunscripcion === c.codigo;
-      return el('button', {
+      const elegida = b.ciudad === c.codigo;
+      const postal = el('button', {
         type: 'button',
         class: `postal${elegida ? ' elegida' : ''}`,
         role: 'radio',
         'aria-checked': String(elegida),
         'data-sonido': 'propio',
-        style: `--giro: ${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg`,
+        style: `--giro: ${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg; --retraso: ${i * 0.06}s`,
         onclick: () => {
-          b.circunscripcion = c.codigo;
+          b.ciudad = c.codigo;
           sonido.elegir();
           mostrarError(error, '');
           contenido.querySelectorAll('.postal').forEach((p) => {
-            const es = p === contenido.querySelectorAll('.postal')[i];
-            p.classList.toggle('elegida', es);
-            p.setAttribute('aria-checked', String(es));
+            p.classList.toggle('elegida', p === postal);
+            p.setAttribute('aria-checked', String(p === postal));
           });
         },
       },
@@ -278,32 +290,35 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
           el('span', { class: 'postal-datos' }, `${num(c.poblacion)} habitantes`),
         ),
       );
+      return postal;
     });
     return el('div', { class: 'paso paso-ciudad' },
       el('h2', {}, '¿Dónde vives?'),
-      el('p', { class: 'editor-nota' }, 'Elige una postal. Votarás en esa circunscripción; podrás mudarte más adelante.'),
-      el('div', { class: 'postales', role: 'radiogroup', 'aria-label': 'Lugar de residencia' }, postales),
+      el('p', { class: 'editor-nota' }, 'Elige la postal de tu ciudad. Podrás mudarte más adelante.'),
+      el('div', { class: 'postales', role: 'radiogroup', 'aria-label': 'Ciudad donde vives' }, postales),
     );
   }
 
   // ------------------------------------------------------------ paso 3: anuncios de trabajo
   function pasoTrabajo() {
-    const detalle = el('p', { class: 'anuncio-detalle' });
-    const pintarDetalle = () => {
+    const detalle = el('p', { class: 'anuncio-detalle', 'aria-live': 'polite' });
+    const pintarDetalle = (animar = false) => {
       const o = ocupaciones.find((x) => x.codigo === b.ocupacion);
+      const condiciones = (x) => [el('strong', {}, `+${num(x.influencia_inicial)} de influencia`),
+        ' y un patrimonio inicial de ', el('strong', {}, coronas(x.patrimonio_inicial)), '.'];
       detalle.replaceChildren(...(o
-        ? ['Se ofrece: ', el('strong', {}, `+${num(o.influencia_inicial)} de influencia`), ' y un patrimonio inicial de ',
-          el('strong', {}, coronas(o.patrimonio_inicial)), '.']
-        : ['Elija el puesto en la lista para conocer las condiciones.']));
+        ? ['Se ofrece: ', ...condiciones(o)]
+        : [`Si no eliges ningún puesto, seguirás ${enFrase(nombreOcupacion(desempleo, b.genero))}: `, ...condiciones(desempleo)]));
+      if (animar) { detalle.classList.remove('cambia'); void detalle.offsetWidth; detalle.classList.add('cambia'); }
     };
-    const lista = el('select', {
-      id: 'trabajo', class: 'anuncio-lista', 'aria-label': 'Puesto de trabajo',
-      onchange: (e) => { b.ocupacion = e.target.value; pintarDetalle(); sonido.elegir(); mostrarError(error, ''); },
-    },
-      el('option', { value: '' }, '— elige un puesto —'),
-      ocupaciones.map((o) => el('option', { value: o.codigo, selected: o.codigo === b.ocupacion }, enFrase(nombreOcupacion(o, b.genero)))),
-    );
     pintarDetalle();
+
+    const lista = desplegableTrabajo((codigo) => {
+      b.ocupacion = codigo;
+      pintarDetalle(true);
+      sonido.elegir();
+      mostrarError(error, '');
+    });
 
     const anuncio = ([titulo, texto]) => el('p', { class: 'anuncio-breve' }, el('strong', {}, titulo), ' ', texto);
 
@@ -326,6 +341,111 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
         ),
       ),
     );
+  }
+
+  /**
+   * Desplegable propio de puestos de trabajo: se abre en dos columnas para no llenar la
+   * página hacia abajo. Se maneja con ratón o teclado (flechas, Inicio/Fin, Escape).
+   */
+  function desplegableTrabajo(alElegir) {
+    const valor = el('span', { class: 'desplegable-valor' });
+    const boton = el('button', {
+      type: 'button', id: 'trabajo', class: 'anuncio-lista',
+      'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'data-sonido': 'propio',
+    }, valor, el('span', { class: 'desplegable-chevron', 'aria-hidden': 'true' }, icono(['path', { d: 'M6 9l6 6 6-6' }])));
+
+    const opcion = (codigo, texto, clase = '') => el('button', {
+      type: 'button', role: 'option', class: `desplegable-opcion ${clase}`, 'data-codigo': codigo,
+      'data-sonido': 'propio', tabindex: '-1',
+      onclick: () => { elegir(codigo); cerrar(true); },
+    }, texto);
+    const opciones = [
+      ...ocupaciones.map((o, i) => {
+        const op = opcion(o.codigo, enFrase(nombreOcupacion(o, b.genero)));
+        op.style.setProperty('--retraso', `${Math.floor(i / 2) * 0.012}s`);
+        return op;
+      }),
+      opcion('', `ninguno: sigo ${enFrase(nombreOcupacion(desempleo, b.genero))}`, 'desplegable-ninguno'),
+    ];
+    const panel = el('div', {
+      class: 'desplegable-panel', role: 'listbox', 'aria-label': 'Puestos de trabajo', hidden: true,
+    }, opciones);
+    const caja = el('span', { class: 'desplegable' }, boton, panel);
+
+    const pintarValor = () => {
+      const o = ocupaciones.find((x) => x.codigo === b.ocupacion);
+      valor.textContent = o ? enFrase(nombreOcupacion(o, b.genero)) : '— elige un puesto —';
+      boton.classList.toggle('vacio', !o);
+      opciones.forEach((op) => op.setAttribute('aria-selected', String(op.dataset.codigo === b.ocupacion)));
+    };
+    const elegir = (codigo) => {
+      if (codigo !== b.ocupacion) {
+        b.ocupacion = codigo;
+        pintarValor();
+        valor.classList.remove('cambia'); void valor.offsetWidth; valor.classList.add('cambia');
+      }
+      alElegir(codigo);
+    };
+
+    let abierto = false;
+    const fuera = (e) => { if (!caja.contains(e.target)) cerrar(false); };
+
+    function abrir() {
+      if (abierto) return;
+      abierto = true;
+      sonido.click();
+      panel.hidden = false;
+      panel.style.setProperty('--desvio', '0px');
+      // Que el panel no se salga por los lados de la pantalla
+      const r = panel.getBoundingClientRect();
+      const margen = 12;
+      const desvio = r.left < margen ? margen - r.left
+        : r.right > window.innerWidth - margen ? window.innerWidth - margen - r.right : 0;
+      panel.style.setProperty('--desvio', `${desvio}px`);
+      void panel.offsetWidth;
+      caja.classList.add('abierto');
+      boton.setAttribute('aria-expanded', 'true');
+      (opciones.find((op) => op.dataset.codigo === b.ocupacion && b.ocupacion) ?? opciones[0]).focus({ preventScroll: true });
+      if (panel.getBoundingClientRect().bottom > window.innerHeight) {
+        panel.scrollIntoView({ block: 'nearest', behavior: reducirMovimiento() ? 'auto' : 'smooth' });
+      }
+      document.addEventListener('pointerdown', fuera);
+    }
+
+    function cerrar(devolverFoco) {
+      if (!abierto) return;
+      abierto = false;
+      caja.classList.remove('abierto');
+      boton.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', fuera);
+      if (devolverFoco) boton.focus({ preventScroll: true });
+      setTimeout(() => { if (!abierto) panel.hidden = true; }, reducirMovimiento() ? 0 : 200);
+    }
+
+    boton.addEventListener('click', () => (abierto ? cerrar(true) : abrir()));
+    boton.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); abrir(); }
+    });
+    panel.addEventListener('keydown', (e) => {
+      const i = opciones.indexOf(document.activeElement);
+      const ultimo = opciones.length - 1;
+      const mover = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 }[e.key];
+      if (mover) {
+        e.preventDefault();
+        opciones[Math.min(ultimo, Math.max(0, i + mover))].focus();
+      } else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        opciones[e.key === 'Home' ? 0 : ultimo].focus();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cerrar(true);
+      } else if (e.key === 'Tab') {
+        cerrar(false);
+      }
+    });
+
+    pintarValor();
+    return caja;
   }
 
   pintar();
