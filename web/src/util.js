@@ -45,8 +45,10 @@ export function mostrarError(caja, texto) {
   }
 }
 
-/** ¿Ha pedido el jugador menos animaciones en su sistema? */
-export const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** ¿Ha pedido el jugador menos animaciones (en su sistema o en Opciones)? */
+export const reducirMovimiento = () =>
+  document.documentElement.dataset.animaciones === 'reducidas'
+  || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Espera unos milisegundos. */
 export const esperar = (ms) => new Promise((r) => setTimeout(r, ms));

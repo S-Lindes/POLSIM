@@ -73,7 +73,11 @@ La propuesta inicial (lunes pleno, martes campaña…) **no vale**. Se definirá
 ### 3.2 Entrada al juego ✅
 Lo que ve un jugador nuevo, en este orden:
 
-0. **Menú de inicio:** *Entrar a POLSIM*, *Opciones* (⏳) y *Sobre POLSIM* (⏳, qué es el juego).
+0. **Menú de inicio:** *Entrar a POLSIM*, *Opciones* y *Sobre POLSIM* (⏳, qué es el juego).
+   - ✅ **Opciones:** música y sonidos (encender/apagar y volumen), animaciones (completas o
+     reducidas), tamaño del texto (normal, grande, muy grande) y, con la sesión iniciada, cerrar
+     sesión y **borrar mi personaje** (pide confirmación; la cuenta se conserva). Los ajustes de
+     sonido y pantalla se guardan en el navegador.
    Se ve siempre al abrir el juego y al cerrar sesión.
 1. **Iniciar sesión o crear cuenta** (al pulsar *Entrar a POLSIM*, si no hay sesión).
 2. **Editor de personaje:** un paso por pantalla, con **flechas ← →** para avanzar o volver

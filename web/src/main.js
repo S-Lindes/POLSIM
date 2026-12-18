@@ -7,9 +7,11 @@ import '@fontsource/courier-prime/400.css';               // máquina de escribi
 import '@fontsource/courier-prime/700.css';
 import '@fontsource/mrs-saint-delafield/400.css';        // firmas
 
+import './preferencias.js'; // aplica animaciones y tamaño de texto antes de pintar nada
 import { supabase } from './supabase.js';
 import { el, icono, esperar, reducirMovimiento } from './util.js';
 import { ajustes, cambiarAjuste, instalarSonido, sonido } from './sonido.js';
+import { pantallaOpciones } from './pantallas/opciones.js';
 import { pantallaMenu } from './pantallas/menu.js';
 import { pantallaAcceso } from './pantallas/acceso.js';
 import { pantallaUsuario } from './pantallas/usuario.js';
@@ -28,6 +30,7 @@ const estado = {
   perfil: null,      // { numero, usuario }
   personaje: null,
   enMenu: true,          // al abrir POLSIM se ve primero el menú de inicio
+  enOpciones: false,     // pantalla de Opciones (desde el menú)
   repitiendoTest: false, // el jugador ha pulsado "Repetir el test" en el panel
   dniVisto: false,       // ya ha visto su documento de identidad y ha pulsado "Continuar"
 };
@@ -61,7 +64,11 @@ function pintarControlesSonido() {
       type: 'button',
       class: 'control-sonido',
       'data-sonido': 'propio',
-      onclick: () => { cambiarAjuste(clave, !ajustes[clave]); actualizar(); },
+      onclick: () => {
+        cambiarAjuste(clave, !ajustes[clave]);
+        actualizar();
+        document.dispatchEvent(new Event('polsim:sonido')); // por si Opciones está abierta
+      },
     }, ICONOS[clave](), el('span', { class: 'control-texto' }, NOMBRES[clave]));
     const actualizar = () => {
       const activo = ajustes[clave];
@@ -94,6 +101,7 @@ async function cerrarSesion() {
 /** Vuelve al menú de inicio. */
 function irAlMenu() {
   estado.enMenu = true;
+  estado.enOpciones = false;
   avanzar();
 }
 
@@ -111,8 +119,31 @@ async function cargarDatos() {
 /** Decide qué pantalla toca según el progreso del jugador. */
 export async function avanzar() {
   try {
+    if (estado.enOpciones) {
+      if (estado.sesion) { await cargarDatos(); pintarCabecera(); }
+      return mostrar(pantallaOpciones({
+        sesion: estado.sesion,
+        perfil: estado.perfil,
+        personaje: estado.personaje,
+        alVolver: irAlMenu,
+        alEntrar: () => { estado.enOpciones = false; estado.enMenu = false; avanzar(); },
+        alCambiarSonido: pintarControlesSonido,
+        alCerrarSesion: cerrarSesion,
+        alBorrarPersonaje: async () => {
+          const { error } = await supabase.rpc('borrar_mi_personaje');
+          if (error) throw error;
+          estado.personaje = null;
+          estado.dniVisto = false;
+          estado.repitiendoTest = false;
+        },
+      }));
+    }
+
     if (estado.enMenu) {
-      return mostrar(pantallaMenu({ alEntrar: () => { estado.enMenu = false; avanzar(); } }));
+      return mostrar(pantallaMenu({
+        alEntrar: () => { estado.enMenu = false; avanzar(); },
+        alOpciones: () => { estado.enOpciones = true; avanzar(); },
+      }));
     }
 
     if (!estado.sesion) {
@@ -195,7 +226,7 @@ supabase.auth.onAuthStateChange((_evento, sesion) => {
   const usuario = sesion?.user?.id ?? null;
   if (usuario === ultimoUsuario) return; // refresco de token: no hace falta repintar
   // Al cerrar sesión se vuelve al menú de inicio.
-  if (!usuario && ultimoUsuario) estado.enMenu = true;
+  if (!usuario && ultimoUsuario) { estado.enMenu = true; estado.enOpciones = false; }
   ultimoUsuario = usuario;
   estado.repitiendoTest = false;
   estado.dniVisto = false;

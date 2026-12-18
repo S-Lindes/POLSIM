@@ -7,8 +7,11 @@
  */
 
 const CLAVES = { musica: 'polsim.musica', efectos: 'polsim.efectos' };
+const CLAVES_VOLUMEN = { musica: 'polsim.volumen-musica', efectos: 'polsim.volumen-efectos' };
+// Volumen de referencia (el que suena con el deslizador en 70 %)
 const VOL_MUSICA = 0.5;
 const VOL_EFECTOS = 0.6;
+const VOLUMEN_INICIAL = 70;
 
 function leerPreferencia(clave) {
   try { return localStorage.getItem(clave) !== 'no'; } catch { return true; }
@@ -17,10 +20,23 @@ function guardarPreferencia(clave, valor) {
   try { localStorage.setItem(clave, valor ? 'si' : 'no'); } catch { /* modo privado */ }
 }
 
-/** Preferencias del jugador (se recuerdan en este navegador). */
+function leerVolumen(clave) {
+  try {
+    const v = Number(localStorage.getItem(clave));
+    return localStorage.getItem(clave) !== null && v >= 0 && v <= 100 ? v : VOLUMEN_INICIAL;
+  } catch { return VOLUMEN_INICIAL; }
+}
+
+/** Preferencias del jugador (se recuerdan en este navegador). Volúmenes de 0 a 100. */
 export const ajustes = {
   musica: leerPreferencia(CLAVES.musica),
   efectos: leerPreferencia(CLAVES.efectos),
+  volumenMusica: leerVolumen(CLAVES_VOLUMEN.musica),
+  volumenEfectos: leerVolumen(CLAVES_VOLUMEN.efectos),
+};
+const ganancia = {
+  musica: () => VOL_MUSICA * ajustes.volumenMusica / VOLUMEN_INICIAL,
+  efectos: () => VOL_EFECTOS * ajustes.volumenEfectos / VOLUMEN_INICIAL,
 };
 
 let ctx = null;
@@ -51,7 +67,7 @@ function crearContexto() {
   busMusica.connect(reverb);
 
   busEfectos = ctx.createGain();
-  busEfectos.gain.value = VOL_EFECTOS;
+  busEfectos.gain.value = ganancia.efectos();
   busEfectos.connect(salida);
 
   ruido = bufferRuido(1);
@@ -254,7 +270,7 @@ function arrancarMusica() {
   if (!ctx || temporizador) return;
   siguienteAcorde = ctx.currentTime + 0.1;
   programarMusica();
-  fundido(busMusica, VOL_MUSICA, 4);
+  fundido(busMusica, ganancia.musica(), 4);
 }
 
 function pararMusica() {
@@ -270,6 +286,19 @@ export const estadoAudio = () => ({
   musicaSonando: Boolean(temporizador),
   volumenMusica: busMusica ? Number(busMusica.gain.value.toFixed(2)) : 0,
 });
+
+/** Cambia el volumen de la música o de los efectos (0 a 100) y lo recuerda. */
+export function cambiarVolumen(clave, valor) {
+  const v = Math.max(0, Math.min(100, Math.round(valor)));
+  ajustes[clave === 'musica' ? 'volumenMusica' : 'volumenEfectos'] = v;
+  try { localStorage.setItem(CLAVES_VOLUMEN[clave], String(v)); } catch { /* modo privado */ }
+  if (!ctx) return;
+  const bus = clave === 'musica' ? busMusica : busEfectos;
+  // La música solo se ajusta si está sonando (si no, se queda en silencio)
+  if (clave === 'musica' && !temporizador) return;
+  bus.gain.cancelScheduledValues(ctx.currentTime);
+  bus.gain.setTargetAtTime(ganancia[clave](), ctx.currentTime, 0.05);
+}
 
 /** Activa o desactiva la música o los efectos (y lo recuerda). */
 export function cambiarAjuste(clave, valor) {

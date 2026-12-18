@@ -1,7 +1,7 @@
 import { el, iconos } from '../util.js';
 
 /** Pantalla de inicio: lo primero que se ve al abrir POLSIM. */
-export function pantallaMenu({ alEntrar }) {
+export function pantallaMenu({ alEntrar, alOpciones }) {
   const opcion = (texto, { onclick, proximamente = false, principal = false } = {}) =>
     el('button', {
       type: 'button',
@@ -23,7 +23,7 @@ export function pantallaMenu({ alEntrar }) {
     ),
     el('nav', { class: 'menu-opciones', 'aria-label': 'Menú principal' },
       opcion('Entrar a POLSIM', { onclick: alEntrar, principal: true }),
-      opcion('Opciones', { proximamente: true }),
+      opcion('Opciones', { onclick: alOpciones }),
       opcion('Sobre POLSIM', { proximamente: true }),
     ),
     el('p', { class: 'menu-version' }, 'v0.1 · Nace la democracia'),

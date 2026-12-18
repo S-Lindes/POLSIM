@@ -1,0 +1,173 @@
+import { el, iconos, mostrarError } from '../util.js';
+import { ajustes, cambiarAjuste, cambiarVolumen } from '../sonido.js';
+import { preferencias, cambiarPreferencia, sistemaReduceMovimiento } from '../preferencias.js';
+
+/**
+ * Selector de una opción entre varias (botones pegados, uno marcado).
+ * Se maneja con el ratón o con las flechas del teclado.
+ */
+function selector(nombre, opciones, actual, alElegir) {
+  const grupo = el('div', { class: 'selector', role: 'radiogroup', 'aria-label': nombre });
+  const botones = opciones.map(([valor, texto]) => el('button', {
+    type: 'button', role: 'radio', 'data-valor': valor,
+    onclick: () => { if (valor !== grupo.dataset.valor) { marcar(valor); alElegir(valor); } },
+  }, texto));
+  function marcar(valor) {
+    grupo.dataset.valor = valor;
+    for (const b of botones) {
+      const activo = b.dataset.valor === valor;
+      b.classList.toggle('activo', activo);
+      b.setAttribute('aria-checked', String(activo));
+      b.tabIndex = activo ? 0 : -1;
+    }
+  }
+  grupo.addEventListener('keydown', (e) => {
+    const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!paso) return;
+    e.preventDefault();
+    const i = botones.findIndex((b) => b.dataset.valor === grupo.dataset.valor);
+    const siguiente = botones[(i + paso + botones.length) % botones.length];
+    siguiente.click();
+    siguiente.focus();
+  });
+  grupo.append(...botones);
+  marcar(actual);
+  grupo.marcar = marcar;
+  return grupo;
+}
+
+/** Deslizador de volumen (0–100 %). */
+function deslizadorVolumen(clave, nombre) {
+  const propiedad = clave === 'musica' ? 'volumenMusica' : 'volumenEfectos';
+  const valor = el('output', { class: 'volumen-valor' });
+  const rango = el('input', {
+    type: 'range', class: 'volumen', min: '0', max: '100', step: '5',
+    value: String(ajustes[propiedad]), 'aria-label': `Volumen de ${nombre}`,
+  });
+  const pintar = () => {
+    valor.textContent = `${rango.value} %`;
+    rango.style.setProperty('--p', `${rango.value}%`);
+  };
+  rango.addEventListener('input', () => { cambiarVolumen(clave, Number(rango.value)); pintar(); });
+  pintar();
+  return el('div', { class: 'volumen-fila' }, rango, valor);
+}
+
+/** Una fila de ajuste: nombre y explicación a la izquierda, control a la derecha. */
+const ajuste = (nombre, explicacion, ...controles) =>
+  el('div', { class: 'ajuste' },
+    el('div', { class: 'ajuste-nombre' },
+      el('h3', {}, nombre),
+      explicacion && el('p', {}, explicacion),
+    ),
+    el('div', { class: 'ajuste-control' }, ...controles),
+  );
+
+const grupo = (numero, titulo, ...filas) =>
+  el('section', { class: 'ajustes-grupo', 'aria-labelledby': `ajustes-${numero}` },
+    el('header', { class: 'ajustes-titulo' },
+      el('span', { class: 'ajustes-numero', 'aria-hidden': 'true' }, String(numero).padStart(2, '0')),
+      el('h2', { id: `ajustes-${numero}` }, titulo),
+    ),
+    ...filas,
+  );
+
+/** Pantalla de Opciones (se llega desde el menú de inicio). */
+export function pantallaOpciones({
+  sesion, perfil, personaje,
+  alVolver, alEntrar, alCambiarSonido, alCerrarSesion, alBorrarPersonaje,
+}) {
+  // --- Sonido ---------------------------------------------------------------
+  const interruptorSonido = (clave, nombre) => selector(nombre, [['si', 'Activada'], ['no', 'Desactivada']],
+    ajustes[clave] ? 'si' : 'no',
+    (v) => { cambiarAjuste(clave, v === 'si'); alCambiarSonido(); });
+  const selMusica = interruptorSonido('musica', 'Música');
+  const selEfectos = selector('Sonidos', [['si', 'Activados'], ['no', 'Desactivados']],
+    ajustes.efectos ? 'si' : 'no',
+    (v) => { cambiarAjuste('efectos', v === 'si'); alCambiarSonido(); });
+
+  // Si se cambian desde los botones de la cabecera, la pantalla se pone al día.
+  const alCambiarCabecera = () => {
+    if (!seccion.isConnected) { document.removeEventListener('polsim:sonido', alCambiarCabecera); return; }
+    selMusica.marcar(ajustes.musica ? 'si' : 'no');
+    selEfectos.marcar(ajustes.efectos ? 'si' : 'no');
+  };
+  document.addEventListener('polsim:sonido', alCambiarCabecera);
+
+  // --- Pantalla ---------------------------------------------------------------
+  const notaSistema = sistemaReduceMovimiento()
+    ? 'Tu sistema ya pide menos movimiento, así que verás las animaciones reducidas de todas formas.'
+    : 'Reducidas: las pantallas cambian sin giros ni deslizamientos. Útil si te mareas o el ordenador va lento.';
+
+  // --- Cuenta -----------------------------------------------------------------
+  const filasCuenta = [];
+  if (!sesion) {
+    filasCuenta.push(ajuste('Sin iniciar sesión', 'Entra para crear tu personaje y empezar a jugar.',
+      el('button', { type: 'button', class: 'boton', onclick: alEntrar }, 'Entrar a POLSIM')));
+  } else {
+    const nombreCuenta = perfil?.usuario ? `${perfil.usuario}#${perfil.numero}` : sesion.user.email;
+    filasCuenta.push(ajuste('Cuenta', nombreCuenta,
+      el('button', { type: 'button', class: 'boton boton-secundario', onclick: alCerrarSesion }, 'Cerrar sesión')));
+    filasCuenta.push(filaPersonaje(personaje, alBorrarPersonaje));
+  }
+
+  const seccion = el('section', { class: 'opciones' },
+    el('button', { class: 'boton-enlace volver-menu', type: 'button', onclick: alVolver }, iconos.atras(), 'Volver al menú'),
+    el('header', { class: 'opciones-cabecera' },
+      el('h1', {}, 'Opciones'),
+      el('p', {}, 'Los ajustes de sonido y pantalla se guardan en este navegador.'),
+    ),
+    grupo(1, 'Sonido',
+      ajuste('Música', 'Música de fondo tranquila.', selMusica, deslizadorVolumen('musica', 'la música')),
+      ajuste('Sonidos', 'Clics, páginas y avisos de la interfaz.', selEfectos, deslizadorVolumen('efectos', 'los sonidos')),
+    ),
+    grupo(2, 'Pantalla',
+      ajuste('Animaciones', notaSistema,
+        selector('Animaciones', [['completas', 'Completas'], ['reducidas', 'Reducidas']], preferencias.animaciones,
+          (v) => cambiarPreferencia('animaciones', v))),
+      ajuste('Tamaño del texto', 'Agranda los textos de la interfaz.',
+        selector('Tamaño del texto', [['normal', 'Normal'], ['grande', 'Grande'], ['muy-grande', 'Muy grande']], preferencias.texto,
+          (v) => cambiarPreferencia('texto', v))),
+    ),
+    grupo(3, 'Cuenta', ...filasCuenta),
+  );
+  return seccion;
+}
+
+/** Fila del personaje, con el borrado en dos pasos (pide confirmación). */
+function filaPersonaje(personaje, alBorrar) {
+  if (!personaje) return ajuste('Personaje', 'Aún no tienes personaje. Al entrar podrás crearlo.');
+
+  const nombre = `${personaje.nombre} ${personaje.apellidos}`;
+  const control = el('div', { class: 'borrado' });
+  const error = el('p', { class: 'error', hidden: true, role: 'alert' });
+  const fila = ajuste('Personaje', nombre, control, error);
+
+  const inicial = () => control.replaceChildren(
+    el('button', { type: 'button', class: 'boton boton-peligro', onclick: confirmar }, 'Borrar personaje'),
+  );
+  function confirmar() {
+    const si = el('button', { type: 'button', class: 'boton', onclick: borrar }, 'Sí, borrarlo');
+    control.replaceChildren(
+      el('p', { class: 'borrado-pregunta' }, `¿Seguro que quieres borrar a ${nombre}? No se puede deshacer. Tu cuenta se conserva.`),
+      el('div', { class: 'borrado-botones' },
+        si,
+        el('button', { type: 'button', class: 'boton boton-secundario', onclick: () => { error.hidden = true; inicial(); } }, 'Cancelar'),
+      ),
+    );
+    si.focus();
+  }
+  async function borrar(e) {
+    const boton = e.currentTarget;
+    boton.disabled = true;
+    try {
+      await alBorrar();
+      fila.replaceWith(ajuste('Personaje', 'Personaje borrado. Al entrar podrás crear uno nuevo.'));
+    } catch (err) {
+      mostrarError(error, err.message || 'No se ha podido borrar el personaje.');
+      boton.disabled = false;
+    }
+  }
+  inicial();
+  return fila;
+}
