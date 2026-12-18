@@ -75,16 +75,14 @@ const grupo = (numero, titulo, ...filas) =>
 /** Pantalla de Opciones (se llega desde el menú de inicio). */
 export function pantallaOpciones({
   sesion, perfil, personaje,
-  alVolver, alEntrar, alCambiarSonido, alCerrarSesion, alBorrarPersonaje,
+  alVolver, alEntrar, alCambiarSonido, alCerrarSesion, alBorrarPersonaje, alBorrarCuenta,
 }) {
   // --- Sonido ---------------------------------------------------------------
-  const interruptorSonido = (clave, nombre) => selector(nombre, [['si', 'Activada'], ['no', 'Desactivada']],
+  const interruptor = (clave, nombre, [si, no]) => selector(nombre, [['si', si], ['no', no]],
     ajustes[clave] ? 'si' : 'no',
     (v) => { cambiarAjuste(clave, v === 'si'); alCambiarSonido(); });
-  const selMusica = interruptorSonido('musica', 'Música');
-  const selEfectos = selector('Sonidos', [['si', 'Activados'], ['no', 'Desactivados']],
-    ajustes.efectos ? 'si' : 'no',
-    (v) => { cambiarAjuste('efectos', v === 'si'); alCambiarSonido(); });
+  const selMusica = interruptor('musica', 'Música', ['Activada', 'Desactivada']);
+  const selEfectos = interruptor('efectos', 'Efectos', ['Activados', 'Desactivados']);
 
   // Si se cambian desde los botones de la cabecera, la pantalla se pone al día.
   const alCambiarCabecera = () => {
@@ -94,7 +92,7 @@ export function pantallaOpciones({
   };
   document.addEventListener('polsim:sonido', alCambiarCabecera);
 
-  // --- Pantalla ---------------------------------------------------------------
+  // --- Gráficos ---------------------------------------------------------------
   const notaSistema = sistemaReduceMovimiento()
     ? 'Tu sistema ya pide menos movimiento, así que verás las animaciones reducidas de todas formas.'
     : 'Reducidas: las pantallas cambian sin giros ni deslizamientos. Útil si te mareas o el ordenador va lento.';
@@ -106,66 +104,116 @@ export function pantallaOpciones({
       el('button', { type: 'button', class: 'boton', onclick: alEntrar }, 'Entrar a POLSIM')));
   } else {
     const nombreCuenta = perfil?.usuario ? `${perfil.usuario}#${perfil.numero}` : sesion.user.email;
-    filasCuenta.push(ajuste('Cuenta', nombreCuenta,
+    filasCuenta.push(personaje
+      ? filaPeligrosa({
+          nombre: 'Borrar personaje',
+          explicacion: `${personaje.nombre} ${personaje.apellidos}. Tu cuenta se conserva y podrás crear otro.`,
+          boton: 'Borrar personaje',
+          pregunta: `¿Seguro que quieres borrar a ${personaje.nombre} ${personaje.apellidos}? No se puede deshacer.`,
+          confirmar: 'Sí, borrarlo',
+          hecho: 'Personaje borrado. Al entrar podrás crear uno nuevo.',
+          alConfirmar: alBorrarPersonaje,
+        })
+      : ajuste('Borrar personaje', 'Aún no tienes personaje. Al entrar podrás crearlo.'));
+    filasCuenta.push(ajuste('Cerrar sesión', `Has entrado como ${nombreCuenta}.`,
       el('button', { type: 'button', class: 'boton boton-secundario', onclick: alCerrarSesion }, 'Cerrar sesión')));
-    filasCuenta.push(filaPersonaje(personaje, alBorrarPersonaje));
+    filasCuenta.push(filaPeligrosa({
+      nombre: 'Borrar cuenta',
+      explicacion: `Borra tu cuenta ${nombreCuenta}${personaje ? ' y tu personaje' : ''} para siempre.`,
+      boton: 'Borrar cuenta',
+      pregunta: 'Se borrarán tu cuenta, tu nombre de usuario y tu personaje. No se puede deshacer.',
+      palabra: perfil?.usuario || 'BORRAR',
+      confirmar: 'Borrar mi cuenta',
+      alConfirmar: alBorrarCuenta,
+    }));
   }
 
   const seccion = el('section', { class: 'opciones' },
     el('button', { class: 'boton-enlace volver-menu', type: 'button', onclick: alVolver }, iconos.atras(), 'Volver al menú'),
     el('header', { class: 'opciones-cabecera' },
       el('h1', {}, 'Opciones'),
-      el('p', {}, 'Los ajustes de sonido y pantalla se guardan en este navegador.'),
+      el('p', {}, 'Los ajustes de sonido y gráficos se guardan en este navegador.'),
     ),
     grupo(1, 'Sonido',
       ajuste('Música', 'Música de fondo tranquila.', selMusica, deslizadorVolumen('musica', 'la música')),
-      ajuste('Sonidos', 'Clics, páginas y avisos de la interfaz.', selEfectos, deslizadorVolumen('efectos', 'los sonidos')),
+      ajuste('Efectos', 'Clics, páginas y avisos de la interfaz.', selEfectos, deslizadorVolumen('efectos', 'los efectos')),
     ),
-    grupo(2, 'Pantalla',
+    grupo(2, 'Gráficos',
       ajuste('Animaciones', notaSistema,
-        selector('Animaciones', [['completas', 'Completas'], ['reducidas', 'Reducidas']], preferencias.animaciones,
+        selector('Animaciones', [['reducidas', 'Reducidas'], ['completas', 'Completas']], preferencias.animaciones,
           (v) => cambiarPreferencia('animaciones', v))),
-      ajuste('Tamaño del texto', 'Agranda los textos de la interfaz.',
-        selector('Tamaño del texto', [['normal', 'Normal'], ['grande', 'Grande'], ['muy-grande', 'Muy grande']], preferencias.texto,
+      ajuste('Tamaño del texto', 'Cambia el tamaño de los textos de la interfaz.',
+        selector('Tamaño del texto', [['pequeno', 'Pequeño'], ['normal', 'Normal'], ['grande', 'Grande']], preferencias.texto,
           (v) => cambiarPreferencia('texto', v))),
     ),
-    grupo(3, 'Cuenta', ...filasCuenta),
+    grupo(3, 'Rendimiento',
+      ajuste('Borrar caché',
+        'Borra los ajustes y datos que POLSIM guarda en este navegador y recarga el juego con su versión más reciente. No cierra tu sesión ni borra tu personaje.',
+        el('button', { type: 'button', class: 'boton boton-secundario', onclick: borrarCache }, 'Borrar caché')),
+    ),
+    grupo(4, 'Cuenta', ...filasCuenta),
   );
   return seccion;
 }
 
-/** Fila del personaje, con el borrado en dos pasos (pide confirmación). */
-function filaPersonaje(personaje, alBorrar) {
-  if (!personaje) return ajuste('Personaje', 'Aún no tienes personaje. Al entrar podrás crearlo.');
+/** Borra lo que POLSIM guarda en el navegador (no la sesión) y recarga la página. */
+async function borrarCache(e) {
+  e.currentTarget.disabled = true;
+  try {
+    for (const clave of Object.keys(localStorage)) {
+      if (clave.startsWith('polsim.')) localStorage.removeItem(clave);
+    }
+    sessionStorage.clear();
+    if ('caches' in window) await Promise.all((await caches.keys()).map((c) => caches.delete(c)));
+    if (navigator.serviceWorker) {
+      await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
+    }
+  } finally {
+    location.reload();
+  }
+}
 
-  const nombre = `${personaje.nombre} ${personaje.apellidos}`;
+/**
+ * Fila con una acción que no se puede deshacer: pide confirmación y,
+ * si se indica `palabra`, que el jugador la escriba antes.
+ */
+function filaPeligrosa({ nombre, explicacion, boton, pregunta, confirmar, palabra, hecho, alConfirmar }) {
   const control = el('div', { class: 'borrado' });
   const error = el('p', { class: 'error', hidden: true, role: 'alert' });
-  const fila = ajuste('Personaje', nombre, control, error);
+  const fila = ajuste(nombre, explicacion, control, error);
 
   const inicial = () => control.replaceChildren(
-    el('button', { type: 'button', class: 'boton boton-peligro', onclick: confirmar }, 'Borrar personaje'),
+    el('button', { type: 'button', class: 'boton boton-peligro', onclick: preguntar }, boton),
   );
-  function confirmar() {
-    const si = el('button', { type: 'button', class: 'boton', onclick: borrar }, 'Sí, borrarlo');
-    control.replaceChildren(
-      el('p', { class: 'borrado-pregunta' }, `¿Seguro que quieres borrar a ${nombre}? No se puede deshacer. Tu cuenta se conserva.`),
-      el('div', { class: 'borrado-botones' },
-        si,
-        el('button', { type: 'button', class: 'boton boton-secundario', onclick: () => { error.hidden = true; inicial(); } }, 'Cancelar'),
-      ),
-    );
-    si.focus();
+  function preguntar() {
+    const si = el('button', { type: 'button', class: 'boton', onclick: ejecutar }, confirmar);
+    const partes = [el('p', { class: 'borrado-pregunta' }, pregunta)];
+    let entrada = null;
+    if (palabra) {
+      si.disabled = true;
+      entrada = el('input', {
+        type: 'text', class: 'borrado-entrada', autocomplete: 'off', spellcheck: 'false',
+        'aria-label': `Escribe ${palabra} para confirmar`,
+        oninput: () => { si.disabled = entrada.value.trim() !== palabra; },
+      });
+      partes.push(el('label', { class: 'borrado-etiqueta' }, el('span', {}, 'Para confirmar, escribe ', el('strong', {}, palabra), ':'), entrada));
+    }
+    partes.push(el('div', { class: 'borrado-botones' },
+      si,
+      el('button', { type: 'button', class: 'boton boton-secundario', onclick: () => { error.hidden = true; inicial(); } }, 'Cancelar'),
+    ));
+    control.replaceChildren(...partes);
+    (entrada || si).focus();
   }
-  async function borrar(e) {
-    const boton = e.currentTarget;
-    boton.disabled = true;
+  async function ejecutar(e) {
+    const b = e.currentTarget;
+    b.disabled = true;
     try {
-      await alBorrar();
-      fila.replaceWith(ajuste('Personaje', 'Personaje borrado. Al entrar podrás crear uno nuevo.'));
+      await alConfirmar();
+      if (hecho) fila.replaceWith(ajuste(nombre, hecho));
     } catch (err) {
-      mostrarError(error, err.message || 'No se ha podido borrar el personaje.');
-      boton.disabled = false;
+      mostrarError(error, err.message || 'No se ha podido completar.');
+      b.disabled = false;
     }
   }
   inicial();

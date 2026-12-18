@@ -1,13 +1,13 @@
 /**
  * Preferencias de pantalla (se recuerdan en este navegador):
  * - animaciones: 'completas' o 'reducidas'
- * - texto: 'normal', 'grande' o 'muy-grande'
+ * - texto: 'pequeno', 'normal' o 'grande'
  * Se aplican como atributos de <html>, y el CSS hace el resto.
  */
 const CLAVES = { animaciones: 'polsim.animaciones', texto: 'polsim.texto' };
 const VALORES = {
   animaciones: ['completas', 'reducidas'],
-  texto: ['normal', 'grande', 'muy-grande'],
+  texto: ['normal', 'pequeno', 'grande'], // el primero es el valor por defecto
 };
 
 function leer(clave) {

@@ -54,10 +54,10 @@ function pintarControlesSonido() {
     musica: () => icono(['path', { d: 'M9 18V5l12-2v13' }], ['circle', { cx: '6', cy: '18', r: '3' }], ['circle', { cx: '18', cy: '16', r: '3' }]),
     efectos: () => icono(['path', { d: 'M11 5 6 9H2v6h4l5 4z' }], ['path', { d: 'M15.5 8.5a5 5 0 0 1 0 7' }], ['path', { d: 'M19 5a10 10 0 0 1 0 14' }]),
   };
-  const NOMBRES = { musica: 'Música', efectos: 'Sonidos' };
+  const NOMBRES = { musica: 'Música', efectos: 'Efectos' };
   const TITULOS = {
     musica: ['Música activada (pulsa para quitarla)', 'Música desactivada (pulsa para ponerla)'],
-    efectos: ['Sonidos activados (pulsa para quitarlos)', 'Sonidos desactivados (pulsa para ponerlos)'],
+    efectos: ['Efectos de sonido activados (pulsa para quitarlos)', 'Efectos de sonido desactivados (pulsa para ponerlos)'],
   };
   const botones = Object.keys(ICONOS).map((clave) => {
     const boton = el('button', {
@@ -135,6 +135,12 @@ export async function avanzar() {
           estado.personaje = null;
           estado.dniVisto = false;
           estado.repitiendoTest = false;
+        },
+        alBorrarCuenta: async () => {
+          const { error } = await supabase.rpc('borrar_mi_cuenta');
+          if (error) throw error;
+          // La cuenta ya no existe: se cierra la sesión en este navegador y se vuelve al menú.
+          await supabase.auth.signOut({ scope: 'local' });
         },
       }));
     }
