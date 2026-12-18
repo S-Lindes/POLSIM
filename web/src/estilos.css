@@ -993,14 +993,17 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
 .menu-opcion:nth-child(2) { animation-delay: .55s; }
 .menu-opcion:nth-child(3) { animation-delay: .65s; }
 .menu-opcion.principal { background: var(--rojo); border-bottom-color: var(--rojo); color: #fff; padding-inline: .9rem; }
-.menu-opcion:hover:not(:disabled) { background: var(--negro); border-bottom-color: var(--negro); color: #fff; padding-inline: .9rem; }
+.menu-opcion:hover:not(:disabled),
+.menu-opcion:focus-visible:not(:disabled) { background: var(--negro); border-bottom-color: var(--negro); color: #fff; padding-inline: .9rem; }
 .menu-opcion:active:not(:disabled) { transform: scale(.99); }
 .menu-opcion:disabled { color: var(--tinta-suave); cursor: not-allowed; }
-.menu-opcion:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+/* Con el teclado, la opción elegida se ve igual que al pasar el ratón, con un filete rojo a la izquierda */
+.menu-opcion:focus-visible { outline: none; box-shadow: inset 4px 0 0 var(--rojo); }
 .menu-pronto { font: 400 .8rem var(--helvetica); color: var(--tinta-suave); }
 .menu-ir { display: inline-flex; }
 .menu-ir svg { width: 24px; height: 24px; transition: transform .25s cubic-bezier(.3, .8, .3, 1.4); }
-.menu-opcion:hover .menu-ir svg { transform: translateX(5px); }
+.menu-opcion:hover .menu-ir svg,
+.menu-opcion:focus-visible .menu-ir svg { transform: translateX(5px); }
 .marca[role="button"] { cursor: pointer; }
 .volver-menu { margin-bottom: 1.2rem; }
 .volver-menu svg, .boton svg { width: 18px; height: 18px; flex: none; }

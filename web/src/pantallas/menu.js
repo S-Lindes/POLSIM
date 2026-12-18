@@ -1,4 +1,5 @@
 import { el, iconos } from '../util.js';
+import { sonido } from '../sonido.js';
 
 /** Pantalla de inicio: lo primero que se ve al abrir POLSIM. */
 export function pantallaMenu({ alEntrar, alOpciones }) {
@@ -15,7 +16,7 @@ export function pantallaMenu({ alEntrar, alOpciones }) {
         : el('span', { class: 'menu-ir' }, iconos.adelante()),
     );
 
-  return el('section', { class: 'menu' },
+  const menu = el('section', { class: 'menu' },
     el('div', { class: 'menu-portada' },
       el('div', { class: 'menu-emblema', 'aria-hidden': 'true' }, laurel()),
       el('p', { class: 'menu-antetitulo' }, 'República de Astoria · Año I'),
@@ -29,6 +30,26 @@ export function pantallaMenu({ alEntrar, alOpciones }) {
     ),
     el('p', { class: 'menu-version' }, 'v0.1 · Nace la democracia'),
   );
+
+  // Flechas del teclado: arriba y abajo cambian de opción (Intro la elige).
+  // Las opciones «Próximamente» se saltan porque aún no se pueden elegir.
+  function alTeclado(e) {
+    if (!menu.isConnected) { document.removeEventListener('keydown', alTeclado); return; }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select')) return;
+    const opciones = [...menu.querySelectorAll('.menu-opcion:not(:disabled)')];
+    const actual = opciones.indexOf(document.activeElement);
+    let siguiente;
+    if (e.key === 'ArrowDown') siguiente = actual < 0 ? 0 : (actual + 1) % opciones.length;
+    else if (e.key === 'ArrowUp') siguiente = actual < 0 ? opciones.length - 1 : (actual - 1 + opciones.length) % opciones.length;
+    else if (e.key === 'Home') siguiente = 0;
+    else if (e.key === 'End') siguiente = opciones.length - 1;
+    else return;
+    e.preventDefault();
+    if (siguiente !== actual) { opciones[siguiente].focus(); sonido.hover(); }
+  }
+  document.addEventListener('keydown', alTeclado);
+
+  return menu;
 }
 
 /**
