@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js';
-import { el, esperar, reducirMovimiento } from '../util.js';
+import { el, esperar, reducirMovimiento, iconos } from '../util.js';
 import { sonido } from '../sonido.js';
 import { tarjetaDni } from '../tarjeta-dni.js';
 
@@ -30,7 +30,7 @@ export async function pantallaDni(personaje, perfil, alContinuar) {
 
   const pie = el('div', { class: 'dni-pie', hidden: true },
     el('p', { class: 'dni-frase' }, 'Ahora falta saber qué piensas.'),
-    el('button', { class: 'boton', onclick: alContinuar }, 'Continuar con el test ideológico →'),
+    el('button', { class: 'boton', onclick: alContinuar }, 'Continuar con el test ideológico', iconos.adelante()),
   );
 
   // A los 2 segundos de aparecer (más los 0,18 s que tarda en irse la pantalla anterior).

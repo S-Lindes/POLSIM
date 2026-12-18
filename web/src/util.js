@@ -79,3 +79,11 @@ export function icono(...trazos) {
   }
   return svg;
 }
+
+/** Iconos de línea de la interfaz (en lugar de símbolos de texto como ← → ✓). */
+export const iconos = {
+  atras: () => icono(['path', { d: 'M19 12H5' }], ['path', { d: 'M11 6l-6 6 6 6' }]),
+  adelante: () => icono(['path', { d: 'M5 12h14' }], ['path', { d: 'M13 6l6 6-6 6' }]),
+  hecho: () => icono(['path', { d: 'M5 12.5l4.5 4.5L19 7' }]),
+  pendiente: () => icono(['circle', { cx: '12', cy: '12', r: '3' }]),
+};

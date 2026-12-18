@@ -84,6 +84,9 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
 
   // ------------------------------------------------------------ estructura
   const indicador = el('ol', { class: 'editor-pasos' });
+  // Folio grande con el número de paso (01 / 03)
+  const folioNumero = el('span', { class: 'folio-numero' });
+  const folio = el('p', { class: 'editor-folio', 'aria-hidden': 'true' }, folioNumero, el('span', { class: 'folio-total' }, `/ ${String(PASOS.length).padStart(2, '0')}`));
   const contenido = el('div', { class: 'editor-contenido' });
   const error = el('p', { class: 'error editor-error', role: 'alert', hidden: true });
 
@@ -105,7 +108,7 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
   const der = flecha('derecha');
 
   const seccion = el('section', { class: 'editor' },
-    indicador,
+    el('header', { class: 'editor-cabecera' }, folio, indicador),
     el('div', { class: 'editor-escena' }, izq.boton, contenido, der.boton),
     error,
   );
@@ -121,6 +124,8 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
 
   // ------------------------------------------------------------ navegación
   function pintar(direccion = 0) {
+    folioNumero.textContent = String(paso + 1).padStart(2, '0');
+    if (direccion) { folioNumero.classList.remove('cambia'); void folioNumero.offsetWidth; folioNumero.classList.add('cambia'); }
     indicador.replaceChildren(...PASOS.map((t, i) => el('li', {
       class: i === paso ? 'actual' : i < paso ? 'hecho' : '',
       'aria-current': i === paso ? 'step' : null,

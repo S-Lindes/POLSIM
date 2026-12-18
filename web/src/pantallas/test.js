@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js';
-import { el, mostrarError, esperar, reducirMovimiento } from '../util.js';
+import { el, mostrarError, esperar, reducirMovimiento, iconos } from '../util.js';
 import { barrasIdeologia } from '../ideologia.js';
 import { sonido } from '../sonido.js';
 
@@ -43,8 +43,8 @@ export async function pantallaTest(personaje, { alTerminar, alCancelar }) {
   // ------------------------------------------------------------ estructura fija
   const taco = el('div', { class: 'examen-taco' });
   const casillero = el('ol', { class: 'examen-casillero', 'aria-label': 'Hoja de respuestas' });
-  const anterior = el('button', { type: 'button', class: 'boton boton-secundario', 'data-sonido': 'propio', onclick: () => ir(actual - 1) }, '← Hoja anterior');
-  const siguiente = el('button', { type: 'button', class: 'boton boton-secundario', 'data-sonido': 'propio', onclick: () => ir(actual + 1) }, 'Hoja siguiente →');
+  const anterior = el('button', { type: 'button', class: 'boton boton-secundario', 'data-sonido': 'propio', onclick: () => ir(actual - 1) }, iconos.atras(), 'Hoja anterior');
+  const siguiente = el('button', { type: 'button', class: 'boton boton-secundario', 'data-sonido': 'propio', onclick: () => ir(actual + 1) }, 'Hoja siguiente', iconos.adelante());
   const controles = el('div', { class: 'examen-controles' },
     el('div', { class: 'examen-pasar' }, anterior, siguiente),
     el('p', { class: 'examen-casillero-titulo' }, 'Hoja de respuestas'),
@@ -155,7 +155,7 @@ export async function pantallaTest(personaje, { alTerminar, alCancelar }) {
     )), el('li', {}, el('button', {
       type: 'button', 'data-sonido': 'propio', class: `entrega${actual === ENTREGA ? ' actual' : ''}`,
       'aria-label': 'Hoja de entrega', onclick: () => ir(ENTREGA),
-    }, '✓')));
+    }, iconos.hecho())));
   }
 
   const enfocar = (hoja) => { if (contenedor.isConnected) hoja.querySelector('.hoja-afirmacion')?.focus({ preventScroll: true }); };
