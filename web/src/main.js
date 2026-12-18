@@ -1,10 +1,10 @@
 import { supabase } from './supabase.js';
 import { el, icono, esperar, reducirMovimiento } from './util.js';
 import { ajustes, cambiarAjuste, instalarSonido, sonido } from './sonido.js';
+import { pantallaMenu } from './pantallas/menu.js';
 import { pantallaAcceso } from './pantallas/acceso.js';
 import { pantallaUsuario } from './pantallas/usuario.js';
-import { pantallaPais } from './pantallas/pais.js';
-import { pantallaPersonaje } from './pantallas/personaje.js';
+import { pantallaEditor } from './pantallas/editor.js';
 import { pantallaDni } from './pantallas/dni.js';
 import { pantallaTest } from './pantallas/test.js';
 import { pantallaPeriodico } from './pantallas/periodico.js';
@@ -18,7 +18,7 @@ const estado = {
   sesion: null,
   perfil: null,      // { numero, usuario }
   personaje: null,
-  paisElegido: null, // código del país elegido antes de crear el personaje
+  enMenu: true,          // al abrir POLSIM se ve primero el menú de inicio
   repitiendoTest: false, // el jugador ha pulsado "Repetir el test" en el panel
   dniVisto: false,       // ya ha visto su documento de identidad y ha pulsado "Continuar"
 };
@@ -82,6 +82,12 @@ async function cerrarSesion() {
   await supabase.auth.signOut();
 }
 
+/** Vuelve al menú de inicio. */
+function irAlMenu() {
+  estado.enMenu = true;
+  avanzar();
+}
+
 async function cargarDatos() {
   const [perfil, personaje] = await Promise.all([
     supabase.from('perfiles').select('numero, usuario').maybeSingle(),
@@ -96,11 +102,15 @@ async function cargarDatos() {
 /** Decide qué pantalla toca según el progreso del jugador. */
 export async function avanzar() {
   try {
+    if (estado.enMenu) {
+      return mostrar(pantallaMenu({ alEntrar: () => { estado.enMenu = false; avanzar(); } }));
+    }
+
     if (!estado.sesion) {
       estado.perfil = null;
       estado.personaje = null;
       pintarCabecera();
-      return mostrar(pantallaAcceso());
+      return mostrar(pantallaAcceso({ alVolver: irAlMenu }));
     }
 
     await cargarDatos();
@@ -114,18 +124,16 @@ export async function avanzar() {
     }
 
     if (!estado.personaje) {
-      if (!estado.paisElegido) {
-        return mostrar(await pantallaPais((codigo) => { estado.paisElegido = codigo; avanzar(); }));
-      }
-      return mostrar(await pantallaPersonaje(estado.paisElegido, {
+      return mostrar(await pantallaEditor({
+        perfil: estado.perfil,
+        alSalir: irAlMenu,
         alCrear: () => avanzar(),
-        alVolver: () => { estado.paisElegido = null; avanzar(); },
       }));
     }
 
     // Documento de identidad: se enseña al terminar de crear el personaje, antes del test.
     if (!estado.personaje.test_hecho_en && !estado.dniVisto) {
-      await mostrar(await pantallaDni(estado.personaje, () => { estado.dniVisto = true; avanzar(); }));
+      await mostrar(await pantallaDni(estado.personaje, estado.perfil, () => { estado.dniVisto = true; avanzar(); }));
       return sonido.periodico();
     }
 
@@ -163,6 +171,13 @@ export async function avanzar() {
 // Arranque: sonido y controles de la cabecera.
 instalarSonido();
 pintarControlesSonido();
+// Pulsar el nombre POLSIM de la cabecera lleva al menú de inicio.
+const marca = document.querySelector('.marca');
+marca.setAttribute('role', 'button');
+marca.setAttribute('tabindex', '0');
+marca.title = 'Volver al menú de inicio';
+marca.addEventListener('click', irAlMenu);
+marca.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); irAlMenu(); } });
 
 // Escuchar cambios de sesión (entrar / salir / confirmar email).
 let ultimoUsuario;
@@ -170,8 +185,9 @@ supabase.auth.onAuthStateChange((_evento, sesion) => {
   estado.sesion = sesion;
   const usuario = sesion?.user?.id ?? null;
   if (usuario === ultimoUsuario) return; // refresco de token: no hace falta repintar
+  // Al cerrar sesión se vuelve al menú de inicio.
+  if (!usuario && ultimoUsuario) estado.enMenu = true;
   ultimoUsuario = usuario;
-  estado.paisElegido = null;
   estado.repitiendoTest = false;
   estado.dniVisto = false;
   // Fuera del callback para no bloquear el cliente de Supabase.

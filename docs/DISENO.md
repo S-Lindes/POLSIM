@@ -73,21 +73,22 @@ La propuesta inicial (lunes pleno, martes campaña…) **no vale**. Se definirá
 ### 3.2 Entrada al juego ✅
 Lo que ve un jugador nuevo, en este orden:
 
-1. **Iniciar sesión o crear cuenta.**
-2. **Elegir país.** De momento solo existe **Astoria**, pero la pantalla ya está pensada para
-   varios países.
-3. **Creación de personaje:**
-   - Nombre y apellidos.
-   - **Género:** un interruptor **hombre (azul) / mujer (rosa)**. Cambia cómo se escriben la
-     ocupación y los textos del personaje (abogado/abogada, ciudadano/ciudadana…).
-   - **Edad:** un deslizador **de 18 a 80 años**. Es solo ambientación, sin efectos en el juego.
-   - **Ocupación:** elegida de una **lista cerrada** (ver §3.5). Determina la **influencia y el
-     patrimonio iniciales**.
-   - **Circunscripción en la que vive** (ver §7.6). Ahí vota. ⏳ Podrá **mudarse** más adelante.
-   - Al terminar aparece su **documento de identidad** (DNI), que entra girando: nombre y
-     apellidos, género, **año de nacimiento** (año de creación del personaje menos su edad),
-     residencia y una **foto provisional** de hombre o de mujer. A los **2 segundos** aparece el
-     botón para continuar al test.
+0. **Menú de inicio:** *Entrar a POLSIM*, *Opciones* (⏳) y *Sobre POLSIM* (⏳, qué es el juego).
+   Se ve siempre al abrir el juego y al cerrar sesión.
+1. **Iniciar sesión o crear cuenta** (al pulsar *Entrar a POLSIM*, si no hay sesión).
+2. **Editor de personaje:** un paso por pantalla, con **flechas ← →** para avanzar o volver
+   (← en el primer paso vuelve al menú).
+   1. **DNI:** se rellena escribiendo dentro del propio documento: apellidos, nombre,
+      **género** (interruptor; la foto cambia entre una mujer y un hombre con traje) y **año de
+      nacimiento** (la edad es el año actual menos ese año, de 18 a 80; la edad no sale en el DNI).
+      **Flechas ↑ ↓** para cambiar de país (cambian el DNI); de momento solo existe **Astoria**.
+   2. **Postales:** una por circunscripción (ver §7.6); se elige **dónde vive** el personaje. Ahí
+      vota. ⏳ Podrá **mudarse** más adelante. ⏳ Las imágenes de las postales están por llegar.
+   3. **Anuncios de trabajo:** una página de anuncios de *La Gaceta*; en el anuncio principal
+      «Se busca [desplegable]» se elige la **ocupación** (§3.5), que fija la influencia y el
+      patrimonio iniciales. La flecha → **firma** y crea el personaje.
+3. **«Ya sabemos quién eres»:** el DNI terminado entra girando; a los **2 segundos** aparece
+   «Ahora falta saber qué piensas» y el botón para continuar al test.
 4. **Test ideológico:** se abre después del DNI. Sitúa al jugador en los **3 ejes**
    (ver §4.1). La ideología del jugador es **suya y separada de la de su partido**.
 5. **Periódico de bienvenida:** una portada que habla de **las primeras elecciones libres** de

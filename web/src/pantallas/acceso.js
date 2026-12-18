@@ -31,7 +31,7 @@ function campoClave(id, autocomplete) {
 }
 
 /** Pantalla de inicio de sesión y registro. */
-export function pantallaAcceso() {
+export function pantallaAcceso({ alVolver } = {}) {
   let modo = 'entrar'; // 'entrar' | 'registro'
 
   const contenedor = el('div', { class: 'tarjeta formulario-contenedor' });
@@ -179,6 +179,7 @@ export function pantallaAcceso() {
 
   return el('section', { class: 'portada-acceso' },
     el('div', { class: 'portada-texto' },
+      alVolver && el('button', { class: 'boton-enlace volver-menu', type: 'button', onclick: alVolver }, '← Volver al menú'),
       el('p', { class: 'antetitulo' }, 'Astoria · Año I de la Transición'),
       el('h1', {}, 'La dictadura ha caído.', el('br'), 'Ahora gobierna el pueblo.'),
       el('p', {}, 'POLSIM es un simulador político por turnos diarios. Crea tu personaje, funda un partido o únete a uno, haz campaña y lucha por un escaño en las primeras Cortes Constituyentes de Astoria. O quédate en casa y sufre lo que decidan los demás.'),
