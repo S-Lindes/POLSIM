@@ -87,7 +87,7 @@ Lo que ve un jugador nuevo, en este orden:
    2. **Postales:** se elige la **ciudad** donde vive el personaje (ver §7.7). Cada ciudad está en
       una circunscripción, y ahí vota. ⏳ Podrá **mudarse** más adelante. Cada postal tiene su
       imagen (`web/public/postales/`) y muestra la descripción y la población **de la ciudad**.
-   3. **Anuncios de trabajo:** una página de anuncios de *La Gaceta*; en el anuncio principal
+   3. **Anuncios de trabajo:** una página de anuncios de *El Diario de Astoria*; en el anuncio principal
       «Se busca [desplegable]» se elige la **ocupación** (§3.5), que fija la influencia y el
       patrimonio iniciales. El desplegable se abre **en dos columnas**. **Si no se elige ningún
       puesto, el personaje queda desempleado.** La flecha → **firma** y crea el personaje.

@@ -33,12 +33,12 @@ const COLORES_POSTALES = {
 };
 
 const ANUNCIOS = [
-  ['SE ALQUILA', 'piso luminoso en el centro de Alcácer. Tres habitaciones y balcón a la plaza. Razón: portería.'],
-  ['CLASES DE ORATORIA', 'Aprenda a hablar en público antes de las elecciones. Primera clase gratuita.'],
-  ['SE VENDE', 'máquina de escribir en perfecto estado. Ideal para redactar programas electorales.'],
-  ['IMPRENTA SILVES', 'Carteles, panfletos y papeletas. Precios especiales para partidos nuevos.'],
-  ['PERDIDO', 'paraguas negro en la plaza mayor de Monreal. Se gratificará su devolución.'],
-  ['SASTRERÍA ALDAMA', 'Trajes a medida para su primera aparición en público. Entrega en 48 horas.'],
+  ['Se alquila', 'piso luminoso en el centro de Alcácer. 3 habitaciones, 1 baño, vistas a la Plaza Generalísimo. 85 m². 950 CR.'],
+  ['Clases de guitarra', 'en Silves. Aprende rápido, primera clase de prueba gratis.'],
+  ['Se vende', 'Ibishu Pessima rojo del año 98, motor en perfecto estado, 120 mil km.'],
+  ['¡Ofertón!', 'Disfruta del 2x1 en yogures en Supermercados TCR.'],
+  ['Perdido', 'gato naranja en el centro de Monsaraz, responde al nombre de Pisi. Se recompensa cualquier información.'],
+  ['Sastrería Hermanos Jiménez,', 'trajes a medida en 72 horas a un precio de escándalo.'],
 ];
 
 const PATRON_NOMBRE = /^\p{L}+([ '-]\p{L}+)*$/u;
@@ -325,17 +325,16 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
     return el('div', { class: 'paso paso-trabajo' },
       el('article', { class: 'gaceta-anuncios' },
         el('header', { class: 'gaceta-cabecera' },
-          el('p', { class: 'periodico-fecha' }, `${pais().nombre} · Año I de la Transición`),
-          el('p', { class: 'gaceta-nombre' }, `La Gaceta de ${pais().nombre}`),
-          el('p', { class: 'gaceta-seccion' }, 'Anuncios clasificados · Ofertas de empleo'),
+          el('p', { class: 'periodico-fecha' }, 'Semana 1 · Año 1'),
+          el('p', { class: 'gaceta-nombre' }, `El Diario de ${pais().nombre}`),
+          el('p', { class: 'gaceta-seccion' }, 'Anuncios y ofertas de empleo'),
         ),
         el('div', { class: 'gaceta-columnas' },
           el('div', { class: 'gaceta-breves' }, ANUNCIOS.slice(0, 3).map(anuncio)),
           el('div', { class: 'anuncio-principal' },
             el('p', { class: 'anuncio-titulo' }, 'Se busca'),
-            el('p', { class: 'anuncio-texto' }, `Importante entidad de ${pais().nombre} busca `, lista, ' para incorporación inmediata.'),
+            el('p', { class: 'anuncio-texto' }, `Importante entidad de ${pais().nombre} busca `, lista, ' para incorporación inmediata. Interesados, firmar a la derecha.'),
             detalle,
-            el('p', { class: 'anuncio-pie' }, 'Interesados, firmar en la flecha de la derecha.'),
           ),
           el('div', { class: 'gaceta-breves' }, ANUNCIOS.slice(3).map(anuncio)),
         ),
