@@ -17,7 +17,7 @@ export function pantallaMenu({ alEntrar }) {
 
   return el('section', { class: 'menu' },
     el('div', { class: 'menu-portada' },
-      el('p', { class: 'menu-antetitulo' }, 'República de Astoria · Año I de la Transición'),
+      el('p', { class: 'menu-antetitulo' }, 'República de Astoria · Año I'),
       el('h1', { class: 'menu-titulo' }, 'POLSIM'),
       el('p', { class: 'menu-lema' }, 'La dictadura ha caído. Ahora gobierna el pueblo.'),
     ),
