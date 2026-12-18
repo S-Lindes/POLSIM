@@ -9,8 +9,11 @@
   --acento-oscuro: #6b140e;
   --exito: #2f5d3a;
   --radio: 6px;
-  --serif: Georgia, 'Times New Roman', serif;
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Tipografías: títulos, texto, máquina de escribir y firma */
+  --serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --sans: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Courier Prime', 'Courier New', Courier, monospace;
+  --firma: 'Mrs Saint Delafield', 'Brush Script MT', 'Segoe Script', cursive;
   color-scheme: light;
 }
 
@@ -27,11 +30,21 @@ body {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-attachment: fixed;
   color: var(--tinta);
-  font: 16px/1.55 var(--sans);
+  font: 17px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+
+/* Los periódicos conservan su tipografía de siempre */
+.periodico, .gaceta-anuncios {
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
 }
 ::selection { background: rgba(140, 28, 19, .18); }
 
-h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 .5em; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 650; letter-spacing: -.01em; line-height: 1.2; margin: 0 0 .5em; }
 h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.1rem; }
@@ -563,7 +576,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .carne-fila .carne-campo, .carne-campo-firma { grid-template-columns: 1fr; gap: .1rem; align-items: start; }
 .carne-etiqueta { font: 700 .65rem/1.15 var(--sans); text-transform: uppercase; opacity: .85; }
 .carne-valor, .carne-entrada {
-  font: 700 1.1rem 'Courier New', Courier, monospace; color: #1d1b18;
+  font: 700 1.1rem var(--mono); color: #1d1b18;
   text-transform: uppercase; letter-spacing: .05em;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
 }
@@ -579,7 +592,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .carne-anio::-webkit-inner-spin-button, .carne-anio::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .carne-firma {
   min-height: 2.3rem; color: #1d1b18; white-space: nowrap; overflow: hidden;
-  font: 1.75rem/1.3 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive;
+  font: 2.3rem/1.15 var(--firma);
   transform: rotate(-2deg); transform-origin: left;
 }
 .carne-genero { min-height: 2rem; gap: .45rem; }
@@ -644,7 +657,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 }
 .postal-saludo, .postal-nombre { position: relative; z-index: 1; text-shadow: 0 2px 3px rgba(0, 0, 0, .45); }
 .postal-saludo { font: italic .8rem var(--serif); }
-.postal-nombre { font: 700 1.7rem/1 'Brush Script MT', 'Segoe Script', var(--serif); }
+.postal-nombre { font: 2.2rem/1 var(--firma); }
 .postal-reverso { display: flex; flex-direction: column; gap: .2rem; padding: .55rem .2rem .7rem; font-size: .8rem; color: var(--tinta-suave); }
 .postal-datos { font-weight: 600; color: var(--tinta); }
 .postal-sello {
@@ -810,13 +823,13 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .hoja-organismo span { font-size: .75rem; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; }
 .hoja-numero {
   margin-left: auto; padding: .25rem .6rem; border: 1px solid var(--tinta);
-  font: 700 .8rem ui-monospace, 'Courier New', monospace; white-space: nowrap;
+  font: 700 .8rem var(--mono); white-space: nowrap;
 }
 .hoja-aspirante {
   display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: .6rem 0 1.4rem;
   padding: .35rem .6rem; border: 1px dashed #bfb49c; font-size: .82rem; color: var(--tinta-suave);
 }
-.hoja-aspirante strong { color: var(--tinta); font-family: ui-monospace, 'Courier New', monospace; }
+.hoja-aspirante strong { color: var(--tinta); font-family: var(--mono); }
 .hoja-pregunta-num {
   margin: 0 0 .2rem; font: 700 .78rem var(--sans); text-transform: uppercase; letter-spacing: .18em; color: var(--acento);
 }
@@ -879,7 +892,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .examen-casillero { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .examen-casillero button {
   width: 1.9rem; height: 1.9rem; cursor: pointer; padding: 0;
-  font: 600 .72rem ui-monospace, 'Courier New', monospace; color: var(--tinta-suave);
+  font: 600 .72rem var(--mono); color: var(--tinta-suave);
   background: #fffefa; border: 1px solid #cfc5b0; border-radius: 2px;
   transition: background .25s, color .25s, border-color .25s, transform .2s;
 }
@@ -926,3 +939,157 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
   .examen-casillero button { width: 1.7rem; height: 1.7rem; }
 }
 .hoja-entrega .hoja-afirmacion, .hoja-acta .hoja-afirmacion { min-height: 0; }
+
+/* =====================================================================
+   Detalles y acabados
+   ===================================================================== */
+
+/* Fondo: viñeta muy suave en los bordes, como papel viejo */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 60%, rgba(120, 90, 40, .1) 100%);
+}
+body { display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; }
+
+/* Barra de desplazamiento a juego */
+html { scrollbar-color: #c9bda4 transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cdbfa3; border-radius: 999px; border: 2px solid var(--papel); }
+::-webkit-scrollbar-thumb:hover { background: #b3a281; }
+
+/* Cabecera: sello junto a la marca y filete rojo bajo la doble raya */
+.marca { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; letter-spacing: .14em; }
+.marca::before {
+  content: ''; width: 1.6rem; height: 1.6rem; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%238c1c13' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%238c1c13' stroke-width='2'/%3E%3Cpolygon fill='%238c1c13' points='50,22 57,42 78,42 61,54 67,75 50,62 33,75 39,54 22,42 43,42'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .6s cubic-bezier(.3, .8, .3, 1.3);
+}
+.marca:hover::before { transform: rotate(72deg); }
+.marca small { font-weight: 500; }
+.cabecera { box-shadow: 0 1px 0 rgba(255, 255, 255, .6), 0 6px 18px -14px rgba(60, 40, 10, .5); }
+.cabecera::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(140, 28, 19, .55) 20%, rgba(140, 28, 19, .55) 80%, transparent);
+}
+
+/* Pie de página */
+.pie-pagina {
+  text-align: center; padding: 1.5rem 1rem 2rem; color: var(--tinta-suave); font-size: .8rem;
+  letter-spacing: .06em;
+}
+.pie-pagina p { margin: 0; }
+.pie-pagina .pie-lema { font: italic .9rem var(--serif); letter-spacing: 0; margin-top: .2rem; opacity: .85; }
+.ornamento {
+  display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 0 auto .6rem;
+  max-width: 420px; color: var(--acento); font-size: 1.1rem;
+}
+.ornamento::before, .ornamento::after {
+  content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--linea));
+}
+.ornamento::after { background: linear-gradient(270deg, transparent, var(--linea)); }
+
+/* Antetítulos con filete rojo delante (y detrás si van centrados) */
+.antetitulo { display: flex; width: fit-content; align-items: center; gap: .55rem; font-weight: 700; letter-spacing: .16em; }
+.examen-cabecera .antetitulo, .pantalla-dni .antetitulo, .periodico .antetitulo { margin-inline: auto; }
+.antetitulo::before { content: ''; width: 1.4rem; height: 2px; background: currentColor; }
+.examen-cabecera .antetitulo::after, .pantalla-dni .antetitulo::after { content: ''; width: 1.4rem; height: 2px; background: currentColor; }
+
+/* Tarjetas con marco interior fino, como un documento oficial */
+.tarjeta {
+  position: relative;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 40%);
+  box-shadow:
+    inset 0 0 0 5px var(--papel-2), inset 0 0 0 6px rgba(214, 205, 187, .75),
+    0 1px 2px rgba(0, 0, 0, .04), 0 12px 30px -18px rgba(70, 45, 10, .35);
+}
+.tarjeta h2 { font-weight: 600; }
+
+/* Botones: un poco de relieve y letra más trabajada */
+.boton {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 0 rgba(0, 0, 0, .2);
+  letter-spacing: .02em; font-weight: 650;
+}
+.boton-secundario { background-image: none; box-shadow: none; }
+.boton:disabled { filter: saturate(.6); }
+
+/* Campos de formulario */
+.formulario input:not(.deslizador), .formulario select { background: #fffdf8; }
+.formulario label { letter-spacing: .01em; }
+
+/* --- Menú de inicio --------------------------------------------------------- */
+.menu { position: relative; }
+/* Sello grande y muy tenue al fondo */
+.menu::before {
+  content: ''; position: absolute; z-index: -1; top: 50%; left: 50%; width: min(620px, 92vw); aspect-ratio: 1;
+  transform: translate(-50%, -52%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%238c1c13'%3E%3Ccircle cx='50' cy='50' r='48' stroke-width='.6'/%3E%3Ccircle cx='50' cy='50' r='45' stroke-width='.25'/%3E%3Ccircle cx='50' cy='50' r='31' stroke-width='.25' stroke-dasharray='1 1.2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: .14; animation: girar 240s linear infinite;
+}
+.menu-emblema { width: 5.4rem; height: 5.4rem; font-size: inherit; animation: entrada .6s both !important; }
+.laurel { width: 100%; height: 100%; overflow: visible; }
+.laurel-tallo { fill: none; stroke: var(--acento); stroke-width: 1.6; stroke-linecap: round; }
+.laurel-hoja { fill: var(--acento); opacity: .9; animation: hojaBrota .5s calc(.3s + var(--i) * .07s) cubic-bezier(.3, 1.4, .5, 1) backwards; transform-box: fill-box; transform-origin: center; }
+.laurel-estrella { fill: var(--acento); transform-origin: center; transform-box: fill-box; animation: estrellaGira 1s .2s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.menu-antetitulo { display: flex; align-items: center; gap: .8rem; font-weight: 700; }
+.menu-antetitulo::before, .menu-antetitulo::after { content: ''; width: 2.2rem; height: 1px; background: currentColor; opacity: .6; }
+.menu-titulo { font-weight: 800; font-variation-settings: 'opsz' 144; }
+.menu-lema { font-size: 1.25rem; }
+.menu-opcion { font-weight: 600; justify-content: flex-start; padding: .95rem 1.2rem; }
+.menu-numero {
+  width: 1.9rem; flex: none; font: 600 .85rem var(--serif); font-style: italic; color: var(--acento); opacity: .8;
+}
+.menu-opcion.principal .menu-numero { color: #fff; }
+.menu-texto { flex: 1; }
+.menu-ir { transition: transform .25s cubic-bezier(.3, .8, .3, 1.4); }
+.menu-opcion:hover:not(:disabled) .menu-ir { transform: translateX(5px); }
+.menu-opcion.principal {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 14px 26px -16px rgba(140, 28, 19, .8);
+}
+.menu-opcion:disabled .menu-numero { color: var(--tinta-suave); }
+.menu-version { font-family: var(--mono); letter-spacing: .04em; }
+
+/* --- Pantalla de acceso ------------------------------------------------------- */
+.portada-texto h1 { font-weight: 700; }
+
+/* --- Editor ------------------------------------------------------------------- */
+.editor-pasos li span { font-family: var(--serif); }
+.paso h2 { font-size: 1.7rem; }
+.carne-titulo { font-weight: 800; letter-spacing: .03em; }
+.carne-valor, .carne-entrada { font-weight: 700; letter-spacing: .06em; }
+.carne-firma { transform: rotate(-3deg); padding-left: .2rem; }
+.dni-frase { font-size: 1.45rem; }
+
+/* --- Panel ---------------------------------------------------------------------- */
+.recurso { position: relative; overflow: hidden; background: linear-gradient(180deg, #fff, #fffaf0); }
+.recurso::after {
+  content: ''; position: absolute; right: -14px; bottom: -14px; width: 56px; height: 56px; border-radius: 50%;
+  border: 2px solid rgba(140, 28, 19, .1);
+}
+.recurso strong { font-weight: 600; }
+.tabla thead th { color: var(--tinta-suave); }
+.tabla tbody tr { transition: background .2s; }
+.tabla tbody tr:hover td { background: rgba(140, 28, 19, .035); }
+
+/* --- Test --------------------------------------------------------------------- */
+.hoja-afirmacion { font-weight: 550; }
+.hoja-organismo strong { font-weight: 700; }
+
+@keyframes hojaBrota { from { opacity: 0; transform: scale(0); } }
+@keyframes estrellaGira { from { opacity: 0; transform: rotate(-144deg) scale(.2); } }
+
+@media (max-width: 760px) {
+  .cabecera::after { display: none; }
+  .menu-emblema { width: 4.4rem; height: 4.4rem; }
+  .menu-antetitulo::before, .menu-antetitulo::after { width: 1rem; }
+}
+@media (max-width: 480px) {
+  .menu-antetitulo { letter-spacing: .14em; font-size: .66rem; text-align: center; }
+  .menu-antetitulo::before, .menu-antetitulo::after { display: none; }
+  .menu-opcion { padding: .85rem 1rem; font-size: 1.05rem; }
+  .menu-numero { width: 1.5rem; }
+  .menu-pronto { font-size: .55rem; padding: .15rem .45rem; letter-spacing: .06em; }
+  .menu-texto { white-space: nowrap; }
+}

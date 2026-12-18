@@ -1,3 +1,12 @@
+// Tipografías (van dentro de la web, sin pedir nada a servicios externos)
+import '@fontsource-variable/fraunces/opsz.css';          // títulos
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/source-sans-3/wght.css';     // texto
+import '@fontsource-variable/source-sans-3/wght-italic.css';
+import '@fontsource/courier-prime/400.css';               // máquina de escribir (DNI, examen)
+import '@fontsource/courier-prime/700.css';
+import '@fontsource/mrs-saint-delafield/400.css';        // firmas
+
 import { supabase } from './supabase.js';
 import { el, icono, esperar, reducirMovimiento } from './util.js';
 import { ajustes, cambiarAjuste, instalarSonido, sonido } from './sonido.js';
