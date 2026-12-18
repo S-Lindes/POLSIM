@@ -28,7 +28,7 @@ export function pantallaMenu({ alEntrar, alOpciones }) {
       opcion('Opciones', { onclick: alOpciones }),
       opcion('Sobre POLSIM', { proximamente: true }),
     ),
-    el('p', { class: 'menu-version' }, 'v0.1 · Nace la democracia'),
+    el('p', { class: 'menu-version' }, 'v0.0.1'),
   );
 
   // Flechas del teclado: arriba y abajo cambian de opción (Intro la elige).
