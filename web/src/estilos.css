@@ -1100,6 +1100,9 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
 .ajuste-nombre p { margin: 0; font-size: .875rem; color: var(--tinta-suave); max-width: 38ch; overflow-wrap: anywhere; }
 .ajuste-control { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; }
 .ajuste-control .error { margin: 0; }
+/* Todos los botones de acción de Opciones con el mismo ancho */
+.ajuste-control > .boton, .borrado > .boton { width: 11.5rem; justify-content: center; }
+.borrado-botones .boton { min-width: 0; }
 
 /* Selector: botones pegados, el elegido en negro */
 .selector { display: inline-flex; border: 1px solid var(--negro); }
