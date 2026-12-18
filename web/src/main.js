@@ -9,8 +9,8 @@ import '@fontsource/mrs-saint-delafield/400.css';        // firmas
 
 import './preferencias.js'; // aplica animaciones y tamaño de texto antes de pintar nada
 import { supabase } from './supabase.js';
-import { el, icono, esperar, reducirMovimiento } from './util.js';
-import { ajustes, cambiarAjuste, instalarSonido, sonido } from './sonido.js';
+import { el, esperar, reducirMovimiento } from './util.js';
+import { instalarSonido, sonido } from './sonido.js';
 import { pantallaOpciones } from './pantallas/opciones.js';
 import { pantallaMenu } from './pantallas/menu.js';
 import { pantallaAcceso } from './pantallas/acceso.js';
@@ -46,40 +46,6 @@ async function mostrar(nodo) {
   if (nodo.dataset.entrada !== 'propia') nodo.classList.add('pantalla-entrada');
   app.replaceChildren(nodo);
   window.scrollTo(0, 0);
-}
-
-/** Botones de música y sonidos de la cabecera. */
-function pintarControlesSonido() {
-  const ICONOS = {
-    musica: () => icono(['path', { d: 'M9 18V5l12-2v13' }], ['circle', { cx: '6', cy: '18', r: '3' }], ['circle', { cx: '18', cy: '16', r: '3' }]),
-    efectos: () => icono(['path', { d: 'M11 5 6 9H2v6h4l5 4z' }], ['path', { d: 'M15.5 8.5a5 5 0 0 1 0 7' }], ['path', { d: 'M19 5a10 10 0 0 1 0 14' }]),
-  };
-  const NOMBRES = { musica: 'Música', efectos: 'Efectos' };
-  const TITULOS = {
-    musica: ['Música activada (pulsa para quitarla)', 'Música desactivada (pulsa para ponerla)'],
-    efectos: ['Efectos de sonido activados (pulsa para quitarlos)', 'Efectos de sonido desactivados (pulsa para ponerlos)'],
-  };
-  const botones = Object.keys(ICONOS).map((clave) => {
-    const boton = el('button', {
-      type: 'button',
-      class: 'control-sonido',
-      'data-sonido': 'propio',
-      onclick: () => {
-        cambiarAjuste(clave, !ajustes[clave]);
-        actualizar();
-        document.dispatchEvent(new Event('polsim:sonido')); // por si Opciones está abierta
-      },
-    }, ICONOS[clave](), el('span', { class: 'control-texto' }, NOMBRES[clave]));
-    const actualizar = () => {
-      const activo = ajustes[clave];
-      boton.classList.toggle('apagado', !activo);
-      boton.setAttribute('aria-pressed', String(activo));
-      boton.title = TITULOS[clave][activo ? 0 : 1];
-    };
-    actualizar();
-    return boton;
-  });
-  document.getElementById('controles-sonido').replaceChildren(...botones);
 }
 
 function pintarCabecera() {
@@ -127,7 +93,6 @@ export async function avanzar() {
         personaje: estado.personaje,
         alVolver: irAlMenu,
         alEntrar: () => { estado.enOpciones = false; estado.enMenu = false; avanzar(); },
-        alCambiarSonido: pintarControlesSonido,
         alCerrarSesion: cerrarSesion,
         alBorrarPersonaje: async () => {
           const { error } = await supabase.rpc('borrar_mi_personaje');
@@ -214,9 +179,8 @@ export async function avanzar() {
   }
 }
 
-// Arranque: sonido y controles de la cabecera.
+// Arranque: sonido (se ajusta en Opciones).
 instalarSonido();
-pintarControlesSonido();
 // Pulsar el nombre POLSIM de la cabecera lleva al menú de inicio.
 const marca = document.querySelector('.marca');
 marca.setAttribute('role', 'button');

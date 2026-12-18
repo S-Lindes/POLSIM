@@ -85,27 +85,8 @@ p { margin: 0 0 1em; }
   font: 400 .8rem var(--sans); letter-spacing: 0;
   color: var(--tinta-suave); padding-left: .5rem; border-left: 1px solid var(--linea);
 }
-.cabecera-controles, #cabecera-derecha, #controles-sonido { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
-#controles-sonido { gap: .3rem; }
+.cabecera-controles, #cabecera-derecha { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
 .cabecera-usuario { color: var(--tinta-suave); }
-
-/* Botones de música y sonidos */
-.control-sonido {
-  position: relative; display: inline-flex; align-items: center; gap: .35rem;
-  background: transparent; color: var(--tinta-suave); cursor: pointer;
-  border: 1px solid var(--linea); border-radius: 0; padding: .3rem .6rem;
-  font: 600 .75rem var(--sans); transition: color .2s, border-color .2s, background .2s;
-}
-.control-sonido:hover { color: var(--acento); border-color: var(--acento); }
-.control-sonido:not(.apagado) { color: var(--acento); }
-.control-sonido.apagado { opacity: .6; }
-.control-sonido.apagado svg { opacity: .5; }
-/* raya diagonal sobre el icono cuando está apagado */
-.control-sonido.apagado::after {
-  content: ''; position: absolute; left: .45rem; top: 50%; width: 22px; height: 2px;
-  background: currentColor; transform: rotate(-45deg); border-radius: 2px;
-}
-.control-sonido:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .cargando { color: var(--tinta-suave); padding: 4rem 0; }
@@ -471,7 +452,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 :root[data-texto="grande"] { font-size: 112.5%; }
 
 @media (max-width: 760px) {
-  .marca small, .control-texto { display: none; }
+  .marca small { display: none; }
 }
 
 /* =====================================================================
@@ -934,7 +915,6 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
   transition: transform .4s cubic-bezier(.3, .8, .3, 1.3);
 }
 .marca:hover::before { transform: rotate(45deg); }
-.control-sonido { font-family: var(--helvetica); }
 
 /* Pie */
 .pie-pagina {

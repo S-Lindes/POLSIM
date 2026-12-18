@@ -75,22 +75,14 @@ const grupo = (numero, titulo, ...filas) =>
 /** Pantalla de Opciones (se llega desde el menú de inicio). */
 export function pantallaOpciones({
   sesion, perfil, personaje,
-  alVolver, alEntrar, alCambiarSonido, alCerrarSesion, alBorrarPersonaje, alBorrarCuenta,
+  alVolver, alEntrar, alCerrarSesion, alBorrarPersonaje, alBorrarCuenta,
 }) {
   // --- Sonido ---------------------------------------------------------------
   const interruptor = (clave, nombre, [si, no]) => selector(nombre, [['si', si], ['no', no]],
     ajustes[clave] ? 'si' : 'no',
-    (v) => { cambiarAjuste(clave, v === 'si'); alCambiarSonido(); });
+    (v) => cambiarAjuste(clave, v === 'si'));
   const selMusica = interruptor('musica', 'Música', ['Activada', 'Desactivada']);
   const selEfectos = interruptor('efectos', 'Efectos', ['Activados', 'Desactivados']);
-
-  // Si se cambian desde los botones de la cabecera, la pantalla se pone al día.
-  const alCambiarCabecera = () => {
-    if (!seccion.isConnected) { document.removeEventListener('polsim:sonido', alCambiarCabecera); return; }
-    selMusica.marcar(ajustes.musica ? 'si' : 'no');
-    selEfectos.marcar(ajustes.efectos ? 'si' : 'no');
-  };
-  document.addEventListener('polsim:sonido', alCambiarCabecera);
 
   // --- Gráficos ---------------------------------------------------------------
   const notaSistema = sistemaReduceMovimiento()
