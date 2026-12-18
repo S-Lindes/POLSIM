@@ -1111,6 +1111,8 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
   font: 700 .875rem var(--helvetica); cursor: pointer; transition: background .2s, color .2s;
 }
 .selector button:first-child { border-left: 0; }
+/* Todas las opciones del mismo ancho (el de la más larga, «Desactivados») */
+.selector button { width: 7.75rem; padding-inline: .4rem; text-align: center; }
 .selector button:hover:not(.activo) { background: var(--papel); }
 .selector button.activo { background: var(--negro); color: #fff; }
 .selector button:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; position: relative; }
@@ -1151,5 +1153,5 @@ input.volumen:focus-visible { outline: 2px solid var(--rojo); outline-offset: 4p
 @media (max-width: 640px) {
   .ajuste { grid-template-columns: 1fr; }
   .selector { width: 100%; }
-  .selector button { flex: 1; padding-inline: .5rem; }
+  .selector button { flex: 1 1 0; width: auto; padding-inline: .5rem; }
 }
