@@ -950,10 +950,14 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
 /* El emblema va a la izquierda del título. Los dos se miden con el ancho de la portada
    (unidades cqi), para que nunca se metan debajo de las opciones del menú. */
 .menu-portada { container-type: inline-size; }
+/* Retícula: emblema a la izquierda; título y lema en la columna de la derecha, alineados */
 .menu-marca {
-  display: flex; align-items: center; gap: .1em; margin-bottom: 1.4rem;
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .1em; row-gap: 1.4rem;
   font-size: clamp(3.2rem, 22.5cqi, 10.5rem);
 }
+/* El lema cabe en una línea: su tamaño se ajusta al ancho de la columna */
+.menu-marca .menu-lema { font-size: clamp(1rem, 3.6cqi, 1.4rem); }
+.menu-marca .menu-lema { grid-column: 2; animation: entrada .6s .35s cubic-bezier(.2, .7, .3, 1) both; }
 .menu-marca .menu-titulo { margin-bottom: 0; font-size: 1em; }
 .menu-emblema { flex: none; width: .74em; height: .74em; margin-left: -.03em; }
 .laurel { display: block; width: 100%; height: 100%; overflow: visible; }
