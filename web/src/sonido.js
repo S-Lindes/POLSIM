@@ -280,13 +280,6 @@ function pararMusica() {
   fundido(busMusica, 0, 1.5);
 }
 
-/** Para depurar: en qué estado está el audio. */
-export const estadoAudio = () => ({
-  contexto: ctx?.state ?? 'sin crear',
-  musicaSonando: Boolean(temporizador),
-  volumenMusica: busMusica ? Number(busMusica.gain.value.toFixed(2)) : 0,
-});
-
 /** Cambia el volumen de la música o de los efectos (0 a 100) y lo recuerda. */
 export function cambiarVolumen(clave, valor) {
   const v = Math.max(0, Math.min(100, Math.round(valor)));
@@ -317,7 +310,7 @@ export function cambiarAjuste(clave, valor) {
 // ---------------------------------------------------------------------------
 // Instalación: arranque con la primera interacción y sonidos automáticos
 // ---------------------------------------------------------------------------
-const PULSABLES = 'button, a[href], .opcion, .genero-opcion, input[type="range"]';
+const PULSABLES = 'button, a[href], .genero-opcion, input[type="range"]';
 
 export function instalarSonido() {
   const activar = () => {
@@ -349,11 +342,6 @@ export function instalarSonido() {
   document.addEventListener('click', (e) => {
     const boton = e.target.closest('button');
     if (boton && !boton.disabled && boton.dataset.sonido !== 'propio') sonido.click();
-  });
-
-  // Elegir una opción en una lista
-  document.addEventListener('change', (e) => {
-    if (e.target.matches('input[type="radio"]')) sonido.elegir();
   });
 
   // Mover deslizadores
