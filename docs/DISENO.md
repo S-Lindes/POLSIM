@@ -83,7 +83,7 @@ Lo que ve un jugador nuevo, en este orden:
       nacimiento** (la edad es el año actual menos ese año, de 18 a 80; la edad no sale en el DNI).
       **Flechas ↑ ↓** para cambiar de país (cambian el DNI); de momento solo existe **Astoria**.
    2. **Postales:** una por circunscripción (ver §7.6); se elige **dónde vive** el personaje. Ahí
-      vota. ⏳ Podrá **mudarse** más adelante. ⏳ Las imágenes de las postales están por llegar.
+      vota. ⏳ Podrá **mudarse** más adelante. Cada postal tiene su imagen (`web/public/postales/`).
    3. **Anuncios de trabajo:** una página de anuncios de *La Gaceta*; en el anuncio principal
       «Se busca [desplegable]» se elige la **ocupación** (§3.5), que fija la influencia y el
       patrimonio iniciales. La flecha → **firma** y crea el personaje.

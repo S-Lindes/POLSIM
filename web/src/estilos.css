@@ -735,3 +735,13 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 @media (max-width: 480px) {
   .postales { grid-template-columns: 1fr; }
 }
+
+/* Postales con foto: la imagen ya trae "Saludos desde…" y el nombre */
+.postal-imagen.con-foto { background-color: #efe6d2; }
+.postal-imagen.con-foto .postal-saludo,
+.postal-imagen.con-foto .postal-nombre {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.postal:has(.con-foto) { padding: 5px 5px 0; }
+/* El sello "Aquí vivo" va en la esquina inferior derecha de la foto, sin tapar el título */
+.postal-imagen .postal-sello { top: auto; bottom: 14%; right: 5%; }

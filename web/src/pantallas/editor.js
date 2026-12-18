@@ -11,11 +11,18 @@ import { tarjetaDni } from '../tarjeta-dni.js';
  * Las flechas ← → llevan al paso anterior o al siguiente.
  */
 
-// Imágenes de las postales. Cuando lleguen, se ponen en web/public/postales/ y se añaden aquí,
-// por ejemplo:  alcacer: '/postales/alcacer.jpg'
-const IMAGENES_POSTALES = {};
+// Imágenes de las postales (en web/public/postales/). Una circunscripción nueva sin imagen
+// usa un paisaje provisional dibujado con sus colores.
+const IMAGENES_POSTALES = {
+  alcacer: '/postales/alcacer.webp',
+  aldama: '/postales/aldama.webp',
+  silves: '/postales/silves.webp',
+  haria: '/postales/haria.webp',
+  monsaraz: '/postales/monsaraz.webp',
+  monreal: '/postales/monreal.webp',
+};
 
-// Colores provisionales de cada postal (cielo arriba, tierra abajo)
+// Colores del paisaje provisional (cielo arriba, tierra abajo)
 const COLORES_POSTALES = {
   alcacer: ['#f3b27a', '#c9573f', '#6b5a7a'],
   aldama: ['#f6e3a1', '#a7c26b', '#5f7d3a'],
@@ -264,12 +271,12 @@ export async function pantallaEditor({ perfil, alSalir, alCrear }) {
         },
           el('span', { class: 'postal-saludo' }, 'Saludos desde'),
           el('span', { class: 'postal-nombre' }, c.nombre),
+          el('span', { class: 'postal-sello', 'aria-hidden': 'true' }, 'Aquí vivo'),
         ),
         el('span', { class: 'postal-reverso' },
           el('span', { class: 'postal-texto' }, c.descripcion),
           el('span', { class: 'postal-datos' }, `${num(c.poblacion)} habitantes`),
         ),
-        el('span', { class: 'postal-sello', 'aria-hidden': 'true' }, 'Aquí vivo'),
       );
     });
     return el('div', { class: 'paso paso-ciudad' },
