@@ -964,7 +964,22 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
   margin: 0 0 1.4rem -.05em; font: 700 clamp(4.2rem, 14vw, 10.5rem)/.8 var(--helvetica); letter-spacing: -.06em;
   animation: tituloEntra 1s .1s cubic-bezier(.2, .7, .3, 1) both;
 }
-.menu-lema { margin: 0; max-width: 24ch; font: 400 1.4rem/1.3 var(--helvetica); }
+.menu-lema { margin: 0; font: 400 1.4rem/1.3 var(--helvetica); white-space: nowrap; }
+
+/* Emblema de la República: corona de laurel con estrella */
+.menu-emblema { width: 5.4rem; height: 5.4rem; margin: 0 0 1.4rem -.2rem; }
+.laurel { width: 100%; height: 100%; overflow: visible; }
+.laurel-tallo { fill: none; stroke: var(--rojo); stroke-width: 1.6; stroke-linecap: round; }
+.laurel-hoja {
+  fill: var(--rojo); transform-box: fill-box; transform-origin: center;
+  animation: hojaBrota .5s calc(.3s + var(--i) * .07s) cubic-bezier(.3, 1.4, .5, 1) backwards;
+}
+.laurel-estrella {
+  fill: var(--rojo); transform-box: fill-box; transform-origin: center;
+  animation: estrellaGira 1s .2s cubic-bezier(.3, 1.3, .5, 1) backwards;
+}
+@keyframes hojaBrota { from { opacity: 0; transform: scale(0); } }
+@keyframes estrellaGira { from { opacity: 0; transform: rotate(-144deg) scale(.2); } }
 .menu-portada > :not(.menu-titulo) { animation: entrada .6s cubic-bezier(.2, .7, .3, 1) both; }
 .menu-lema { animation-delay: .35s !important; }
 .menu-opcion {
@@ -1066,6 +1081,8 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
 @media (max-width: 760px) {
   .menu { grid-template-columns: 1fr; row-gap: 2.2rem; min-height: 0; padding-top: 1rem; }
   .menu-portada, .menu-opciones, .menu-version { grid-column: 1 / -1; }
+  .menu-lema { white-space: normal; }
+  .menu-emblema { width: 4.4rem; height: 4.4rem; }
   .editor-cabecera { flex-direction: column; align-items: flex-start; gap: .8rem; }
   .editor-pasos { justify-content: flex-start; }
   .editor-pasos li:first-child { margin-left: 0; padding-left: 0; border-left: 0; }
