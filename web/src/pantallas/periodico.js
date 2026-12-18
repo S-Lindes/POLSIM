@@ -21,7 +21,7 @@ export async function pantallaPeriodico(alTerminar) {
       el('td', {}, 'Total'), el('td', {}, num(totalElec)), el('td', {}, totalEsc))),
   );
 
-  return el('article', { class: 'periodico periodico-giro' },
+  return el('article', { class: 'periodico periodico-giro', 'data-entrada': 'propia' },
     el('header', { class: 'periodico-cabecera' },
       el('p', { class: 'periodico-fecha' }, 'Alcácer · Año I de la Transición · Edición especial'),
       el('p', { class: 'periodico-nombre' }, 'La Gaceta de Astoria'),

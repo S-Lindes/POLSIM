@@ -461,3 +461,76 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 @media (max-width: 760px) {
   .marca small, .control-texto { display: none; }
 }
+
+/* =====================================================================
+   Documento de identidad (DNI)
+   ===================================================================== */
+.pantalla-dni { text-align: center; }
+.pantalla-dni > h2 { margin-bottom: 1.5rem; }
+.dni {
+  --tono: #3d5f93;
+  position: relative; overflow: hidden; text-align: left;
+  width: min(560px, 100%); aspect-ratio: 1.586; margin: 0 auto;
+  display: flex; flex-direction: column;
+  border-radius: 16px; border: 1px solid rgba(0, 0, 0, .12);
+  /* fondo de seguridad: tramas finas y ondas */
+  background:
+    repeating-radial-gradient(circle at 85% 120%, transparent 0 9px, rgba(61, 95, 147, .06) 9px 10px),
+    repeating-linear-gradient(115deg, transparent 0 6px, rgba(140, 28, 19, .035) 6px 7px),
+    linear-gradient(135deg, #f7f1e3, #ece4d1 60%, #e6dcc6);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .08), 0 30px 50px -24px rgba(50, 30, 5, .55);
+  animation: giro 1.25s cubic-bezier(.2, .75, .3, 1) both;
+}
+.dni.mujer { --tono: #b0477f; }
+/* brillo que cruza la tarjeta cuando aterriza */
+.dni::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .65) 48%, rgba(255, 255, 255, 0) 60%);
+  transform: translateX(-110%);
+  animation: brillo 1.1s 1.3s ease-in-out both;
+}
+.dni-cabecera {
+  display: flex; align-items: center; gap: .7rem;
+  background: linear-gradient(90deg, var(--acento-oscuro), var(--acento));
+  color: #fff; padding: .55rem 1rem;
+}
+.dni-escudo {
+  display: grid; place-items: center; width: 2rem; height: 2rem; flex: none;
+  border: 2px solid rgba(255, 255, 255, .8); border-radius: 50%; font-size: 1rem;
+}
+.dni-pais { margin: 0; font: 700 .95rem var(--serif); letter-spacing: .06em; text-transform: uppercase; }
+.dni-tipo { margin: 0; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.dni-numero { margin-left: auto; font: 700 .85rem ui-monospace, Consolas, monospace; letter-spacing: .08em; }
+.dni-cuerpo { flex: 1; display: flex; gap: 1rem; padding: .9rem 1rem .4rem; min-height: 0; }
+.dni-marco-foto {
+  flex: none; width: 30%; align-self: flex-start;
+  border: 3px solid #fff; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+}
+.dni-foto { display: block; width: 100%; height: auto; filter: saturate(.85) contrast(.95); }
+.dni-datos { flex: 1; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.dni-fila { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.dni-dato { display: flex; flex-direction: column; min-width: 0; }
+.dni-etiqueta { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tono); font-weight: 700; }
+.dni-valor { font: 700 1.02rem var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dni-firma {
+  margin-top: auto; align-self: flex-end; padding: 0 .3rem;
+  font: italic 1.15rem 'Brush Script MT', 'Segoe Script', cursive; color: #1f2f5a;
+  border-bottom: 1px solid rgba(0, 0, 0, .25); transform: rotate(-3deg);
+}
+.dni-mrz {
+  display: flex; flex-direction: column; padding: .35rem 1rem .55rem;
+  background: rgba(255, 255, 255, .45); border-top: 1px dashed rgba(0, 0, 0, .15);
+  font: .78rem/1.35 ui-monospace, Consolas, monospace; letter-spacing: .18em; color: #444;
+  overflow: hidden; white-space: nowrap;
+}
+.dni-pie { margin-top: 1.5rem; animation: entrada .5s cubic-bezier(.2, .7, .3, 1) both; }
+.dni-pie .boton { animation: latido 2.2s .6s ease-in-out infinite; }
+
+@keyframes brillo { to { transform: translateX(110%); } }
+
+@media (max-width: 560px) {
+  .dni { aspect-ratio: auto; }
+  .dni-valor { font-size: .9rem; }
+  .dni-mrz { font-size: .62rem; letter-spacing: .08em; }
+}

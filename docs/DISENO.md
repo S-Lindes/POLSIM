@@ -84,7 +84,11 @@ Lo que ve un jugador nuevo, en este orden:
    - **Ocupación:** elegida de una **lista cerrada** (ver §3.5). Determina la **influencia y el
      patrimonio iniciales**.
    - **Circunscripción en la que vive** (ver §7.6). Ahí vota. ⏳ Podrá **mudarse** más adelante.
-4. **Test ideológico:** se abre nada más crear el personaje. Sitúa al jugador en los **3 ejes**
+   - Al terminar aparece su **documento de identidad** (DNI), que entra girando: nombre y
+     apellidos, género, **año de nacimiento** (año de creación del personaje menos su edad),
+     residencia y una **foto provisional** de hombre o de mujer. A los **2 segundos** aparece el
+     botón para continuar al test.
+4. **Test ideológico:** se abre después del DNI. Sitúa al jugador en los **3 ejes**
    (ver §4.1). La ideología del jugador es **suya y separada de la de su partido**.
 5. **Periódico de bienvenida:** una portada que habla de **las primeras elecciones libres** de
    Astoria. Ahí empieza el juego.

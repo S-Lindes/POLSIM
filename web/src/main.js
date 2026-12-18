@@ -5,6 +5,7 @@ import { pantallaAcceso } from './pantallas/acceso.js';
 import { pantallaUsuario } from './pantallas/usuario.js';
 import { pantallaPais } from './pantallas/pais.js';
 import { pantallaPersonaje } from './pantallas/personaje.js';
+import { pantallaDni } from './pantallas/dni.js';
 import { pantallaTest } from './pantallas/test.js';
 import { pantallaPeriodico } from './pantallas/periodico.js';
 import { pantallaPanel } from './pantallas/panel.js';
@@ -19,6 +20,7 @@ const estado = {
   personaje: null,
   paisElegido: null, // código del país elegido antes de crear el personaje
   repitiendoTest: false, // el jugador ha pulsado "Repetir el test" en el panel
+  dniVisto: false,       // ya ha visto su documento de identidad y ha pulsado "Continuar"
 };
 
 /** Cambia la pantalla visible: la anterior se desvanece y la nueva entra suavemente. */
@@ -28,8 +30,8 @@ async function mostrar(nodo) {
     anterior.classList.add('pantalla-salida');
     await esperar(180);
   }
-  // El periódico tiene su propia entrada (girando).
-  if (!nodo.classList.contains('periodico')) nodo.classList.add('pantalla-entrada');
+  // El periódico y el DNI tienen su propia entrada (girando).
+  if (nodo.dataset.entrada !== 'propia') nodo.classList.add('pantalla-entrada');
   app.replaceChildren(nodo);
   window.scrollTo(0, 0);
 }
@@ -121,6 +123,12 @@ export async function avanzar() {
       }));
     }
 
+    // Documento de identidad: se enseña al terminar de crear el personaje, antes del test.
+    if (!estado.personaje.test_hecho_en && !estado.dniVisto) {
+      await mostrar(await pantallaDni(estado.personaje, () => { estado.dniVisto = true; avanzar(); }));
+      return sonido.periodico();
+    }
+
     // Test ideológico: obligatorio la primera vez, repetible desde el panel.
     if (!estado.personaje.test_hecho_en || estado.repitiendoTest) {
       const terminar = () => { estado.repitiendoTest = false; avanzar(); };
@@ -165,6 +173,7 @@ supabase.auth.onAuthStateChange((_evento, sesion) => {
   ultimoUsuario = usuario;
   estado.paisElegido = null;
   estado.repitiendoTest = false;
+  estado.dniVisto = false;
   // Fuera del callback para no bloquear el cliente de Supabase.
   setTimeout(avanzar, 0);
 });
