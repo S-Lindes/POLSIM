@@ -18,9 +18,11 @@ export function pantallaMenu({ alEntrar, alOpciones }) {
 
   const menu = el('section', { class: 'menu' },
     el('div', { class: 'menu-portada' },
-      el('div', { class: 'menu-emblema', 'aria-hidden': 'true' }, laurel()),
       el('p', { class: 'menu-antetitulo' }, 'República de Astoria · Año I'),
-      el('h1', { class: 'menu-titulo' }, 'POLSIM'),
+      el('div', { class: 'menu-marca' },
+        el('div', { class: 'menu-emblema', 'aria-hidden': 'true' }, laurel()),
+        el('h1', { class: 'menu-titulo' }, 'POLSIM'),
+      ),
       el('p', { class: 'menu-lema' }, 'La dictadura ha caído. Ahora gobierna el pueblo.'),
     ),
     el('nav', { class: 'menu-opciones', 'aria-label': 'Menú principal' },
