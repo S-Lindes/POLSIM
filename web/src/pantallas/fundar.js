@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js';
-import { el, num, mostrarError, esperar, reducirMovimiento, icono } from '../util.js';
+import { el, mostrarError, esperar, reducirMovimiento, icono } from '../util.js';
 import { sonido } from '../sonido.js';
 import { EJES, etiquetaEje } from '../ideologia.js';
 import { COLORES, COLORES_SIMBOLO, FORMAS, SIMBOLOS, logoPartido } from '../logo-partido.js';
@@ -372,7 +372,7 @@ export async function pantallaFundar({ personaje, alSalir, alFundar }) {
           campo(2, 'Siglas', entradaSiglas, 'Hasta 8 letras o números.'),
         ),
         campo(3, 'Domicilio social (marque una ciudad)',
-          grupoCasillas('Sede del partido', ciudades.map((c) => [c.codigo, c.nombre, `${num(c.poblacion)} hab.`]), b.sede, (v) => { b.sede = v; }, 'registro-ciudades')),
+          grupoCasillas('Sede del partido', ciudades.map((c) => [c.codigo, c.nombre]), b.sede, (v) => { b.sede = v; }, 'registro-ciudades')),
         campo(4, 'Régimen de afiliación (marque una casilla)',
           grupoCasillas('Tipo de partido', [
             [true, 'Partido abierto', 'Cualquier ciudadano puede afiliarse libremente.'],
