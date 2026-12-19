@@ -5,6 +5,10 @@ import { sonido } from '../sonido.js';
 const MAXIMO = 500;      // caracteres por mensaje (igual que en el servidor)
 const HISTORIAL = 100;   // mensajes que se cargan al abrir
 
+// Solo hay un chat en pantalla a la vez: al abrir uno nuevo se cierra la conexión del anterior
+let canalAbierto = null;
+let numeroCanal = 0;
+
 /**
  * Chat interno del partido. Carga los últimos mensajes y recibe los nuevos en
  * directo (Supabase Realtime). Solo los afiliados pueden leerlo: lo asegura el servidor.
@@ -89,12 +93,14 @@ export async function chatPartido(personaje, partido) {
   }, campo, el('div', { class: 'chat-acciones' }, contador, enviar));
 
   // ------------------------------------------------------------ tiempo real
+  if (canalAbierto) supabase.removeChannel(canalAbierto);
   const canal = supabase
-    .channel(`chat-partido-${partido.id}`)
+    .channel(`chat-partido-${partido.id}-${++numeroCanal}`)
     .on('postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'mensajes_partido', filter: `partido_id=eq.${partido.id}` },
       (cambio) => anadir(cambio.new, { nuevo: true }))
     .subscribe((estado) => { nodo.dataset.conexion = estado === 'SUBSCRIBED' ? 'directo' : 'conectando'; });
+  canalAbierto = canal;
 
   const nodo = el('section', { class: 'tarjeta chat', 'data-conexion': 'conectando' },
     el('header', { class: 'chat-cabecera' },
@@ -113,6 +119,7 @@ export async function chatPartido(personaje, partido) {
     if (nodo.isConnected) { estuvo = true; return; }
     if (!estuvo) return;
     clearInterval(vigilante);
+    if (canalAbierto === canal) canalAbierto = null;
     supabase.removeChannel(canal);
   }, 3000);
 
