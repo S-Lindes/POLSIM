@@ -1088,3 +1088,130 @@ input.volumen:focus-visible { outline: 2px solid var(--rojo); outline-offset: 4p
   .selector { width: 100%; }
   .selector button { flex: 1 1 0; width: auto; padding-inline: .5rem; }
 }
+
+/* =====================================================================
+   Fundar un partido
+   ===================================================================== */
+/* Las flechas acompañan al bajar por pasos largos (el programa) */
+.fundar .editor-escena { align-items: flex-start; }
+.fundar .flecha { position: sticky; top: 42vh; margin-top: 9rem; }
+
+/* Paso 1: hoja del Registro de Partidos (objeto del mundo, como el examen) */
+.hoja-registro { min-height: 0; max-width: 760px; margin: 1.2rem auto 0; text-align: left; }
+.registro-campo { margin-bottom: 1.2rem; }
+.registro-etiqueta {
+  margin: 0 0 .35rem; font: 700 .78rem var(--sans); text-transform: uppercase; letter-spacing: .12em; color: var(--tinta-suave);
+}
+.registro-num { margin-right: .4rem; color: var(--acento); }
+.registro-entrada {
+  width: 100%; padding: .2rem .1rem; font: 700 1.25rem var(--mono); color: #1f3a8a;
+  background: transparent; border: 0; border-bottom: 1px dotted var(--tinta); border-radius: 0;
+}
+.registro-entrada::placeholder { color: rgba(31, 58, 138, .28); }
+.registro-entrada:focus { outline: none; border-bottom: 2px solid var(--acento); background: rgba(140, 28, 19, .04); }
+.registro-siglas { max-width: 11rem; letter-spacing: .12em; }
+.registro-ayuda { margin: .25rem 0 0; font-size: .78rem; font-style: italic; color: var(--tinta-suave); }
+.registro-casillas .casilla-texto { display: flex; flex-direction: column; line-height: 1.3; }
+.registro-casillas .casilla-texto small { font: .8rem var(--sans); color: var(--tinta-suave); font-weight: 400; }
+.registro-ciudades { grid-template-columns: repeat(3, 1fr); }
+
+/* Paso 2: editor del logo */
+.logo-editor { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 2.5rem; margin-top: 1.5rem; text-align: left; }
+.logo-escaparate {
+  position: sticky; top: 5rem; align-self: start; display: grid; justify-items: center; gap: 1rem;
+  padding: 2rem 1.5rem; background: #fff; border: 1px solid var(--linea); border-top: 2px solid var(--negro);
+}
+.logo-vista { width: 100%; display: grid; place-items: center; }
+.logo-grande { width: min(220px, 100%); height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .12)); }
+.logo-vista-nombre { display: grid; gap: .15rem; margin: 0; text-align: center; }
+.logo-vista-nombre strong { font-size: 1.4rem; letter-spacing: .04em; }
+.logo-vista-nombre span { font-size: .9rem; color: var(--tinta-suave); }
+.logo-controles { display: grid; gap: 1.4rem; }
+.logo-grupo h3 {
+  margin: 0 0 .55rem; padding-bottom: .35rem; border-bottom: 1px solid var(--linea);
+  font: 700 .78rem var(--helvetica); text-transform: uppercase; letter-spacing: .12em;
+}
+.logo-opciones { display: flex; flex-wrap: wrap; gap: .4rem; }
+.logo-opcion {
+  display: grid; place-items: center; width: 3.4rem; height: 3.4rem; padding: .35rem; cursor: pointer;
+  background: #fff; border: 1px solid var(--linea); border-radius: 0; transition: border-color .15s, transform .15s;
+}
+.logo-opcion:hover:not(:disabled) { border-color: var(--negro); transform: translateY(-2px); }
+.logo-opcion.activo { border: 2px solid var(--negro); box-shadow: inset 0 -3px 0 var(--rojo); }
+.logo-opcion:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.logo-opcion:disabled { opacity: .25; cursor: not-allowed; }
+.logo-mini { width: 100%; height: 100%; }
+.logo-mini-texto { font-size: .62rem; line-height: 1.1; text-align: center; color: var(--tinta-suave); }
+.logo-colores .logo-opcion { width: 2.4rem; height: 2.4rem; padding: .25rem; }
+.muestra { display: block; width: 100%; height: 100%; border: 1px solid rgba(0, 0, 0, .15); }
+
+/* Paso 3: programa */
+.programa { display: grid; grid-template-columns: 1fr 290px; gap: 2.5rem; margin-top: 1.5rem; text-align: left; align-items: start; }
+.programa-eje + .programa-eje { margin-top: 2.2rem; }
+.programa-eje-titulo {
+  display: flex; align-items: baseline; gap: .6rem; margin: 0 0 1rem; padding-bottom: .45rem;
+  border-bottom: 2px solid var(--negro); font: 700 1.35rem var(--helvetica); letter-spacing: -.02em;
+}
+.programa-eje-num { color: var(--rojo); font-size: 1rem; }
+.programa-eje-titulo small { margin-left: auto; font: 400 .8rem var(--helvetica); color: var(--tinta-suave); letter-spacing: 0; }
+.tema { margin: 0 0 1.4rem; padding: 0; border: 0; min-width: 0; }
+.tema-titulo { padding: 0; margin-bottom: .45rem; font: 700 1rem var(--helvetica); }
+.tema-propuestas { display: grid; gap: .3rem; }
+.propuesta {
+  display: flex; align-items: flex-start; gap: .7rem; width: 100%; padding: .6rem .75rem; cursor: pointer;
+  font: .95rem/1.4 var(--helvetica); text-align: left; color: var(--negro);
+  background: #fff; border: 1px solid var(--linea); border-radius: 0; transition: border-color .15s, background .15s;
+}
+.propuesta:hover { border-color: var(--negro); }
+.propuesta:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.propuesta-punto {
+  flex: none; width: 1rem; height: 1rem; margin-top: .15rem; border: 1px solid var(--negro); border-radius: 50%;
+  transition: box-shadow .15s, background .15s;
+}
+.propuesta.elegida { border-color: var(--negro); box-shadow: inset 3px 0 0 var(--rojo); }
+.propuesta.elegida .propuesta-punto { background: var(--rojo); border-color: var(--rojo); box-shadow: inset 0 0 0 3px #fff; }
+.programa-resumen {
+  position: sticky; top: 5rem; display: grid; gap: 1rem; padding: 1.3rem;
+  background: #fff; border: 1px solid var(--linea); border-top: 2px solid var(--negro);
+}
+.programa-resumen .nota { margin: 0; font-size: .8rem; }
+.programa-resumen .ideologia { margin: 0; }
+.programa-partido { display: flex; align-items: center; gap: .8rem; }
+.programa-partido > div { display: grid; line-height: 1.25; min-width: 0; }
+.programa-partido strong { overflow-wrap: anywhere; }
+.programa-partido span { font-size: .85rem; color: var(--tinta-suave); letter-spacing: .06em; }
+.logo-pequeno { width: 3.2rem; height: 3.2rem; flex: none; }
+.programa-contador { margin: 0; font: 700 .78rem var(--helvetica); text-transform: uppercase; letter-spacing: .12em; color: var(--tinta-suave); }
+.programa-contador.completo { color: var(--exito, #2f5d3a); }
+.programa-ejes .eje-relleno, .programa-ejes .eje-marca { transition: left .35s cubic-bezier(.2, .8, .2, 1), width .35s cubic-bezier(.2, .8, .2, 1); }
+.programa-ejes .eje.sin-datos .eje-marca { opacity: .25; }
+
+/* Cambiar el programa (pantalla aparte) */
+.programa-edicion-cabecera { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
+.programa-edicion-cabecera h2 { margin: 0; }
+.programa-edicion-cabecera .botonera { margin: 0; }
+
+/* Tarjeta del partido en el panel */
+.tarjeta-partido { border-top-color: var(--color-partido, var(--negro)); border-top-width: 4px; }
+.partido-cabecera { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+.partido-cabecera h2 { margin: 0 0 .2rem; }
+.partido-cabecera .nota { margin: 0; }
+.logo-mediano { width: 4.5rem; height: 4.5rem; flex: none; }
+.partido-programa { margin: 0 0 1rem; }
+.partido-programa summary { cursor: pointer; font-weight: 700; }
+.partido-programa dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: .8rem 0 0; font-size: .9rem; }
+.partido-programa dt { font-weight: 700; }
+.partido-programa dd { margin: 0; color: var(--tinta-suave); }
+
+@media (max-width: 860px) {
+  .logo-editor, .programa { grid-template-columns: 1fr; }
+  .logo-escaparate, .programa-resumen { position: static; }
+  .programa-resumen { order: -1; }
+  .fundar .flecha { position: static; margin-top: 0; }
+  .fundar .editor-escena { align-items: center; }
+}
+@media (max-width: 560px) {
+  .registro-ciudades { grid-template-columns: 1fr 1fr; }
+  .partido-programa dl { grid-template-columns: 1fr; }
+  .partido-programa dd { margin-bottom: .5rem; }
+}

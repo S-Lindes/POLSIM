@@ -18,6 +18,7 @@ import { pantallaDni } from './pantallas/dni.js';
 import { pantallaTest } from './pantallas/test.js';
 import { pantallaPeriodico } from './pantallas/periodico.js';
 import { pantallaPanel } from './pantallas/panel.js';
+import { pantallaFundar, pantallaPrograma } from './pantallas/fundar.js';
 
 const app = document.getElementById('app');
 const cabeceraDerecha = document.getElementById('cabecera-derecha');
@@ -31,6 +32,8 @@ const estado = {
   enOpciones: false,     // pantalla de Opciones (desde el menú)
   repitiendoTest: false, // el jugador ha pulsado "Repetir el test" en el panel
   dniVisto: false,       // ya ha visto su documento de identidad y ha pulsado "Continuar"
+  fundando: false,       // está rellenando la fundación de un partido
+  editandoPrograma: false, // el líder está cambiando el programa de su partido
 };
 
 /** Cambia la pantalla visible: la anterior se desvanece y la nueva entra suavemente. */
@@ -66,6 +69,8 @@ async function cerrarSesion() {
 function irAlMenu() {
   estado.enMenu = true;
   estado.enOpciones = false;
+  estado.fundando = false;
+  estado.editandoPrograma = false;
   avanzar();
 }
 
@@ -163,8 +168,20 @@ export async function avanzar() {
       return sonido.periodico();
     }
 
+    const alPanel = () => { estado.fundando = false; estado.editandoPrograma = false; avanzar(); };
+
+    if (estado.fundando && !estado.personaje.partido_id) {
+      return mostrar(await pantallaFundar({ personaje: estado.personaje, alSalir: alPanel, alFundar: alPanel }));
+    }
+
+    if (estado.editandoPrograma && estado.personaje.partido_id) {
+      return mostrar(await pantallaPrograma({ personaje: estado.personaje, alVolver: alPanel, alGuardar: alPanel }));
+    }
+
     return mostrar(await pantallaPanel(estado.personaje, {
       alRepetirTest: () => { estado.repitiendoTest = true; avanzar(); },
+      alFundar: () => { estado.fundando = true; avanzar(); },
+      alCambiarPrograma: () => { estado.editandoPrograma = true; avanzar(); },
     }));
   } catch (error) {
     console.error(error);
@@ -198,6 +215,8 @@ supabase.auth.onAuthStateChange((_evento, sesion) => {
   ultimoUsuario = usuario;
   estado.repitiendoTest = false;
   estado.dniVisto = false;
+  estado.fundando = false;
+  estado.editandoPrograma = false;
   // Fuera del callback para no bloquear el cliente de Supabase.
   setTimeout(avanzar, 0);
 });

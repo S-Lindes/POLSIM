@@ -295,6 +295,36 @@ Todo jugador empieza como **ciudadano**. Los cargos se ganan jugando.
 - ✅ **Inactividad:** de momento **no se pierde el cargo** por no conectarse. ⏳ Se revisará.
 - 🟡 Si un diputado no vota, se considera abstención (o la postura del partido, a decidir).
 
+### 6.1 Fundar un partido ✅
+Desde el panel, **«Fundar un partido»** abre tres pasos con flechas ← → (como el editor de personaje):
+
+1. **Inscripción:** una hoja del *Registro de Partidos Políticos* (Junta Electoral de Astoria) donde se
+   escribe el **nombre** (4–60 caracteres), las **siglas** (2–8 letras o números), se marca la
+   **ciudad de la sede** y el **régimen de afiliación**:
+   - **Partido abierto:** cualquier ciudadano se afilia libremente.
+   - **Organización privada:** el líder aprueba o rechaza cada solicitud.
+2. **Logo:** pequeño editor con **forma** (círculo, cuadrado, escudo, rombo, hexágono), **símbolo**
+   (estrella, sol, rosa, paloma, gaviota, árbol, llama, espiga, rayo, corazón, engranaje, balanza o
+   ninguno), **color del partido** (paleta de 15; sale en gráficos y resultados), **color del símbolo**
+   y si se ven **las siglas**.
+3. **Programa:** **12 temas**, 4 por eje, y en cada uno se elige **una de 4 propuestas**. Cada
+   propuesta tiene un valor en el eje de su tema; **la posición del partido en cada eje es la media**
+   de sus propuestas de ese eje (la calcula el servidor). El botón *Partir de mi ideología* rellena el
+   programa con lo más cercano al test del fundador.
+
+| Eje | Temas |
+|---|---|
+| Económico | Impuestos · Sanidad · Empresas del Estado · Trabajo |
+| Político | Orden público · Prensa y libertad de expresión · Ejército · Poder territorial |
+| Social | Memoria de la dictadura · Religión y Estado · Familia y matrimonio · Inmigración |
+
+- ✅ Fundar es **gratis**. El fundador pasa a ser **líder** y primer afiliado.
+- ✅ No puede haber dos partidos con el mismo nombre ni con las mismas siglas en un país.
+- ✅ Solo se puede estar en **un partido**: para fundar otro hay que dejar el actual.
+- ✅ El **líder puede cambiar el programa cuando quiera**. 🟡 Más adelante, cambiarlo mucho podría
+  costar popularidad.
+- ⏳ Afiliarse (directo o con solicitud), dejar el partido y qué pasa si el líder se va.
+
 ---
 
 ## 7. Elecciones ✅

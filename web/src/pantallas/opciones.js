@@ -6,7 +6,7 @@ import { preferencias, cambiarPreferencia, sistemaReduceMovimiento } from '../pr
  * Selector de una opción entre varias (botones pegados, uno marcado).
  * Se maneja con el ratón o con las flechas del teclado.
  */
-function selector(nombre, opciones, actual, alElegir) {
+export function selector(nombre, opciones, actual, alElegir) {
   const grupo = el('div', { class: 'selector', role: 'radiogroup', 'aria-label': nombre });
   const botones = opciones.map(([valor, texto]) => el('button', {
     type: 'button', role: 'radio', 'data-valor': valor,

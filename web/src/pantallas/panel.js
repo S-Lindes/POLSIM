@@ -1,9 +1,10 @@
 import { supabase } from '../supabase.js';
 import { el, num, segunGenero, nombreOcupacion, contarHasta } from '../util.js';
 import { barrasIdeologia } from '../ideologia.js';
+import { logoPartido } from '../logo-partido.js';
 
 /** Panel principal del jugador. */
-export async function pantallaPanel(personaje, { alRepetirTest }) {
+export async function pantallaPanel(personaje, { alRepetirTest, alFundar, alCambiarPrograma }) {
   const [{ data: pais, error: e1 }, { data: ocup, error: e2 }, { data: circ, error: e3 }, { data: ciudad, error: e4 }] = await Promise.all([
     supabase.from('paises').select('nombre, forma_estado').eq('id', personaje.pais_id).single(),
     supabase.from('ocupaciones').select('nombre, nombre_femenino').eq('codigo', personaje.ocupacion).single(),
@@ -47,15 +48,17 @@ export async function pantallaPanel(personaje, { alRepetirTest }) {
     el('button', { class: 'boton boton-secundario', onclick: alRepetirTest }, 'Repetir el test'),
   );
 
-  const acciones = el('section', { class: 'tarjeta' },
-    el('p', { class: 'antetitulo' }, '¿Qué vas a hacer?'),
-    el('h2', {}, 'Elige tu camino'),
-    el('div', { class: 'botonera' },
-      el('button', { class: 'boton', disabled: true, title: 'Próximamente' }, 'Fundar un partido'),
-      el('button', { class: 'boton boton-secundario', disabled: true, title: 'Próximamente' }, 'Unirse a un partido'),
-    ),
-    el('p', { class: 'nota' }, `Los partidos llegan en la próxima actualización. De momento sigues siendo ${segunGenero(g, 'un ciudadano', 'una ciudadana')} de a pie.`),
-  );
+  const acciones = personaje.partido_id
+    ? await tarjetaPartido(personaje, alCambiarPrograma)
+    : el('section', { class: 'tarjeta' },
+      el('p', { class: 'antetitulo' }, '¿Qué vas a hacer?'),
+      el('h2', {}, 'Elige tu camino'),
+      el('div', { class: 'botonera' },
+        el('button', { class: 'boton', onclick: alFundar }, 'Fundar un partido'),
+        el('button', { class: 'boton boton-secundario', disabled: true, title: 'Próximamente' }, 'Unirse a un partido'),
+      ),
+      el('p', { class: 'nota' }, `Fundar un partido es gratis. Unirse a uno llegará muy pronto. Mientras, sigues siendo ${segunGenero(g, 'un ciudadano', 'una ciudadana')} de a pie.`),
+    );
 
   const paisInfo = el('section', { class: 'tarjeta' },
     el('p', { class: 'antetitulo' }, pais.forma_estado),
@@ -82,5 +85,43 @@ export async function pantallaPanel(personaje, { alRepetirTest }) {
   return el('div', { class: 'panel' },
     el('div', { class: 'panel-columna' }, ficha, ideologia, acciones),
     el('div', { class: 'panel-columna' }, paisInfo),
+  );
+}
+
+/** Tarjeta con el partido del jugador: logo, datos, ideología y programa. */
+async function tarjetaPartido(personaje, alCambiarPrograma) {
+  const [partidoR, afiliadosR, programaR] = await Promise.all([
+    supabase.from('partidos').select('*, ciudades(nombre)').eq('id', personaje.partido_id).single(),
+    supabase.rpc('afiliados_partido', { p_partido: personaje.partido_id }),
+    supabase.from('programa_partido')
+      .select('temas_programa(orden, titulo), propuestas_programa(texto)')
+      .eq('partido_id', personaje.partido_id),
+  ]);
+  if (partidoR.error) throw partidoR.error;
+  if (afiliadosR.error) throw afiliadosR.error;
+  if (programaR.error) throw programaR.error;
+  const p = partidoR.data;
+  const esLider = p.lider_id === personaje.id;
+  const afiliados = afiliadosR.data.length;
+  const programa = programaR.data.sort((a, b) => a.temas_programa.orden - b.temas_programa.orden);
+
+  return el('section', { class: 'tarjeta tarjeta-partido', style: `--color-partido: ${p.color}` },
+    el('p', { class: 'antetitulo' }, esLider ? segunGenero(personaje.genero, 'Tu partido · eres el líder', 'Tu partido · eres la líder') : 'Tu partido'),
+    el('div', { class: 'partido-cabecera' },
+      logoPartido(p, { clase: 'logo-partido logo-mediano' }),
+      el('div', {},
+        el('h2', {}, p.nombre),
+        el('p', { class: 'nota' },
+          el('strong', {}, p.siglas), ` · Sede en ${p.ciudades.nombre} · ${p.abierto ? 'Partido abierto' : 'Organización privada'}`,
+          el('br'),
+          `${num(afiliados)} ${afiliados === 1 ? 'afiliado' : 'afiliados'}`),
+      ),
+    ),
+    barrasIdeologia(p),
+    el('details', { class: 'partido-programa' },
+      el('summary', {}, 'Ver el programa'),
+      el('dl', {}, programa.flatMap((f) => [el('dt', {}, f.temas_programa.titulo), el('dd', {}, f.propuestas_programa.texto)])),
+    ),
+    esLider ? el('button', { class: 'boton boton-secundario', onclick: alCambiarPrograma }, 'Cambiar el programa') : null,
   );
 }
