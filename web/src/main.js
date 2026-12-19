@@ -19,6 +19,7 @@ import { pantallaTest } from './pantallas/test.js';
 import { pantallaPeriodico } from './pantallas/periodico.js';
 import { pantallaJuego } from './pantallas/juego.js';
 import { pantallaFundar, pantallaPrograma } from './pantallas/fundar.js';
+import { campanaNotificaciones, pararNotificaciones } from './notificaciones.js';
 
 const app = document.getElementById('app');
 const cabeceraDerecha = document.getElementById('cabecera-derecha');
@@ -52,10 +53,12 @@ async function mostrar(nodo) {
 
 function pintarCabecera() {
   cabeceraDerecha.replaceChildren();
-  if (!estado.sesion) return;
+  if (!estado.sesion) return pararNotificaciones();
   const etiqueta = estado.perfil?.usuario
     ? `${estado.perfil.usuario}#${estado.perfil.numero}`
     : estado.sesion.user.email;
+  if (estado.personaje) cabeceraDerecha.append(campanaNotificaciones(estado.personaje, { alAbrirChatPartido: irAlChatPartido }));
+  else pararNotificaciones();
   cabeceraDerecha.append(
     el('span', { class: 'cabecera-usuario' }, etiqueta),
     el('button', { class: 'boton-enlace', onclick: cerrarSesion }, 'Salir'),
@@ -64,6 +67,17 @@ function pintarCabecera() {
 
 async function cerrarSesion() {
   await supabase.auth.signOut();
+}
+
+/** Desde una notificación: abre Mi partido, donde está el chat. */
+function irAlChatPartido() {
+  estado.enMenu = false;
+  estado.enOpciones = false;
+  estado.fundando = false;
+  estado.editandoPrograma = false;
+  estado.repitiendoTest = false;
+  estado.seccion = 'partido';
+  avanzar();
 }
 
 /** Vuelve al menú de inicio. */

@@ -1419,3 +1419,47 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chat-contador { font-size: .78rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
 .chat-enviar { min-width: 7rem; justify-content: center; }
 .chat-nota { margin: .6rem 0 0; font-size: .74rem; color: var(--tinta-suave); }
+
+/* =====================================================================
+   Notificaciones (campana de la cabecera)
+   ===================================================================== */
+.avisos { position: relative; display: flex; }
+.avisos-boton {
+  position: relative; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; padding: 0;
+  color: var(--negro); background: none; border: 1px solid transparent; border-radius: 0; cursor: pointer;
+}
+.avisos-boton svg { width: 20px; height: 20px; }
+.avisos-boton:hover, .avisos-boton.abierto { border-color: var(--negro); }
+.avisos-boton:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.avisos-boton.sonando svg { animation: campana .7s ease-in-out; transform-origin: 50% 15%; }
+@keyframes campana { 20% { transform: rotate(16deg); } 40% { transform: rotate(-13deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+.avisos-insignia {
+  position: absolute; top: .05rem; right: .05rem; min-width: 1.05rem; height: 1.05rem; padding: 0 .25rem;
+  display: grid; place-items: center; font: 700 .64rem/1 var(--helvetica); color: #fff; background: var(--rojo);
+  font-variant-numeric: tabular-nums;
+}
+.avisos-panel {
+  position: absolute; top: calc(100% + .55rem); right: 0; z-index: 50; width: min(22rem, calc(100vw - 2rem));
+  max-height: min(28rem, calc(100vh - 6rem)); overflow-y: auto;
+  background: #fff; border: 1px solid var(--negro); border-top: 3px solid var(--negro);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .12);
+}
+.avisos-cabecera {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: .85rem 1rem .7rem; border-bottom: 1px solid var(--linea);
+}
+.avisos-cabecera h2 { margin: 0; font: 700 .72rem var(--helvetica); text-transform: uppercase; letter-spacing: .12em; }
+.avisos-cabecera .boton-enlace { font-size: .8rem; }
+.avisos-vacio { margin: 0; padding: 1.4rem 1rem; font-size: .9rem; color: var(--tinta-suave); }
+.avisos-lista { margin: 0; padding: 0; list-style: none; }
+.avisos-lista li + li { border-top: 1px solid var(--linea); }
+.aviso {
+  display: flex; gap: .75rem; width: 100%; padding: .8rem 1rem; text-align: left;
+  font: inherit; color: var(--negro); background: none; border: 0; border-radius: 0; cursor: pointer;
+}
+.aviso:hover, .aviso:focus-visible { background: var(--papel, #f7f7f8); outline: none; box-shadow: inset 3px 0 0 var(--rojo); }
+.aviso-icono { flex: none; color: var(--rojo); padding-top: .1rem; }
+.aviso-cuerpo { display: grid; gap: .2rem; min-width: 0; }
+.aviso-titulo { font-size: .86rem; line-height: 1.3; }
+.aviso-texto { font-size: .84rem; color: var(--tinta-suave); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aviso-hora { font-size: .72rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }

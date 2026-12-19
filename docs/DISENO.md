@@ -351,6 +351,17 @@ del partido; en pantallas estrechas va debajo. Solo los afiliados lo leen (al de
 deja de ver), los mensajes llegan en directo, se envían con Intro (Mayús + Intro para saltar de
 línea), tienen un máximo de 500 caracteres y no se puede enviar más de uno por segundo.
 
+### 6.3 Notificaciones ✅
+
+Campana en la cabecera, a la izquierda del nombre de usuario, con el número de avisos sin leer
+(también sale en el título de la pestaña, p. ej. «(3) POLSIM»). Al pulsarla se despliega la lista;
+pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
+
+- De momento solo avisa de **mensajes nuevos de otros afiliados en el chat del partido**.
+- Lo leído se guarda en el servidor (`personajes.chat_leido_en`), así que el contador es el mismo en
+  cualquier navegador. Abrir el chat, o tenerlo a la vista cuando llega un mensaje, lo da por leído.
+- Llegan en directo (Supabase Realtime), con un pequeño sonido y la campana se balancea.
+
 ## 7. Elecciones ✅
 
 - Votan **los jugadores** y **los ciudadanos IA** (población simulada).

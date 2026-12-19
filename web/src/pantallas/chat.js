@@ -1,6 +1,7 @@
 import { supabase } from '../supabase.js';
 import { el, mostrarError } from '../util.js';
 import { sonido } from '../sonido.js';
+import { marcarChatLeido } from '../notificaciones.js';
 
 const MAXIMO = 500;      // caracteres por mensaje (igual que en el servidor)
 const HISTORIAL = 100;   // mensajes que se cargan al abrir
@@ -54,6 +55,8 @@ export async function chatPartido(personaje, partido) {
   }
 
   for (const m of data.reverse()) anadir(m);
+  // Al abrir el chat, sus mensajes dejan de contar como notificaciones
+  marcarChatLeido();
 
   // ------------------------------------------------------------ escribir
   const aviso = el('p', { class: 'error chat-error', role: 'alert', hidden: true });
