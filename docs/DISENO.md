@@ -392,7 +392,9 @@ Dentro del juego hay una **barra lateral** (arriba, en el móvil) con dos seccio
 Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miembros.
 
 **De dónde sale el dinero:**
-- **Aportaciones de los jugadores** desde su propio patrimonio.
+- ✅ **Aportaciones de los jugadores** desde su propio patrimonio, en la sección **Financiación** de la
+  barra lateral: se elige una cantidad (de 1 corona a todo el patrimonio, con atajos de 10 %, 25 %,
+  50 % y todo), se confirma y no se puede deshacer. Los afiliados ven las últimas 30 aportaciones.
 - **Financiación que busca el líder:** particulares, empresas, lobbies, subvenciones, créditos…
 - ✅ Cada fuente tiene su **precio**:
   - Los **créditos** se devuelven con intereses.

@@ -124,7 +124,7 @@ async function sinPartido(personaje, { alFundar, alRecargar }) {
 // =====================================================================
 // Con partido
 // =====================================================================
-async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
+async function conPartido(personaje, { alCambiarPrograma, alRecargar, alIrAFinanciacion }) {
   const [partidoR, afiliadosR, programaR] = await Promise.all([
     supabase.from('partidos').select('*, ciudades(nombre)').eq('id', personaje.partido_id).single(),
     supabase.rpc('afiliados_partido', { p_partido: personaje.partido_id }),
@@ -174,7 +174,8 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
     el('div', { class: 'recurso recurso-grande' },
       el('span', {}, 'Capital actual'),
       el('strong', {}, cifraFondo, el('small', { class: 'unidad' }, p.fondo === 1 ? ' corona' : ' coronas'))),
-    el('p', { class: 'nota' }, 'El dinero del partido, separado del patrimonio de sus miembros. Sirve para recoger avales y hacer campaña. Pronto podréis hacer aportaciones.'),
+    el('p', { class: 'nota' }, 'El dinero del partido, separado del patrimonio de sus miembros. Sirve para recoger avales y hacer campaña.'),
+    el('button', { type: 'button', class: 'boton boton-secundario', onclick: alIrAFinanciacion }, 'Aportar al partido'),
   );
 
   // Afiliados

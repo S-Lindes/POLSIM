@@ -1335,3 +1335,34 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
   .mi-partido-con { grid-template-columns: 1.3fr 1fr; }
 }
 .tarjeta-salida .nota { margin-bottom: .9rem; }
+
+/* Financiación */
+.financiacion-titulo { display: flex; align-items: center; gap: 1rem; }
+.financiacion .recursos { margin-bottom: 1.4rem; }
+.aportacion { display: grid; gap: .75rem; margin-bottom: 1rem; }
+.aportacion-etiqueta { font: 700 .72rem var(--helvetica); text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-suave); }
+.aportacion-campo { display: flex; align-items: baseline; gap: .5rem; border-bottom: 2px solid var(--negro); }
+.campo-cantidad {
+  flex: 1; min-width: 0; padding: .2rem 0; font: 700 2rem var(--helvetica); letter-spacing: -.03em;
+  color: var(--negro); background: none; border: 0; border-radius: 0; font-variant-numeric: tabular-nums;
+}
+.campo-cantidad:focus { outline: none; }
+.aportacion-campo:focus-within { border-bottom-color: var(--rojo); }
+.deslizador-cantidad { width: 100%; }
+.aportacion-rapida { display: flex; flex-wrap: wrap; gap: .4rem; }
+.aportacion-rapida .boton { flex: 1 1 0; min-width: 3.4rem; justify-content: center; padding-inline: .4rem; }
+.aportacion-resumen { margin: 0; font-size: .92rem; }
+.aportacion-resumen.aviso { color: var(--rojo); font-weight: 700; }
+.tarjeta-aportar .boton:not(.boton-secundario) { width: 100%; justify-content: center; }
+.lista-aportaciones { margin: 0; padding: 0; list-style: none; }
+.lista-aportaciones li {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: .6rem 0; border-bottom: 1px solid var(--linea);
+}
+.lista-aportaciones li > div { display: grid; }
+.lista-aportaciones li .nota { font-size: .78rem; }
+.lista-aportaciones li.mia { box-shadow: inset 3px 0 0 var(--rojo); padding-left: .7rem; }
+.aportacion-cantidad { font: 700 1rem var(--helvetica); color: var(--exito, #2f5d3a); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 761px) {
+  .financiacion-panel { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
