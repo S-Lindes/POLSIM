@@ -323,7 +323,10 @@ Desde el panel, **«Fundar un partido»** abre tres pasos con flechas ← → (c
 - ✅ Solo se puede estar en **un partido**: para fundar otro hay que dejar el actual.
 - ✅ El **líder puede cambiar el programa cuando quiera**. 🟡 Más adelante, cambiarlo mucho podría
   costar popularidad.
-- ⏳ Dejar el partido y qué pasa si el líder se va.
+- ✅ **Dejar el partido:** cualquier afiliado puede irse cuando quiera (pide confirmación).
+  - Si se va **el líder**, el liderazgo pasa a quien **lleva más tiempo** en el partido.
+  - Si no queda nadie, el partido **se disuelve** (desaparece con su programa).
+  - Lo mismo pasa si el líder borra su personaje o su cuenta.
 
 ### 6.2 Barra lateral y «Mi partido» ✅
 Dentro del juego hay una **barra lateral** (arriba, en el móvil) con dos secciones de momento:

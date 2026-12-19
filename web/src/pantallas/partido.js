@@ -219,9 +219,29 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
     );
   }
 
+  // Dejar el partido (si es el líder, se explica qué pasará)
+  const avisoSalida = el('p', { class: 'error', role: 'alert', hidden: true });
+  const sucesor = afiliados.find((a) => !a.es_lider);
+  const explicacion = !esLider
+    ? `Volverás a ser ${segunGenero(g, 'un ciudadano', 'una ciudadana')} de a pie. Podrás afiliarte a otro partido o fundar el tuyo.`
+    : sucesor
+      ? `Eres ${segunGenero(g, 'el líder', 'la líder')}: si te vas, el liderazgo pasará a ${sucesor.nombre} ${sucesor.apellidos}, que es quien lleva más tiempo en el partido.`
+      : `${segunGenero(g, 'Eres el único afiliado', 'Eres la única afiliada')}: si te vas, ${p.siglas} se disolverá y desaparecerá con su programa.`;
+  const salida = el('section', { class: 'tarjeta tarjeta-salida' },
+    el('h3', { class: 'subtitulo' }, 'Dejar el partido'),
+    el('p', { class: 'nota' }, explicacion),
+    avisoSalida,
+    botonConfirmar(esLider && !sucesor ? 'Disolver y salir' : 'Dejar el partido', '¿Seguro? Pulsa otra vez', async () => {
+      const { error: err } = await supabase.rpc('dejar_partido');
+      if (err) { sonido.error(); return mostrarError(avisoSalida, err.message); }
+      sonido.click();
+      alRecargar();
+    }, 'boton boton-peligro'),
+  );
+
   return el('div', { class: 'panel mi-partido-con' },
     el('div', { class: 'panel-columna' }, ficha, programaTarjeta),
-    el('div', { class: 'panel-columna' }, fondo, solicitudes, listaAfiliados),
+    el('div', { class: 'panel-columna' }, fondo, solicitudes, listaAfiliados, salida),
   );
 }
 

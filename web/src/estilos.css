@@ -1318,3 +1318,8 @@ main:has(> .juego) { max-width: 1240px; }
   .fila-partido { grid-template-columns: auto 1fr; }
   .fila-partido-accion { grid-column: 1 / -1; justify-items: stretch; grid-template-columns: auto 1fr; align-items: center; }
 }
+/* En «Mi partido» la columna ancha es la del partido */
+@media (min-width: 761px) {
+  .mi-partido-con { grid-template-columns: 1.3fr 1fr; }
+}
+.tarjeta-salida .nota { margin-bottom: .9rem; }
