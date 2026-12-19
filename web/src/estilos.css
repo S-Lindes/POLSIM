@@ -81,10 +81,6 @@ p { margin: 0 0 1em; }
   backdrop-filter: blur(6px);
 }
 .marca { display: inline-flex; align-items: baseline; gap: .5rem; font-weight: 700; font-size: 1.35rem; letter-spacing: -.01em; }
-.marca small {
-  font: 400 .8rem var(--sans); letter-spacing: 0;
-  color: var(--tinta-suave); padding-left: .5rem; border-left: 1px solid var(--linea);
-}
 .cabecera-controles, #cabecera-derecha { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
 .cabecera-usuario { color: var(--tinta-suave); }
 
@@ -375,10 +371,6 @@ main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 /* Tamaño del texto (Opciones) */
 :root[data-texto="pequeno"] { font-size: 87.5%; }
 :root[data-texto="grande"] { font-size: 112.5%; }
-
-@media (max-width: 760px) {
-  .marca small { display: none; }
-}
 
 /* =====================================================================
    Editor de personaje: pasos con flechas
@@ -855,14 +847,6 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
 }
 .marca:hover::before { transform: rotate(45deg); }
 
-/* Pie */
-.pie-pagina {
-  width: 100%; max-width: 1120px; margin: 0 auto; padding: .9rem 1.25rem 2rem;
-  border-top: 1px solid var(--negro); font-size: .8rem; color: var(--tinta-suave);
-}
-.pie-pagina p { margin: 0; }
-.pie-pagina strong { color: var(--negro); }
-
 /* --- Menú de inicio: retícula de 12 columnas, todo alineado a la izquierda --- */
 .menu {
   min-height: calc(100vh - 190px);
@@ -1019,7 +1003,6 @@ html { scrollbar-color: #B9B9BF transparent; scrollbar-width: thin; }
   .editor-cabecera { flex-direction: column; align-items: flex-start; gap: .8rem; }
   .editor-pasos { justify-content: flex-start; }
   .editor-pasos li:first-child { margin-left: 0; padding-left: 0; border-left: 0; }
-  .marca small { display: none; }
 }
 
 /* Ajustes de los objetos del mundo (sin cambios respecto a su diseño) */
