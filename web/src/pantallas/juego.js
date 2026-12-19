@@ -1,12 +1,14 @@
-import { el, reducirMovimiento } from '../util.js';
+import { el, reducirMovimiento, icono } from '../util.js';
 import { sonido } from '../sonido.js';
 import { contenidoInicio } from './panel.js';
 import { contenidoMiPartido } from './partido.js';
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
-  ['inicio', 'Inicio'],
-  ['partido', 'Mi partido'],
+  // Casa
+  ['inicio', 'Inicio', () => icono(['path', { d: 'M3 11l9-7 9 7' }], ['path', { d: 'M5 9.5V20h14V9.5' }], ['path', { d: 'M10 20v-6h4v6' }])],
+  // Bandera del partido
+  ['partido', 'Mi partido', () => icono(['path', { d: 'M5 21V4' }], ['path', { d: 'M5 4h12l-2.5 4L17 12H5' }])],
 ];
 
 /**
@@ -17,10 +19,10 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
   let actual = null;
   const contenido = el('div', { class: 'juego-contenido', tabindex: '-1' });
 
-  const botones = SECCIONES.map(([clave, texto], i) => el('button', {
+  const botones = SECCIONES.map(([clave, texto, dibujo]) => el('button', {
     type: 'button', class: 'lateral-opcion', 'data-seccion': clave, 'data-sonido': 'propio',
     onclick: () => ir(clave),
-  }, el('span', { class: 'lateral-num' }, String(i + 1).padStart(2, '0')), el('span', { class: 'lateral-texto' }, texto)));
+  }, el('span', { class: 'lateral-icono', 'aria-hidden': 'true' }, dibujo()), el('span', { class: 'lateral-texto' }, texto)));
 
   const barra = el('nav', { class: 'barra-lateral', 'aria-label': 'Secciones del juego' }, botones);
 
