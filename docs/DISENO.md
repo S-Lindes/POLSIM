@@ -346,6 +346,11 @@ Dentro del juego hay una **barra lateral** (arriba, en el móvil) con dos seccio
 
 ---
 
+**Chat del partido.** En pantallas anchas, Mi partido tiene una tercera columna con el chat interno
+del partido; en pantallas estrechas va debajo. Solo los afiliados lo leen (al dejar el partido se
+deja de ver), los mensajes llegan en directo, se envían con Intro (Mayús + Intro para saltar de
+línea), tienen un máximo de 500 caracteres y no se puede enviar más de uno por segundo.
+
 ## 7. Elecciones ✅
 
 - Votan **los jugadores** y **los ciudadanos IA** (población simulada).

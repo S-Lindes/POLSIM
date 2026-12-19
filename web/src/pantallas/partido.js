@@ -4,6 +4,7 @@ import { sonido } from '../sonido.js';
 import { EJES, etiquetaEje, barrasIdeologia } from '../ideologia.js';
 import { logoPartido } from '../logo-partido.js';
 import { tarjetasFinanciacion } from './financiacion.js';
+import { chatPartido } from './chat.js';
 
 /**
  * Sección «Mi partido» (docs/DISENO.md §6.2).
@@ -167,8 +168,11 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
     esLider ? null : el('p', { class: 'nota' }, 'Solo el líder puede cambiar el programa.'),
   );
 
-  // Fondo y financiación (aportar parte del patrimonio a la caja)
-  const financiacion = await tarjetasFinanciacion(personaje, p, { alRecargar });
+  // Fondo y financiación (aportar parte del patrimonio a la caja) y chat del partido
+  const [financiacion, chat] = await Promise.all([
+    tarjetasFinanciacion(personaje, p, { alRecargar }),
+    chatPartido(personaje, p),
+  ]);
 
   // Afiliados
   const listaAfiliados = el('section', { class: 'tarjeta' },
@@ -235,6 +239,7 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
   return el('div', { class: 'panel mi-partido-con' },
     el('div', { class: 'panel-columna' }, ficha, programaTarjeta),
     el('div', { class: 'panel-columna' }, financiacion.aportar, financiacion.historial, solicitudes, listaAfiliados, salida),
+    el('div', { class: 'panel-columna columna-chat' }, chat),
   );
 }
 
