@@ -1,32 +1,15 @@
 import { supabase } from '../supabase.js';
 import { el, num, coronas, mostrarError } from '../util.js';
 import { sonido } from '../sonido.js';
-import { logoPartido } from '../logo-partido.js';
 
 /**
- * Sección «Financiación» (docs/DISENO.md §7.4): el jugador pasa parte de su
- * patrimonio a la caja de su partido. El servidor comprueba que tiene el dinero.
+ * Financiación del partido (docs/DISENO.md §7.4), dentro de «Mi partido»: el jugador
+ * pasa parte de su patrimonio a la caja de su partido. El servidor comprueba que
+ * tiene el dinero. Devuelve dos tarjetas: el formulario y las últimas aportaciones.
  */
-export async function contenidoFinanciacion(personaje, { alIrAPartido, alRecargar }) {
-  const cabecera = (titulo, nota) => el('header', { class: 'seccion-cabecera' },
-    el('div', {},
-      el('p', { class: 'antetitulo' }, 'Financiación'),
-      el('h2', {}, titulo),
-      el('p', { class: 'nota' }, nota)));
-
-  if (!personaje.partido_id) {
-    return el('div', { class: 'financiacion' },
-      cabecera('Aún no tienes partido', 'Para financiar a un partido primero tienes que afiliarte a uno o fundar el tuyo.'),
-      el('button', { type: 'button', class: 'boton', onclick: alIrAPartido }, 'Ir a Mi partido'));
-  }
-
-  const [partidoR, aportacionesR] = await Promise.all([
-    supabase.from('partidos').select('nombre, siglas, color, logo, fondo').eq('id', personaje.partido_id).single(),
-    supabase.rpc('aportaciones_partido'),
-  ]);
-  if (partidoR.error) throw partidoR.error;
-  if (aportacionesR.error) throw aportacionesR.error;
-  const p = partidoR.data;
+export async function tarjetasFinanciacion(personaje, p, { alRecargar }) {
+  const { data: lista, error: errorLista } = await supabase.rpc('aportaciones_partido');
+  if (errorLista) throw errorLista;
   const patrimonio = Number(personaje.patrimonio);
   const fondo = Number(p.fondo);
 
@@ -104,8 +87,8 @@ export async function contenidoFinanciacion(personaje, { alIrAPartido, alRecarga
 
   pintar();
 
-  const aportar = el('section', { class: 'tarjeta tarjeta-aportar' },
-    el('h3', { class: 'subtitulo' }, 'Aportar a la caja del partido'),
+  const aportar = el('section', { class: 'tarjeta tarjeta-aportar financiacion', id: 'financiacion' },
+    el('h3', { class: 'subtitulo' }, 'Fondo y financiación'),
     el('div', { class: 'recursos' },
       el('div', { class: 'recurso' }, el('span', {}, 'Tu patrimonio'),
         el('strong', {}, num(patrimonio), el('small', { class: 'unidad' }, patrimonio === 1 ? ' corona' : ' coronas'))),
@@ -128,7 +111,6 @@ export async function contenidoFinanciacion(personaje, { alIrAPartido, alRecarga
 
   // ------------------------------------------------------------ últimas aportaciones
   const fecha = (t) => new Date(t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const lista = aportacionesR.data;
   const historial = el('section', { class: 'tarjeta' },
     el('h3', { class: 'subtitulo' }, 'Últimas aportaciones', el('span', { class: 'contador' }, String(lista.length))),
     lista.length
@@ -138,17 +120,5 @@ export async function contenidoFinanciacion(personaje, { alIrAPartido, alRecarga
       : el('p', { class: 'nota' }, 'Todavía nadie ha aportado dinero al partido.'),
   );
 
-  return el('div', { class: 'financiacion' },
-    el('header', { class: 'seccion-cabecera' },
-      el('div', { class: 'financiacion-titulo' },
-        logoPartido(p, { clase: 'logo-partido logo-pequeno' }),
-        el('div', {},
-          el('p', { class: 'antetitulo' }, 'Financiación'),
-          el('h2', {}, `Financia a ${p.siglas}`),
-          el('p', { class: 'nota' }, `Pasa parte de tu patrimonio a la caja de ${p.nombre}.`)))),
-    el('div', { class: 'panel financiacion-panel' },
-      el('div', { class: 'panel-columna' }, aportar),
-      el('div', { class: 'panel-columna' }, historial),
-    ),
-  );
+  return { aportar, historial };
 }

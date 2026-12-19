@@ -341,7 +341,7 @@ Dentro del juego hay una **barra lateral** (arriba, en el móvil) con dos seccio
        se borra.
      - Los botones piden una **segunda pulsación** para confirmar.
    - **Con partido:** ficha e ideología del partido, **programa** (el líder puede cambiarlo),
-     **fondo del partido** (capital actual, en coronas), lista de **afiliados** y, si eres líder de
+     **fondo y financiación** (capital actual y aportaciones desde tu patrimonio, §7.4), lista de **afiliados** y, si eres líder de
      una organización privada, las **solicitudes** pendientes.
 
 ---
@@ -392,8 +392,8 @@ Dentro del juego hay una **barra lateral** (arriba, en el móvil) con dos seccio
 Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miembros.
 
 **De dónde sale el dinero:**
-- ✅ **Aportaciones de los jugadores** desde su propio patrimonio, en la sección **Financiación** de la
-  barra lateral: se elige una cantidad (de 1 corona a todo el patrimonio, con atajos de 10 %, 25 %,
+- ✅ **Aportaciones de los jugadores** desde su propio patrimonio, en la tarjeta **Fondo y financiación** de
+  **Mi partido**: se elige una cantidad (de 1 corona a todo el patrimonio, con atajos de 10 %, 25 %,
   50 % y todo), se confirma y no se puede deshacer. Los afiliados ven las últimas 30 aportaciones.
 - **Financiación que busca el líder:** particulares, empresas, lobbies, subvenciones, créditos…
 - ✅ Cada fuente tiene su **precio**:

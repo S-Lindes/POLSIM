@@ -2,7 +2,6 @@ import { el, reducirMovimiento, icono } from '../util.js';
 import { sonido } from '../sonido.js';
 import { contenidoInicio } from './panel.js';
 import { contenidoMiPartido } from './partido.js';
-import { contenidoFinanciacion } from './financiacion.js';
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
@@ -10,12 +9,6 @@ const SECCIONES = [
   ['inicio', 'Inicio', () => icono(['path', { d: 'M3 11l9-7 9 7' }], ['path', { d: 'M5 9.5V20h14V9.5' }], ['path', { d: 'M10 20v-6h4v6' }])],
   // Bandera del partido
   ['partido', 'Mi partido', () => icono(['path', { d: 'M5 21V4' }], ['path', { d: 'M5 4h12l-2.5 4L17 12H5' }])],
-  // Pila de monedas
-  ['financiacion', 'Financiación', () => icono(
-    ['ellipse', { cx: '12', cy: '6', rx: '7', ry: '2.5' }],
-    ['path', { d: 'M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6' }],
-    ['path', { d: 'M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4' }],
-    ['path', { d: 'M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4' }])],
 ];
 
 /**
@@ -53,12 +46,10 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
   const opciones = {
     ...acciones,
     alIrAPartido: () => ir('partido'),
-    alIrAFinanciacion: () => ir('financiacion'),
   };
 
   async function cargar(clave) {
     if (clave === 'partido') return contenidoMiPartido(personaje, opciones);
-    if (clave === 'financiacion') return contenidoFinanciacion(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 

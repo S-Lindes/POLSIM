@@ -1,8 +1,9 @@
 import { supabase } from '../supabase.js';
-import { el, num, segunGenero, mostrarError, contarHasta } from '../util.js';
+import { el, num, segunGenero, mostrarError } from '../util.js';
 import { sonido } from '../sonido.js';
 import { EJES, etiquetaEje, barrasIdeologia } from '../ideologia.js';
 import { logoPartido } from '../logo-partido.js';
+import { tarjetasFinanciacion } from './financiacion.js';
 
 /**
  * Sección «Mi partido» (docs/DISENO.md §6.2).
@@ -124,7 +125,7 @@ async function sinPartido(personaje, { alFundar, alRecargar }) {
 // =====================================================================
 // Con partido
 // =====================================================================
-async function conPartido(personaje, { alCambiarPrograma, alRecargar, alIrAFinanciacion }) {
+async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
   const [partidoR, afiliadosR, programaR] = await Promise.all([
     supabase.from('partidos').select('*, ciudades(nombre)').eq('id', personaje.partido_id).single(),
     supabase.rpc('afiliados_partido', { p_partido: personaje.partido_id }),
@@ -166,17 +167,8 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar, alIrAFinan
     esLider ? null : el('p', { class: 'nota' }, 'Solo el líder puede cambiar el programa.'),
   );
 
-  // Fondo del partido
-  const cifraFondo = el('b');
-  contarHasta(cifraFondo, p.fondo, 900);
-  const fondo = el('section', { class: 'tarjeta' },
-    el('h3', { class: 'subtitulo' }, 'Fondo del partido'),
-    el('div', { class: 'recurso recurso-grande' },
-      el('span', {}, 'Capital actual'),
-      el('strong', {}, cifraFondo, el('small', { class: 'unidad' }, p.fondo === 1 ? ' corona' : ' coronas'))),
-    el('p', { class: 'nota' }, 'El dinero del partido, separado del patrimonio de sus miembros. Sirve para recoger avales y hacer campaña.'),
-    el('button', { type: 'button', class: 'boton boton-secundario', onclick: alIrAFinanciacion }, 'Aportar al partido'),
-  );
+  // Fondo y financiación (aportar parte del patrimonio a la caja)
+  const financiacion = await tarjetasFinanciacion(personaje, p, { alRecargar });
 
   // Afiliados
   const listaAfiliados = el('section', { class: 'tarjeta' },
@@ -242,7 +234,7 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar, alIrAFinan
 
   return el('div', { class: 'panel mi-partido-con' },
     el('div', { class: 'panel-columna' }, ficha, programaTarjeta),
-    el('div', { class: 'panel-columna' }, fondo, solicitudes, listaAfiliados, salida),
+    el('div', { class: 'panel-columna' }, financiacion.aportar, financiacion.historial, solicitudes, listaAfiliados, salida),
   );
 }
 
