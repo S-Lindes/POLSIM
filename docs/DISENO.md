@@ -323,7 +323,23 @@ Desde el panel, **«Fundar un partido»** abre tres pasos con flechas ← → (c
 - ✅ Solo se puede estar en **un partido**: para fundar otro hay que dejar el actual.
 - ✅ El **líder puede cambiar el programa cuando quiera**. 🟡 Más adelante, cambiarlo mucho podría
   costar popularidad.
-- ⏳ Afiliarse (directo o con solicitud), dejar el partido y qué pasa si el líder se va.
+- ⏳ Dejar el partido y qué pasa si el líder se va.
+
+### 6.2 Barra lateral y «Mi partido» ✅
+Dentro del juego hay una **barra lateral** (arriba, en el móvil) con dos secciones de momento:
+
+1. **Inicio:** tu personaje, tu ideología, tu camino (o un resumen de tu partido) y los datos del país.
+2. **Mi partido:**
+   - **Sin partido:** la lista de partidos de Astoria (logo, sede, líder, afiliados y posición en los
+     3 ejes) y el botón *Fundar un partido*.
+     - **Partido abierto:** *Afiliarse* y entras al momento.
+     - **Organización privada:** *Solicitar entrada*; el líder la acepta o la rechaza. Solo se puede
+       tener **una solicitud pendiente**, que se puede cancelar. Al entrar en un partido (o fundar uno)
+       se borra.
+     - Los botones piden una **segunda pulsación** para confirmar.
+   - **Con partido:** ficha e ideología del partido, **programa** (el líder puede cambiarlo),
+     **fondo del partido** (capital actual, en coronas), lista de **afiliados** y, si eres líder de
+     una organización privada, las **solicitudes** pendientes.
 
 ---
 

@@ -17,7 +17,7 @@ import { pantallaEditor } from './pantallas/editor.js';
 import { pantallaDni } from './pantallas/dni.js';
 import { pantallaTest } from './pantallas/test.js';
 import { pantallaPeriodico } from './pantallas/periodico.js';
-import { pantallaPanel } from './pantallas/panel.js';
+import { pantallaJuego } from './pantallas/juego.js';
 import { pantallaFundar, pantallaPrograma } from './pantallas/fundar.js';
 
 const app = document.getElementById('app');
@@ -34,6 +34,7 @@ const estado = {
   dniVisto: false,       // ya ha visto su documento de identidad y ha pulsado "Continuar"
   fundando: false,       // está rellenando la fundación de un partido
   editandoPrograma: false, // el líder está cambiando el programa de su partido
+  seccion: 'inicio',     // sección de la barra lateral: 'inicio' | 'partido'
 };
 
 /** Cambia la pantalla visible: la anterior se desvanece y la nueva entra suavemente. */
@@ -171,17 +172,24 @@ export async function avanzar() {
     const alPanel = () => { estado.fundando = false; estado.editandoPrograma = false; avanzar(); };
 
     if (estado.fundando && !estado.personaje.partido_id) {
-      return mostrar(await pantallaFundar({ personaje: estado.personaje, alSalir: alPanel, alFundar: alPanel }));
+      return mostrar(await pantallaFundar({
+        personaje: estado.personaje,
+        alSalir: alPanel,
+        alFundar: () => { estado.seccion = 'partido'; alPanel(); },
+      }));
     }
 
     if (estado.editandoPrograma && estado.personaje.partido_id) {
       return mostrar(await pantallaPrograma({ personaje: estado.personaje, alVolver: alPanel, alGuardar: alPanel }));
     }
 
-    return mostrar(await pantallaPanel(estado.personaje, {
+    return mostrar(await pantallaJuego(estado.personaje, {
+      seccion: estado.seccion,
+      alCambiarSeccion: (s) => { estado.seccion = s; },
       alRepetirTest: () => { estado.repitiendoTest = true; avanzar(); },
       alFundar: () => { estado.fundando = true; avanzar(); },
       alCambiarPrograma: () => { estado.editandoPrograma = true; avanzar(); },
+      alRecargar: () => avanzar(),
     }));
   } catch (error) {
     console.error(error);
@@ -217,6 +225,7 @@ supabase.auth.onAuthStateChange((_evento, sesion) => {
   estado.dniVisto = false;
   estado.fundando = false;
   estado.editandoPrograma = false;
+  estado.seccion = 'inicio';
   // Fuera del callback para no bloquear el cliente de Supabase.
   setTimeout(avanzar, 0);
 });

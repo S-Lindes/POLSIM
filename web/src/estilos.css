@@ -1212,6 +1212,109 @@ input.volumen:focus-visible { outline: 2px solid var(--rojo); outline-offset: 4p
 }
 @media (max-width: 560px) {
   .registro-ciudades { grid-template-columns: 1fr 1fr; }
+  .logo-grande-ficha { width: 4.5rem; height: 4.5rem; }
   .partido-programa dl { grid-template-columns: 1fr; }
   .partido-programa dd { margin-bottom: .5rem; }
+}
+
+/* =====================================================================
+   Juego: barra lateral y secciones
+   ===================================================================== */
+main:has(> .juego) { max-width: 1240px; }
+.juego { display: grid; grid-template-columns: 12.5rem 1fr; gap: 2.5rem; align-items: start; }
+.juego-contenido { min-width: 0; outline: none; }
+.barra-lateral {
+  position: sticky; top: 5rem; display: grid; border-top: 2px solid var(--negro);
+}
+.lateral-opcion {
+  display: flex; align-items: baseline; gap: .7rem; width: 100%; padding: .85rem .2rem .85rem .9rem;
+  font: 700 1.05rem var(--helvetica); letter-spacing: -.01em; text-align: left; color: var(--negro);
+  background: none; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; cursor: pointer;
+  transition: background .15s, box-shadow .15s;
+}
+.lateral-num { font-size: .78rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.lateral-opcion:hover { background: #fff; }
+.lateral-opcion.activa { background: var(--negro); color: #fff; box-shadow: inset 4px 0 0 var(--rojo); }
+.lateral-opcion.activa .lateral-num { color: var(--rojo); }
+.lateral-opcion:focus-visible { outline: 2px solid var(--rojo); outline-offset: -2px; }
+.seccion-entra { animation: entrada .4s cubic-bezier(.2, .7, .3, 1) both; }
+
+/* Cabecera de una sección (título a la izquierda, acción a la derecha) */
+.seccion-cabecera {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;
+  padding-bottom: 1.2rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--negro);
+}
+.seccion-cabecera h2 { margin: 0 0 .3rem; font-size: 1.9rem; letter-spacing: -.03em; }
+.seccion-cabecera .nota { margin: 0; max-width: 38rem; }
+
+/* Mi partido sin partido: lista para afiliarse */
+.aviso-solicitud {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; padding: 1rem 1.2rem;
+  background: #fff; border: 1px solid var(--linea); border-left: 4px solid var(--rojo);
+}
+.aviso-solicitud p { flex: 1; margin: 0; min-width: 12rem; }
+.lista-titulo {
+  display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .6rem;
+  font: 700 .78rem var(--helvetica); text-transform: uppercase; letter-spacing: .12em;
+}
+.lista-titulo span { color: var(--rojo); }
+.lista-partidos { list-style: none; margin: 0 0 1.2rem; padding: 0; border-top: 1px solid var(--negro); }
+.fila-partido {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.2rem;
+  padding: 1.1rem 1rem; background: #fff; border-bottom: 1px solid var(--linea);
+  box-shadow: inset 4px 0 0 var(--color-partido, var(--negro));
+}
+.fila-partido-datos h3 { margin: 0 0 .2rem; font: 700 1.15rem/1.25 var(--helvetica); letter-spacing: -.01em; }
+.fila-partido-siglas { margin-left: .3rem; font-size: .85rem; color: var(--tinta-suave); letter-spacing: .06em; }
+.fila-partido-datos .nota { margin: 0 0 .45rem; font-size: .85rem; }
+.ejes-mini { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0; padding: 0; list-style: none; font-size: .8rem; }
+.ejes-mini span { color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; font-size: .7rem; }
+.fila-partido-accion { display: grid; justify-items: end; gap: .5rem; }
+.fila-partido-accion .boton { min-width: 11rem; justify-content: center; }
+.boton.confirmando { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.etiqueta-tipo {
+  display: inline-block; padding: .15rem .45rem; border: 1px solid currentColor;
+  font: 700 .66rem var(--helvetica); text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-suave);
+}
+.etiqueta-tipo.privado { color: var(--negro); }
+.lista-vacia { padding: 2rem 1rem; background: #fff; border-bottom: 1px solid var(--linea); color: var(--tinta-suave); }
+
+/* Mi partido con partido */
+.logo-grande-ficha { width: 6rem; height: 6rem; flex: none; }
+.subtitulo {
+  display: flex; align-items: baseline; gap: .5rem; margin: 0 0 .8rem;
+  font: 700 .78rem var(--helvetica); text-transform: uppercase; letter-spacing: .12em;
+}
+.subtitulo .contador { color: var(--rojo); }
+.tarjeta-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.tarjeta-cabecera .subtitulo { margin: 0; }
+/* Cada tema con su propuesta debajo */
+.programa-lista-final { margin: 0 0 .5rem; font-size: .92rem; }
+.programa-lista-final dt {
+  margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--linea);
+  font: 700 .72rem var(--helvetica); text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-suave);
+}
+.programa-lista-final dt:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.programa-lista-final dd { margin: .2rem 0 0; color: var(--negro); }
+.recurso-grande strong { font-size: 2.4rem; }
+.lista-afiliados { margin: 0; padding: 0; list-style: none; counter-reset: afiliado; }
+.lista-afiliados li {
+  display: flex; align-items: center; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--linea);
+  counter-increment: afiliado;
+}
+.lista-afiliados li::before { content: counter(afiliado, decimal-leading-zero); font-size: .75rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.lista-afiliados li > span:first-of-type { flex: 1; }
+.lista-solicitudes { margin: 0; padding: 0; list-style: none; }
+.lista-solicitudes li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .7rem 0; border-bottom: 1px solid var(--linea); }
+.lista-solicitudes li > div:first-child { display: grid; }
+.lista-solicitudes .botonera { margin: 0; }
+
+@media (max-width: 860px) {
+  .juego { grid-template-columns: 1fr; gap: 1.5rem; }
+  .barra-lateral { position: static; display: flex; border-top: 0; border-bottom: 2px solid var(--negro); }
+  .lateral-opcion { flex: 1; justify-content: center; border-bottom: 0; padding: .75rem .5rem; }
+  .lateral-opcion + .lateral-opcion { border-left: 1px solid var(--linea); }
+  .lateral-opcion.activa { box-shadow: inset 0 -4px 0 var(--rojo); }
+  .fila-partido { grid-template-columns: auto 1fr; }
+  .fila-partido-accion { grid-column: 1 / -1; justify-items: stretch; grid-template-columns: auto 1fr; align-items: center; }
 }
