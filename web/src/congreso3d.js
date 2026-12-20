@@ -186,17 +186,25 @@ function folios(n = 3) {
  * una cabeza redonda. Más lisa que el resto de la sala para que destaque.
  * Queda colocada sobre el asiento de un sillón (en sus coordenadas: mira hacia −z).
  */
+// asiento: altura de la parte de arriba del asiento; hueco: separación entre cuerpo y cabeza
+const FIGURA = { asiento: 0.52, alto: 0.62, hueco: 0.09, radioCabeza: 0.14 };
+let formasFigura = null; // geometrías compartidas por todas las figuras
 function figuraSentada(material) {
+  const { asiento, alto, hueco, radioCabeza } = FIGURA;
+  formasFigura ??= {
+    cuerpo: new THREE.CylinderGeometry(0.12, 0.21, alto, 32),
+    cabeza: new THREE.SphereGeometry(radioCabeza, 32, 20),
+  };
   const g = new THREE.Group();
-  const asiento = 0.52;   // altura de la parte de arriba del asiento
-  const alto = 0.62;      // alto del cuerpo
-  const hueco = 0.09;     // separación entre el cuerpo y la cabeza
-  const radioCabeza = 0.14;
-  const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.21, alto, 32), material);
+  const cuerpo = new THREE.Mesh(formasFigura.cuerpo, material);
   cuerpo.position.set(0, asiento + alto / 2, 0.02);
-  const cabeza = new THREE.Mesh(new THREE.SphereGeometry(radioCabeza, 32, 20), material);
+  const cabeza = new THREE.Mesh(formasFigura.cabeza, material);
   cabeza.position.set(0, asiento + alto + hueco + radioCabeza, 0.02);
-  for (const m of [cuerpo, cabeza]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  for (const m of [cuerpo, cabeza]) {
+    m.castShadow = true; m.receiveShadow = true;
+    m.userData.figura = true; // al resaltar el sillón, la figura conserva su color
+    g.add(m);
+  }
   return g;
 }
 
@@ -222,7 +230,7 @@ function sillon(material, { alto = 1 } = {}) {
  * `alElegir(info | null)` se llama al pulsar un escaño, la presidencia o el vacío.
  * `alPasar(info | null, x, y)` se llama al pasar el ratón por encima.
  */
-export function crearCongreso(contenedor, { animar = true, sombras = true, alElegir, alPasar }) {
+export function crearCongreso(contenedor, { animar = true, sombras = true, ocupacion = [], alElegir, alPasar }) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
@@ -279,6 +287,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
 
   const pulsables = [];   // mallas que reaccionan al ratón
   const objetos = [];     // { grupo, material, info }
+  const sillonesEscano = new Map(); // número de escaño → { grupo, objeto }
   let numero = 0;
 
   FILAS.forEach((fila, f) => {
@@ -309,6 +318,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
       const o = { grupo: s, material: matSillon, info };
       s.traverse((m) => { if (m.isMesh) { m.userData.objeto = o; pulsables.push(m); } });
       objetos.push(o);
+      sillonesEscano.set(numero, { grupo: s, objeto: o });
       escena.add(s);
     }
   });
@@ -473,7 +483,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   const pintarObjeto = (o) => {
     if (!o?.grupo) return;
     const mat = o === elegido ? matElegido : o === encima ? (o === oPresidencia ? matElegido : matEncima) : o.material;
-    o.grupo.traverse((m) => { if (m.isMesh) m.material = mat; });
+    o.grupo.traverse((m) => { if (m.isMesh && !m.userData.figura) m.material = mat; });
   };
 
   function buscar(e) {
@@ -565,7 +575,36 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   }
   cuadro = requestAnimationFrame(bucle);
 
+  // ------------------------------------------------------------ quién se sienta dónde
+  // Una figura del color del partido en cada escaño ocupado. Quien preside el Congreso
+  // se sienta en la presidencia, así que su escaño se ve vacío.
+  const coloresFigura = new Map();
+  const materialFigura = (color) => {
+    if (!coloresFigura.has(color)) coloresFigura.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
+    return coloresFigura.get(color);
+  };
+  let figuras = [];
+  function ocupar(lista) {
+    for (const f of figuras) {
+      f.parent?.remove(f);
+      f.traverse((m) => { const i = pulsables.indexOf(m); if (i >= 0) pulsables.splice(i, 1); });
+    }
+    figuras = [];
+    for (const e of lista ?? []) {
+      const sitio = e.preside ? { grupo: presidente, objeto: oPresidencia } : sillonesEscano.get(e.numero);
+      if (!sitio || !e.color) continue;
+      const f = figuraSentada(materialFigura(e.color));
+      f.traverse((m) => { if (m.isMesh) { m.userData.objeto = sitio.objeto; pulsables.push(m); } });
+      sitio.grupo.add(f);
+      figuras.push(f);
+    }
+    pedirDibujo();
+  }
+  ocupar(ocupacion);
+
   function destruir() {
+    formasFigura = null;
+    for (const m of coloresFigura.values()) m.dispose();
     cancelAnimationFrame(cuadro);
     observador.disconnect();
     controles.dispose();
@@ -579,6 +618,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
 
   return {
     irAVista,
+    ocupar,
     deseleccionar() {
       const antes = elegido;
       elegido = null;

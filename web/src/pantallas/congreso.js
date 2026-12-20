@@ -8,15 +8,35 @@ const MAYORIA = 27;
 
 /**
  * Sección «Congreso» (docs/DISENO.md §7.2): modelo 3D del hemiciclo con los 52
- * escaños y la presidencia. Aún no ha habido elecciones, así que todo está vacante.
+ * escaños y la presidencia. En cada escaño ocupado se sienta una figura del color de
+ * su partido; quien preside el Congreso se sienta en la presidencia.
  */
 export async function contenidoCongreso(personaje) {
   // El modelo 3D (y Three.js) solo se descarga al entrar aquí
-  const [{ crearCongreso, FILAS }, circR] = await Promise.all([
+  const [{ crearCongreso, FILAS }, circR, compR] = await Promise.all([
     import('../congreso3d.js'),
     supabase.from('circunscripciones').select('nombre, escanos').eq('pais_id', personaje.pais_id).order('escanos', { ascending: false }),
+    supabase.rpc('composicion_congreso'),
   ]);
   if (circR.error) throw circR.error;
+  if (compR.error) throw compR.error;
+
+  // Escaños ocupados (los vacíos no vienen)
+  const ocupados = compR.data ?? [];
+  const porNumero = new Map(ocupados.map((e) => [e.numero, e]));
+  const presidente = ocupados.find((e) => e.preside) ?? null;
+  const quien = (e) => e.diputado ?? `Diputado IA de ${e.siglas}`;
+  const conColor = (e, texto) => el('span', { class: 'congreso-partido' },
+    el('span', { class: 'congreso-punto', style: `background:${e.color}`, 'aria-hidden': 'true' }), texto);
+
+  // Partidos con escaños, de más a menos
+  const partidos = [];
+  for (const e of ocupados) {
+    let p = partidos.find((x) => x.id === e.partido_id);
+    if (!p) partidos.push(p = { id: e.partido_id, siglas: e.siglas, nombre: e.partido, color: e.color, escanos: 0 });
+    p.escanos += 1;
+  }
+  partidos.sort((a, b) => b.escanos - a.escanos || a.siglas.localeCompare(b.siglas));
 
   // ------------------------------------------------------------ escena
   const etiqueta = el('div', { class: 'congreso-etiqueta', hidden: true, 'aria-hidden': 'true' });
@@ -53,7 +73,12 @@ export async function contenidoCongreso(personaje) {
     if (info.tipo === 'presidencia') {
       return [
         el('h3', { class: 'subtitulo' }, 'Presidencia del Congreso'),
-        el('p', { class: 'congreso-ficha-estado' }, 'Vacante'),
+        presidente
+          ? el('p', { class: 'congreso-ficha-estado' }, conColor(presidente, quien(presidente)))
+          : el('p', { class: 'congreso-ficha-estado' }, 'Vacante'),
+        presidente && el('dl', { class: 'congreso-datos' },
+          el('dt', {}, 'Partido'), el('dd', {}, `${presidente.partido} (${presidente.siglas})`),
+          el('dt', {}, 'Escaño'), el('dd', {}, String(presidente.numero))),
         el('p', { class: 'nota' }, 'La eligen los diputados por votación. Fija el orden del día y modera el pleno.'),
       ];
     }
@@ -63,16 +88,28 @@ export async function contenidoCongreso(personaje) {
         el('p', { class: 'nota' }, 'Desde aquí hablan los diputados en los debates del pleno.'),
       ];
     }
+    const e = porNumero.get(info.numero);
+    if (!e) {
+      return [
+        el('h3', { class: 'subtitulo' }, `Escaño ${info.numero}`),
+        el('p', { class: 'congreso-ficha-estado' }, 'Vacante'),
+        el('dl', { class: 'congreso-datos' },
+          el('dt', {}, 'Fila'), el('dd', {}, `${info.fila} de ${info.filas}`),
+          el('dt', {}, 'Diputado'), el('dd', {}, 'Sin asignar')),
+        el('p', { class: 'nota' }, ocupados.length ? 'Nadie ocupa este escaño.' : 'Los 52 escaños se ocuparán en las primeras elecciones.'),
+      ];
+    }
     return [
       el('h3', { class: 'subtitulo' }, `Escaño ${info.numero}`),
-      el('p', { class: 'congreso-ficha-estado' }, 'Vacante'),
+      el('p', { class: 'congreso-ficha-estado' }, conColor(e, e.siglas)),
       el('dl', { class: 'congreso-datos' },
-        el('dt', {}, 'Fila'), el('dd', {}, `${info.fila} de ${info.filas}`),
-        el('dt', {}, 'Diputado'), el('dd', {}, 'Sin asignar')),
-      el('p', { class: 'nota' }, 'Los 52 escaños se ocuparán en las primeras elecciones.'),
+        el('dt', {}, 'Partido'), el('dd', {}, e.partido),
+        el('dt', {}, 'Diputado'), el('dd', {}, quien(e)),
+        el('dt', {}, 'Fila'), el('dd', {}, `${info.fila} de ${info.filas}`)),
+      e.preside && el('p', { class: 'nota' }, 'Preside el Congreso: se sienta en la mesa de la presidencia.'),
     ];
   };
-  const pintarFicha = (info) => ficha.replaceChildren(...textos(info));
+  const pintarFicha = (info) => ficha.replaceChildren(...textos(info).filter(Boolean));
   pintarFicha(null);
 
   // ------------------------------------------------------------ composición
@@ -83,10 +120,15 @@ export async function contenidoCongreso(personaje) {
       el('div', { class: 'recurso' }, el('span', {}, 'Mayoría absoluta'), el('strong', {}, String(MAYORIA))),
     ),
     el('dl', { class: 'congreso-datos' },
-      el('dt', {}, 'Ocupados'), el('dd', {}, `0 de ${ESCANOS}`),
-      el('dt', {}, 'Presidencia'), el('dd', {}, 'Vacante'),
+      el('dt', {}, 'Ocupados'), el('dd', {}, `${ocupados.length} de ${ESCANOS}`),
+      el('dt', {}, 'Presidencia'), el('dd', {}, presidente ? conColor(presidente, quien(presidente)) : 'Vacante'),
       el('dt', {}, 'Filas'), el('dd', {}, FILAS.map((f) => f.escanos).join(' + '))),
-    el('p', { class: 'nota' }, 'Aún no se han celebrado elecciones: el Congreso está vacío.'),
+    partidos.length
+      ? el('ol', { class: 'congreso-reparto congreso-partidos' }, partidos.map((p) => el('li', {},
+        conColor(p, p.siglas),
+        el('span', { class: 'congreso-barra', 'aria-hidden': 'true' }, el('span', { style: `width:${(p.escanos / ESCANOS) * 100}%;background:${p.color}` })),
+        el('strong', {}, String(p.escanos)))))
+      : el('p', { class: 'nota' }, 'Aún no se han celebrado elecciones: el Congreso está vacío.'),
   );
 
   const reparto = el('section', { class: 'tarjeta' },
@@ -114,15 +156,17 @@ export async function contenidoCongreso(personaje) {
     modelo = crearCongreso(escenaNodo, {
       animar: !reducirMovimiento(),
       sombras: preferencias.sombras === 'si',
+      ocupacion: ocupados,
       alElegir: (info) => { if (info) sonido.click(); pintarFicha(info); },
       alPasar: (info, x, y) => {
         etiqueta.hidden = !info;
         if (!info) return;
+        const e = porNumero.get(info.numero);
         etiqueta.textContent = {
-          presidencia: 'Presidencia del Congreso · Vacante',
+          presidencia: `Presidencia del Congreso · ${presidente ? `${quien(presidente)} (${presidente.siglas})` : 'Vacante'}`,
           tribuna: 'Tribuna de oradores',
           decorado: info.etiqueta,
-        }[info.tipo] ?? `Escaño ${info.numero} · Vacante`;
+        }[info.tipo] ?? `Escaño ${info.numero} · ${e ? `${e.siglas} · ${quien(e)}${e.preside ? ' (en la presidencia)' : ''}` : 'Vacante'}`;
         etiqueta.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y + 14)}px)`;
       },
     });

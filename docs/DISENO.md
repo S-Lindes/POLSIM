@@ -407,6 +407,12 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   se ve su nombre («Vicepresidente del Congreso», «Letrado mayor»), sin estado ni ficha.
   En ellos hay sentadas dos figuras lisas, como peones (cuerpo en tronco de cono y, separada por
   un hueco, una cabeza redonda), de color arena: neutro para que no se confundan con ningún partido.
+- ✅ **Quién se sienta dónde:** la tabla `escanos` guarda los 52 escaños de cada país. Un escaño vacío
+  no tiene figura. Cuando un partido lo ocupa, se sienta en él una figura del color del partido
+  (diputado jugador, o diputado IA si no tiene personaje). Quien **preside** el Congreso se sienta en
+  la presidencia con el color de su partido, y su escaño se ve vacío. La ficha, la etiqueta y la
+  tarjeta «Composición» (con el reparto por partido) salen de `composicion_congreso()`.
+  🟡 De momento todos están vacíos: los rellenará el recuento de las elecciones.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
 
