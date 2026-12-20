@@ -2,6 +2,7 @@ import { supabase } from '../supabase.js';
 import { el, num, mostrarError, iconos, icono } from '../util.js';
 import { sonido } from '../sonido.js';
 import { botonDoble } from './redes.js';
+import { logoPartido } from '../logo-partido.js';
 
 /**
  * Semana electoral (docs/DISENO.md §3.4): primarias (miércoles) y listas (jueves).
@@ -103,6 +104,83 @@ export async function tarjetaPrimarias({ alRecargar }) {
       el('span', { class: `primarias-estado fase-${pr.fase}` }, estado)),
     aviso,
     ...cuerpo.filter(Boolean));
+}
+
+// =====================================================================
+// Inscripción en la Junta Electoral Central (viernes)
+// =====================================================================
+export async function tarjetaInscripcion({ alRecargar }) {
+  const { data: ins, error } = await supabase.rpc('inscripcion_mi_partido');
+  if (error) throw error;
+  if (!ins || !ins.fase) return null;
+
+  const aviso = el('p', { class: 'error', role: 'alert', hidden: true });
+  const circs = ins.circunscripciones;
+  const pocos = ins.afiliados < ins.minimo_afiliados;
+  const editable = ins.fase === 'hoy' && ins.soy_lider;
+  const elegidas = new Set(circs.filter((c) => c.inscrita).map((c) => c.id));
+  const inscritas = circs.filter((c) => c.inscrita);
+
+  let estado;
+  let texto;
+  if (ins.fase === 'antes') {
+    estado = 'El viernes';
+    texto = `El viernes, hasta las 23:59, el líder elige en qué circunscripciones se presenta el partido. Solo puede presentarse donde tenga los avales necesarios, y el partido necesita al menos ${ins.minimo_afiliados} afiliados.`;
+  } else if (ins.fase === 'hoy') {
+    estado = 'Abierta hasta las 23:59';
+    texto = editable
+      ? 'Marca dónde se presenta el partido y pulsa «Presentar la candidatura». Puedes cambiarlo hasta las 23:59; a medianoche la Junta Electoral proclama las candidaturas.'
+      : inscritas.length ? 'El líder ha inscrito al partido. A medianoche la Junta Electoral proclama las candidaturas.' : 'El líder todavía no ha inscrito al partido. Tiene hasta las 23:59.';
+  } else {
+    estado = 'Cerrada';
+    const proclamadas = circs.filter((c) => c.proclamada);
+    texto = proclamadas.length
+      ? `El partido concurre a las elecciones en ${proclamadas.map((c) => c.nombre).join(', ')}.`
+      : 'El partido no concurre a estas elecciones.';
+  }
+
+  const filas = circs.map((c) => {
+    const tiene = c.conseguidos >= c.necesarios;
+    const marcar = editable && tiene && !pocos
+      ? el('input', { type: 'checkbox', checked: elegidas.has(c.id), 'aria-label': `Presentarse en ${c.nombre}`,
+        onchange: (e) => { if (e.target.checked) elegidas.add(c.id); else elegidas.delete(c.id); } })
+      : editable ? el('span', { class: 'inscripcion-hueco', 'aria-hidden': 'true' }) : null;
+    const sello = ins.fase === 'despues'
+      ? (c.proclamada ? el('span', { class: 'inscripcion-sello' }, 'Proclamada') : null)
+      : (c.inscrita ? el('span', { class: 'inscripcion-sello' }, 'Inscrita') : null);
+    return el('li', { class: `inscripcion-fila${tiene ? '' : ' sin-avales'}` },
+      el('label', {},
+        marcar,
+        el('span', { class: 'inscripcion-nombre' }, el('strong', {}, c.nombre),
+          el('span', { class: 'nota' }, `${c.escanos} escaños · ${c.candidatos ? `${c.candidatos} en la lista` : 'sin lista (diputados IA)'}`))),
+      el('span', { class: 'inscripcion-avales' }, el('strong', {}, num(c.conseguidos)), ` / ${num(c.necesarios)} avales`),
+      sello);
+  });
+
+  const presentar = editable
+    ? el('button', {
+      type: 'button', class: 'boton', disabled: pocos || !circs.some((c) => c.conseguidos >= c.necesarios),
+      onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        const { error: err } = await supabase.rpc('inscribir_candidatura', { p_circunscripciones: [...elegidas] });
+        if (err) { sonido.error(); e.currentTarget.disabled = false; return mostrarError(aviso, err.message); }
+        sonido.exito();
+        alRecargar();
+      },
+    }, inscritas.length ? 'Guardar los cambios' : 'Presentar la candidatura')
+    : null;
+
+  return el('section', { class: 'tarjeta tarjeta-inscripcion' },
+    el('div', { class: 'tarjeta-cabecera' },
+      el('h3', { class: 'subtitulo' }, 'Junta Electoral Central'),
+      el('span', { class: `primarias-estado fase-${ins.fase}` }, estado)),
+    el('p', { class: 'nota' }, texto),
+    pocos && ins.fase !== 'despues'
+      ? el('p', { class: 'inscripcion-aviso' }, `El partido tiene ${ins.afiliados} ${ins.afiliados === 1 ? 'afiliado' : 'afiliados'}: necesita al menos ${ins.minimo_afiliados} para presentarse.`)
+      : null,
+    aviso,
+    el('ul', { class: 'inscripcion-lista' }, filas),
+    presentar);
 }
 
 // =====================================================================
@@ -248,3 +326,31 @@ export async function contenidoListas(personaje, { alIrAPartido }) {
 
 const iconoFlecha = (d) => icono(['path', { d: d < 0 ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6' }]);
 const iconoQuitar = () => icono(['path', { d: 'M6 6l12 12M18 6L6 18' }]);
+
+// =====================================================================
+// Candidaturas proclamadas (para todos, en «Inicio»)
+// =====================================================================
+export async function tarjetaCandidaturas() {
+  const { data: filas, error } = await supabase.rpc('candidaturas_proclamadas');
+  if (error) throw error;
+  if (!filas?.length) return null;
+
+  const porCirc = new Map();
+  for (const f of filas) {
+    if (!porCirc.has(f.circunscripcion_id)) porCirc.set(f.circunscripcion_id, { nombre: f.circunscripcion, escanos: f.escanos, partidos: [] });
+    porCirc.get(f.circunscripcion_id).partidos.push(f);
+  }
+  const partidos = new Set(filas.map((f) => f.partido_id)).size;
+
+  return el('section', { class: 'tarjeta tarjeta-candidaturas' },
+    el('p', { class: 'antetitulo' }, 'Junta Electoral Central'),
+    el('h2', {}, 'Candidaturas proclamadas'),
+    el('p', { class: 'nota' }, `${partidos} ${partidos === 1 ? 'partido concurre' : 'partidos concurren'} a las elecciones.`),
+    el('div', { class: 'candidaturas' }, [...porCirc.values()].map((c) => el('div', { class: 'candidaturas-circ' },
+      el('h3', {}, c.nombre, el('span', {}, `${c.escanos} escaños`)),
+      el('ul', {}, c.partidos.map((p) => el('li', { style: `--color-partido: ${p.color}` },
+        logoPartido(p, { clase: 'logo-partido logo-pequeno', titulo: '' }),
+        el('div', {},
+          el('strong', {}, p.siglas, el('span', { class: 'nota' }, ` ${p.nombre}`)),
+          el('span', { class: 'nota' }, p.cabeza_de_lista ? `Encabeza la lista: ${p.cabeza_de_lista}` : 'Sin lista: diputados IA')))))))));
+}

@@ -2,6 +2,7 @@ import { supabase } from '../supabase.js';
 import { el, num, segunGenero, nombreOcupacion, contarHasta } from '../util.js';
 import { barrasIdeologia } from '../ideologia.js';
 import { logoPartido } from '../logo-partido.js';
+import { tarjetaCandidaturas } from './elecciones.js';
 
 /** Sección «Inicio» del juego: tu personaje, tu ideología, tu camino y el país. */
 export async function contenidoInicio(personaje, { alRepetirTest, alFundar, alIrAPartido }) {
@@ -82,9 +83,11 @@ export async function contenidoInicio(personaje, { alRepetirTest, alFundar, alIr
     ),
   );
 
+  const candidaturas = await tarjetaCandidaturas();
+
   return el('div', { class: 'panel' },
     el('div', { class: 'panel-columna' }, ficha, ideologia, acciones),
-    el('div', { class: 'panel-columna' }, paisInfo),
+    el('div', { class: 'panel-columna' }, candidaturas, paisInfo),
   );
 }
 

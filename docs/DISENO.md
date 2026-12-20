@@ -186,6 +186,17 @@ viernes no concurre a las elecciones.
 - Todos los afiliados ven las listas y en qué puesto van.
 - Si el partido gana más escaños que candidatos tiene en una lista, los ocupan **diputados IA**.
 
+**Inscripción en la Junta Electoral Central ✅** (tarjeta en «Mi partido»):
+- **Viernes, hasta las 23:59**: el **líder** marca en qué circunscripciones se presenta el
+  partido y pulsa «Presentar la candidatura». Solo puede marcar las que tienen los **avales
+  necesarios**, y el partido necesita al menos **5 afiliados**. Puede cambiarlo hasta las 23:59.
+- No hace falta lista en una circunscripción: los escaños sin candidato son de diputados IA.
+- **A medianoche** la Junta vuelve a comprobarlo (afiliados y avales) y **proclama** las
+  candidaturas válidas. Se anuncia en el chat del partido («candidatura proclamada en…» o «no
+  concurre»).
+- Desde entonces **todos los jugadores** ven en «Inicio» la tarjeta **Candidaturas proclamadas**:
+  por circunscripción, qué partidos se presentan y quién encabeza cada lista.
+
 ### 3.5 Ocupaciones ✅ (de momento)
 Lista cerrada. Cada ocupación da una **influencia** y un **patrimonio** iniciales (en coronas, §5).
 El nombre se adapta al género del personaje.

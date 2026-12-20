@@ -1961,3 +1961,26 @@ main:has(.chirper) { padding-right: 0; padding-bottom: 0; }
 .listas-sin li { display: grid; padding: .5rem 0; border-bottom: 1px solid var(--linea); }
 .listas-sin .nota { margin: 0; font-size: .78rem; }
 @media (max-width: 900px) { .listas-cuerpo { grid-template-columns: 1fr; } }
+
+/* Inscripción en la Junta Electoral y candidaturas proclamadas */
+.tarjeta-inscripcion > .nota { margin: .2rem 0 .9rem; }
+.inscripcion-aviso { margin: 0 0 .9rem; padding: .6rem .8rem; border-left: 3px solid var(--rojo); background: #FFF3F5; font-size: .88rem; }
+.inscripcion-lista { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 1px solid var(--linea); }
+.inscripcion-fila { display: flex; align-items: center; gap: .8rem; padding: .6rem 0; border-bottom: 1px solid var(--linea); }
+.inscripcion-fila label { flex: 1; display: flex; align-items: center; gap: .7rem; min-width: 0; cursor: pointer; }
+.inscripcion-fila input, .inscripcion-hueco { width: 1.1rem; height: 1.1rem; accent-color: var(--rojo); flex: none; }
+.inscripcion-nombre { display: grid; min-width: 0; }
+.inscripcion-nombre .nota { margin: 0; font-size: .78rem; }
+.inscripcion-avales { font-size: .82rem; color: var(--tinta-suave); white-space: nowrap; }
+.inscripcion-avales strong { color: var(--tinta); }
+.inscripcion-fila.sin-avales .inscripcion-avales strong { color: var(--rojo); }
+.inscripcion-fila.sin-avales .inscripcion-nombre strong { color: var(--tinta-suave); }
+.inscripcion-sello { padding: .15rem .45rem; border: 1.5px solid var(--rojo); color: var(--rojo); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-4deg); }
+.candidaturas { display: grid; gap: 1.1rem; margin-top: 1rem; }
+.candidaturas-circ h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .4rem; padding-bottom: .3rem; border-bottom: 1px solid var(--linea); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
+.candidaturas-circ h3 span { font-size: .78rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--tinta-suave); }
+.candidaturas-circ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.candidaturas-circ li { display: flex; align-items: center; gap: .7rem; padding-left: .6rem; border-left: 3px solid var(--color-partido); }
+.candidaturas-circ li > div { display: grid; min-width: 0; }
+.candidaturas-circ li .nota { margin: 0; font-size: .78rem; }
+.candidaturas-circ li strong .nota { font-weight: 400; }
