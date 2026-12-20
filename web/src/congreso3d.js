@@ -366,16 +366,13 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   objetos.push(oPresidencia);
   escena.add(presidente);
 
-  // A los lados, detrás de los otros dos micrófonos: vicepresidencia y letrado mayor,
-  // con el mismo sillón que los diputados. Desde la presidencia, la vicepresidencia
-  // queda a su derecha (−x) y el letrado mayor a su izquierda (+x).
-  for (const [tipo, x] of [['vicepresidencia', -2.2], ['letrado', 2.2]]) {
+  // A los lados, detrás de los otros dos micrófonos: vicepresidencia (a la derecha de la
+  // presidencia, −x) y letrado mayor (a su izquierda, +x). Son solo decoración: no los
+  // ocupa ningún jugador y no se pueden pulsar. Mismo sillón que los diputados.
+  for (const x of [-2.2, 2.2]) {
     const s = sillon(matSillon);
     s.position.set(x, 1.2, -4.25);
     s.rotation.y = Math.PI; // mira al hemiciclo
-    const o = { grupo: s, material: matSillon, info: { tipo } };
-    s.traverse((m) => { if (m.isMesh) { m.userData.objeto = o; pulsables.push(m); } });
-    objetos.push(o);
     escena.add(s);
   }
 
