@@ -201,6 +201,7 @@ async function avanzar() {
 
     return mostrar(await pantallaJuego(estado.personaje, {
       seccion: estado.seccion,
+      perfil: estado.perfil,
       alCambiarSeccion: (s) => { estado.seccion = s; },
       alRepetirTest: () => { estado.repitiendoTest = true; avanzar(); },
       alFundar: () => { estado.fundando = true; avanzar(); },

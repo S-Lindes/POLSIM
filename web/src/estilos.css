@@ -1466,6 +1466,38 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
   }
 }
 .congreso-lado { display: grid; gap: 1.25rem; }
+/* Perfil */
+.perfil-cuerpo { margin-top: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.perfil-dni .carne { margin: .4rem auto 0; max-width: 100%; }
+.perfil-datos { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; margin: 0 0 .8rem; font-size: .92rem; }
+.perfil-datos dt { color: var(--tinta-suave); }
+.perfil-datos dd { margin: 0; text-align: right; font-weight: 700; }
+.perfil-partido-nombre { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.perfil .tarjeta > .boton { margin-top: 1rem; }
+.perfil-logros-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.perfil-logros-cuenta { color: var(--tinta-suave); font-size: .9rem; }
+.perfil-logros-cuenta strong { color: var(--rojo); font-size: 1.6rem; font-weight: 700; }
+.perfil-logros-progreso { height: 6px; margin: .6rem 0 1.1rem; background: var(--linea); }
+.perfil-logros-progreso span { display: block; height: 100%; background: var(--rojo); }
+.logros { display: grid; gap: .6rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.logro {
+  display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: .9rem;
+  padding: .85rem 1rem; background: #fff; border: 1px solid var(--linea); border-left: 4px solid var(--linea);
+}
+.logro.conseguido { border-left-color: var(--rojo); }
+.logro-medalla { display: grid; place-items: center; width: 3rem; height: 3rem; color: var(--tinta-suave); border: 1px solid var(--linea); }
+.logro-medalla svg { width: 26px; height: 26px; }
+.logro.conseguido .logro-medalla { color: #fff; background: var(--rojo); border-color: var(--rojo); }
+.logro-texto p { margin: 0; }
+.logro-nombre { font-weight: 700; }
+.logro-descripcion { color: var(--tinta-suave); font-size: .88rem; margin-top: .15rem !important; }
+.logro-estado { margin-top: .35rem !important; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-suave); }
+.logro.conseguido .logro-estado { color: var(--rojo); }
+.logro-puntos { display: grid; justify-items: end; font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.logro-puntos small { font-size: .7rem; font-weight: 400; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; }
+.logro:not(.conseguido) .logro-puntos { color: var(--tinta-suave); }
+@media (max-width: 900px) { .perfil-cuerpo { grid-template-columns: 1fr; } }
+
 /* Lo que se vota */
 .votaciones-lista { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .votacion { padding: 1rem 0; border-top: 1px solid var(--linea); }

@@ -369,6 +369,21 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
 - Se pueden desactivar en **Opciones › Notificaciones › Chat del partido**: la campana se queda
   vacía y lo explica.
 
+### 6.4 Perfil y logros ✅
+- **Perfil**, en la barra lateral (debajo de Inicio): tu DNI, tu economía (patrimonio), tu
+  influencia, dónde vives (ciudad y circunscripción), tu partido y tus **logros**.
+- Un **logro** es algo que consigues hacer. Cada uno se consigue **una sola vez** y suma
+  **influencia** para siempre. Los concede el servidor solo (con disparadores en la base de
+  datos), nunca el cliente.
+- Primeros logros:
+
+  | Logro | Cuándo se consigue | Influencia |
+  |---|---|---|
+  | Funda un partido | Al fundar tu partido (también a quien ya lo había fundado) | +5 |
+  | Consigue entrar en el Congreso | Al ocupar un escaño | +10 |
+
+- 🟡 Más logros más adelante; falta decidir si se avisa con una notificación al conseguir uno.
+
 ## 7. Elecciones ✅
 
 - Votan **los jugadores** y **los ciudadanos IA** (población simulada).
