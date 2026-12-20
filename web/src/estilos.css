@@ -1502,7 +1502,7 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chirper-encargado label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .chirper-selector { padding: .5rem .6rem; font: .92rem var(--helvetica); border: 1px solid var(--negro); border-radius: 0; background: #fff; }
 .chirper { margin-top: -2rem; }   /* la columna empieza pegada a la cabecera, como en una red social */
-.chirper-app { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2rem; max-width: 82rem; align-items: start; }
+.chirper-app { display: grid; grid-template-columns: minmax(0, 1fr) clamp(18rem, 22vw, 24rem); gap: 2rem; align-items: start; }
 .chirper-columna { min-height: calc(100vh - 3.5rem); background: #fff; border-left: 1px solid var(--linea); border-right: 1px solid var(--linea); }
 .chirper-barra {
   position: sticky; top: 3.5rem; z-index: 5; display: flex; align-items: center; gap: 1rem;
