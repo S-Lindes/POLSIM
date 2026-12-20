@@ -1,9 +1,11 @@
 // Tipografías (van dentro de la web, sin pedir nada a servicios externos)
-import '@fontsource-variable/fraunces/opsz.css';          // títulos
-import '@fontsource-variable/source-sans-3/wght.css';     // texto
-import '@fontsource/courier-prime/400.css';               // máquina de escribir (DNI, examen)
-import '@fontsource/courier-prime/700.css';
-import '@fontsource/mrs-saint-delafield/400.css';        // firmas
+import './fuentes.css';                                  // títulos y texto (solo letras latinas)
+import '@fontsource/courier-prime/latin-400.css';         // máquina de escribir (DNI, examen)
+import '@fontsource/courier-prime/latin-ext-400.css';
+import '@fontsource/courier-prime/latin-700.css';
+import '@fontsource/courier-prime/latin-ext-700.css';
+import '@fontsource/mrs-saint-delafield/latin-400.css';   // firmas
+import '@fontsource/mrs-saint-delafield/latin-ext-400.css';
 
 import './preferencias.js'; // aplica animaciones y tamaño de texto antes de pintar nada
 import { supabase } from './supabase.js';
@@ -101,7 +103,7 @@ async function cargarDatos() {
 }
 
 /** Decide qué pantalla toca según el progreso del jugador. */
-export async function avanzar() {
+async function avanzar() {
   try {
     if (estado.enOpciones) {
       if (estado.sesion) { await cargarDatos(); pintarCabecera(); }

@@ -9,7 +9,7 @@ const REQUISITOS = [
   { texto: 'Una minúscula', ok: (c) => /\p{Ll}/u.test(c) },
   { texto: 'Un símbolo (por ejemplo ! ? @ # $ % & *)', ok: (c) => /[^\p{L}\p{N}\s]/u.test(c) },
 ];
-export const claveValida = (c) => REQUISITOS.every((r) => r.ok(c));
+const claveValida = (c) => REQUISITOS.every((r) => r.ok(c));
 
 /** Formato de nombre de usuario (igual que en la base de datos). */
 export const USUARIO_PATRON = /^[\p{L}\p{N}_.]{3,20}$/u;

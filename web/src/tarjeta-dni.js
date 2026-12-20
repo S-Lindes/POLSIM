@@ -15,7 +15,7 @@ function svg(tag, attrs, ...hijos) {
 }
 
 /** Foto provisional: un hombre o una mujer con traje. */
-export function retrato(genero) {
+function retrato(genero) {
   const mujer = genero === 'mujer';
   const piel = '#d8bfa6';
   const sombraPiel = '#c4a78c';
@@ -52,7 +52,7 @@ export function retrato(genero) {
 }
 
 /** Número de documento a partir del número de jugador (único y estable), con letra de control. */
-export function numeroDocumento(numeroJugador) {
+function numeroDocumento(numeroJugador) {
   const n = (Number(numeroJugador) * 7919 + 12345678) % 100000000;
   return `${String(n).padStart(8, '0')}-${'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23]}`;
 }

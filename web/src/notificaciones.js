@@ -61,15 +61,15 @@ function pintar() {
   marcarTodo.hidden = total === 0;
   lista.replaceChildren(...avisos.map((a) => el('li', {},
     el('button', {
-      type: 'button', class: 'aviso',
+      type: 'button', class: 'notificacion',
       onclick: () => { abrir(false); alAbrirChat(); },
     },
-    el('span', { class: 'aviso-icono', 'aria-hidden': 'true' },
+    el('span', { class: 'notificacion-icono', 'aria-hidden': 'true' },
       icono(['path', { d: 'M4 5h16v11H9l-5 4z' }])),
-    el('span', { class: 'aviso-cuerpo' },
-      el('span', { class: 'aviso-titulo' }, el('strong', {}, a.autor), ' escribió en el chat del partido'),
-      el('span', { class: 'aviso-texto' }, `«${a.texto}»`),
-      el('time', { class: 'aviso-hora', datetime: a.creado_en }, hora(a.creado_en))),
+    el('span', { class: 'notificacion-cuerpo' },
+      el('span', { class: 'notificacion-titulo' }, el('strong', {}, a.autor), ' escribió en el chat del partido'),
+      el('span', { class: 'notificacion-texto' }, `«${a.texto}»`),
+      el('time', { class: 'notificacion-hora', datetime: a.creado_en }, hora(a.creado_en))),
     ))));
 }
 
