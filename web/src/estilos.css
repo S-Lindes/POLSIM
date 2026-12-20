@@ -1565,6 +1565,8 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .admin-reloj .boton.confirmando { background: #111; border-color: #111; }
 .admin-reloj .error { margin-top: .75rem; }
 .admin-reloj > .nota { margin-top: 1rem; }
+.admin-reiniciar .boton { margin-top: .4rem; }
+.admin-reiniciar .error { margin-top: .75rem; }
 .admin-historial { list-style: none; margin: 0; padding: 0; }
 .admin-historial li {
   display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .2rem 1rem; padding: .6rem 0;

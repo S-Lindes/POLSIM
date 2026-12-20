@@ -46,6 +46,35 @@ export async function contenidoAdmin() {
   }
 
   let pintado = false;
+  // ------------------------------------------------------------ reiniciar la semana
+  const errorReinicio = el('p', { class: 'error', role: 'alert', hidden: true });
+  const botonReinicio = el('button', { type: 'button', class: 'boton boton-secundario' }, 'Reiniciar la semana');
+  let armadoReinicio = null;
+  const desarmarReinicio = () => {
+    armadoReinicio = null;
+    botonReinicio.textContent = 'Reiniciar la semana';
+    botonReinicio.classList.remove('confirmando');
+  };
+  botonReinicio.addEventListener('click', async () => {
+    errorReinicio.hidden = true;
+    if (!armadoReinicio) {
+      botonReinicio.textContent = 'Pulsa otra vez para volver al lunes';
+      botonReinicio.classList.add('confirmando');
+      armadoReinicio = setTimeout(desarmarReinicio, 4000);
+      return;
+    }
+    clearTimeout(armadoReinicio);
+    botonReinicio.disabled = true;
+    botonReinicio.textContent = 'Reiniciando…';
+    const { error: fallo } = await supabase.rpc('reiniciar_semana');
+    botonReinicio.disabled = false;
+    desarmarReinicio();
+    if (fallo) return mostrarError(errorReinicio, fallo.message);
+    sonido.exito();
+    await recargarReloj();
+    pintarHistorial();
+  });
+
   const dejar = alCambiarDia(({ dia, dia_empezado_en: desde }) => {
     // Al salir de esta sección deja de escuchar el reloj
     if (pintado && !diaGrande.isConnected) { dejar(); return; }
@@ -67,6 +96,13 @@ export async function contenidoAdmin() {
       'Pasa al día siguiente ahora mismo, aunque el día actual no haya terminado. Todos los jugadores lo ven al instante. ',
       'Además, el día cambia solo cada noche a las 00:00 (hora de Madrid).'),
   );
+
+  const tarjetaReinicio = el('section', { class: 'tarjeta admin-reiniciar' },
+    el('h3', { class: 'subtitulo' }, 'Reiniciar la semana'),
+    el('p', { class: 'nota' },
+      'Para pruebas. Vuelve al lunes de esta semana y deshace los avales: devuelve a cada partido el dinero gastado esta semana en stands y en la página web (y quita la web si se montó esta semana), borra los stands y los avales de la semana y resta la popularidad que dieron los stands. No toca nada más.'),
+    botonReinicio,
+    errorReinicio);
 
   // ------------------------------------------------------------ historial
   const lista = el('ol', { class: 'admin-historial' });
@@ -94,6 +130,8 @@ export async function contenidoAdmin() {
         el('p', { class: 'antetitulo' }, 'Administración'),
         el('h2', {}, 'Herramientas de administrador'),
         el('p', { class: 'nota' }, 'Solo lo ven las cuentas con permisos de administrador.'))),
-    el('div', { class: 'panel admin-cuerpo' }, reloj, historial),
+    el('div', { class: 'panel admin-cuerpo' },
+      el('div', { class: 'panel-columna' }, reloj, tarjetaReinicio),
+      el('div', { class: 'panel-columna' }, historial)),
   );
 }
