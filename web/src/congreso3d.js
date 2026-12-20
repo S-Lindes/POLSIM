@@ -101,7 +101,7 @@ function sillon(material, { alto = 1 } = {}) {
  * `alElegir(info | null)` se llama al pulsar un escaño, la presidencia o el vacío.
  * `alPasar(info | null, x, y)` se llama al pasar el ratón por encima.
  */
-export function crearCongreso(contenedor, { animar = true, alElegir, alPasar }) {
+export function crearCongreso(contenedor, { animar = true, sombras = true, alElegir, alPasar }) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
@@ -112,7 +112,7 @@ export function crearCongreso(contenedor, { animar = true, alElegir, alPasar }) 
   const pedirDibujo = () => { pendiente = true; };
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = sombras; // se puede quitar en Opciones › Rendimiento
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.classList.add('congreso-lienzo');
   contenedor.prepend(renderer.domElement);
@@ -127,7 +127,7 @@ export function crearCongreso(contenedor, { animar = true, alElegir, alPasar }) 
   escena.add(new THREE.HemisphereLight(0xffffff, 0xd8d8dc, 1.6));
   const sol = new THREE.DirectionalLight(0xffffff, 2.2);
   sol.position.set(-8, 18, 10);
-  sol.castShadow = true;
+  sol.castShadow = sombras;
   sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50 });
   sol.shadow.bias = -0.0005;

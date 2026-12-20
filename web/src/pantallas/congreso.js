@@ -1,6 +1,7 @@
 import { supabase } from '../supabase.js';
 import { el, reducirMovimiento } from '../util.js';
 import { sonido } from '../sonido.js';
+import { preferencias } from '../preferencias.js';
 
 const ESCANOS = 52;
 const MAYORIA = 27;
@@ -112,6 +113,7 @@ export async function contenidoCongreso(personaje) {
   try {
     modelo = crearCongreso(escenaNodo, {
       animar: !reducirMovimiento(),
+      sombras: preferencias.sombras === 'si',
       alElegir: (info) => { if (info) sonido.click(); pintarFicha(info); },
       alPasar: (info, x, y) => {
         etiqueta.hidden = !info;

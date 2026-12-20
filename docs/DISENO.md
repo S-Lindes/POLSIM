@@ -74,14 +74,15 @@ La propuesta inicial (lunes pleno, martes campaña…) **no vale**. Se definirá
 Lo que ve un jugador nuevo, en este orden:
 
 0. **Menú de inicio:** *Entrar a POLSIM*, *Opciones* y *Sobre POLSIM* (⏳, qué es el juego).
-   - ✅ **Opciones**, en cuatro apartados:
+   - ✅ **Opciones**, en cinco apartados:
      1. **Sonido:** música y efectos (activar/desactivar y volumen).
      2. **Gráficos:** animaciones (reducidas o completas) y tamaño del texto (pequeño, normal, grande).
-     3. **Rendimiento:** borrar caché (borra lo que POLSIM guarda en el navegador y recarga el juego;
-        no cierra la sesión).
-     4. **Cuenta:** borrar personaje (pide confirmación; la cuenta se conserva), cerrar sesión y
+     3. **Rendimiento:** sombras en los modelos 3D (sí/no) y borrar caché (borra lo que POLSIM
+        guarda en el navegador y recarga el juego; no cierra la sesión).
+     4. **Notificaciones:** avisos del chat del partido (sí/no).
+     5. **Cuenta:** borrar personaje (pide confirmación; la cuenta se conserva), cerrar sesión y
         borrar cuenta (hay que escribir el nombre de usuario; borra también el perfil y el personaje).
-     Los ajustes de sonido y gráficos se guardan en el navegador.
+     Los ajustes de sonido, gráficos, rendimiento y notificaciones se guardan en el navegador.
    Se ve siempre al abrir el juego y al cerrar sesión.
 1. **Iniciar sesión o crear cuenta** (al pulsar *Entrar a POLSIM*, si no hay sesión).
 2. **Editor de personaje:** un paso por pantalla, con **flechas ← →** para avanzar o volver
@@ -361,6 +362,8 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
 - Lo leído se guarda en el servidor (`personajes.chat_leido_en`), así que el contador es el mismo en
   cualquier navegador. Abrir el chat, o tenerlo a la vista cuando llega un mensaje, lo da por leído.
 - Llegan en directo (Supabase Realtime), con un pequeño sonido y la campana se balancea.
+- Se pueden desactivar en **Opciones › Notificaciones › Chat del partido**: la campana se queda
+  vacía y lo explica.
 
 ## 7. Elecciones ✅
 

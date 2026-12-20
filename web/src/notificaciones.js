@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js';
 import { el, icono } from './util.js';
 import { sonido } from './sonido.js';
+import { preferencias } from './preferencias.js';
 
 /**
  * Notificaciones (docs/DISENO.md §6.3): campana de la cabecera con el número de
@@ -17,6 +18,9 @@ let numeroCanal = 0;
 let avisos = [];       // [{ id, autor, texto, creado_en }], los más recientes primero
 let total = 0;
 let alAbrirChat = () => {};
+
+/** ¿Quiere el jugador avisos del chat del partido? (Opciones › Notificaciones) */
+const avisosChatActivados = () => preferencias.avisosChat === 'si';
 
 // ------------------------------------------------------------ elementos de la cabecera
 const insignia = el('span', { class: 'avisos-insignia', hidden: true, 'aria-hidden': 'true' });
@@ -58,6 +62,9 @@ function pintar() {
   boton.setAttribute('aria-label', total ? `Notificaciones: ${total} sin leer` : 'Notificaciones');
   document.title = total ? `(${total}) ${TITULO}` : TITULO;
   vacio.hidden = avisos.length > 0;
+  vacio.textContent = avisosChatActivados()
+    ? 'No tienes notificaciones nuevas.'
+    : 'Has desactivado los avisos del chat del partido. Puedes activarlos en Opciones › Notificaciones.';
   marcarTodo.hidden = total === 0;
   lista.replaceChildren(...avisos.map((a) => el('li', {},
     el('button', {
@@ -114,11 +121,12 @@ function parar() {
 export function campanaNotificaciones(personaje, { alAbrirChatPartido }) {
   alAbrirChat = alAbrirChatPartido;
   const mismo = personaje.id === personajeId && (personaje.partido_id ?? null) === partidoId;
+  personajeActual = personaje;
   if (!mismo) {
     parar();
     personajeId = personaje.id;
     partidoId = personaje.partido_id ?? null;
-    if (partidoId) {
+    if (partidoId && avisosChatActivados()) {
       cargar();
       canal = supabase
         .channel(`avisos-partido-${partidoId}-${++numeroCanal}`)
@@ -143,8 +151,19 @@ export function campanaNotificaciones(personaje, { alAbrirChatPartido }) {
   return contenedor;
 }
 
+let personajeActual = null;
+
+// Al activar o desactivar los avisos del chat en Opciones, la campana se pone al día
+window.addEventListener('polsim:preferencia', ({ detail }) => {
+  if (detail.clave !== 'avisosChat' || !personajeActual) return;
+  const personaje = personajeActual;
+  parar(); // deja de escuchar y vacía la campana
+  campanaNotificaciones(personaje, { alAbrirChatPartido: alAbrirChat });
+});
+
 /** Al cerrar sesión: deja de escuchar y vacía la campana. */
 export function pararNotificaciones() {
+  personajeActual = null;
   parar();
 }
 
