@@ -1497,6 +1497,19 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .logro-puntos { display: grid; justify-items: end; font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .logro-puntos small { font-size: .7rem; font-weight: 400; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; }
 .logro:not(.conseguido) .logro-puntos { color: var(--tinta-suave); }
+.logro-rareza { margin-top: .4rem !important; font-size: .8rem; color: var(--tinta-suave); }
+.rareza {
+  display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--rareza);
+}
+.rareza::before { content: ''; width: .6rem; height: .6rem; background: var(--rareza); }
+.rareza-comun { --rareza: #7A7A80; }
+.rareza-poco_comun { --rareza: #1F8A4C; }
+.rareza-raro { --rareza: #1E5BC6; }
+.rareza-epico { --rareza: #7B3FBF; }
+.rareza-legendario { --rareza: #C77700; }
+.logros-leyenda { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .4rem; }
+.logros-leyenda > span { white-space: nowrap; }
 @media (max-width: 900px) { .perfil-cuerpo { grid-template-columns: 1fr; } }
 
 /* Lo que se vota */

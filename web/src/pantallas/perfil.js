@@ -5,6 +5,16 @@ import { logoPartido } from '../logo-partido.js';
 import { marcarLogrosLeidos } from '../notificaciones.js';
 
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+const PORCENTAJE = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+
+/** Rareza de un logro según el % de personajes que lo tienen (la calcula el servidor). */
+const RAREZAS = {
+  comun: 'Común',
+  poco_comun: 'Poco común',
+  raro: 'Raro',
+  epico: 'Épico',
+  legendario: 'Legendario',
+};
 
 /** Medalla: un círculo colgado de una cinta. */
 const medalla = () => icono(
@@ -106,9 +116,17 @@ export async function contenidoPerfil(personaje, { perfil, alIrAPartido }) {
       el('div', { class: 'logro-texto' },
         el('p', { class: 'logro-nombre' }, l.nombre),
         el('p', { class: 'logro-descripcion' }, l.descripcion),
+        el('p', { class: 'logro-rareza' },
+          el('span', { class: `rareza rareza-${l.rareza}` }, RAREZAS[l.rareza] ?? l.rareza),
+          Number(l.porcentaje) > 0
+            ? ` · Lo tiene el ${PORCENTAJE.format(l.porcentaje)} % de los personajes`
+            : ' · Aún no lo tiene nadie'),
         el('p', { class: 'logro-estado' }, l.conseguido_en ? `Conseguido el ${FECHA.format(new Date(l.conseguido_en))}` : 'Pendiente')),
       el('span', { class: 'logro-puntos' }, `+${num(l.influencia)}`, el('small', {}, 'influencia'))))),
     el('p', { class: 'nota' }, 'Cada logro se consigue una vez y suma influencia para siempre.'),
+    el('p', { class: 'nota logros-leyenda' }, 'Rareza según cuántos personajes lo tienen: ',
+      ...[['comun', '50 % o más'], ['poco_comun', '20–50 %'], ['raro', '5–20 %'], ['epico', '1–5 %'], ['legendario', 'menos del 1 %']]
+        .map(([k, t]) => el('span', {}, el('span', { class: `rareza rareza-${k}` }, RAREZAS[k]), ` ${t}`))),
   );
 
   // Al ver el perfil, los avisos de logros de la campana ya están vistos

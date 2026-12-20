@@ -384,6 +384,18 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
 
 - Al conseguir un logro **suena la campana** (en directo si estás conectado) y aparece el
   aviso «Logro conseguido», que lleva al Perfil. Abrir el Perfil lo da por visto.
+- Cada logro muestra el **% de personajes que lo tienen** y su **rareza**, que sale de ese %:
+
+  | Rareza | % de personajes que lo tienen |
+  |---|---|
+  | Común | 50 % o más |
+  | Poco común | del 20 % al 50 % |
+  | Raro | del 5 % al 20 % |
+  | Épico | del 1 % al 5 % |
+  | Legendario | menos del 1 % (o nadie) |
+
+  Se calcula en el momento. Si se borra una cuenta, se borran su personaje y sus logros, y
+  deja de contar en el porcentaje.
 - 🟡 Más logros más adelante.
 
 ## 7. Elecciones ✅
