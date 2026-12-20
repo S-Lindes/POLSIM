@@ -1502,9 +1502,12 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chirper-encargado label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .chirper-selector { padding: .5rem .6rem; font: .92rem var(--helvetica); border: 1px solid var(--negro); border-radius: 0; background: #fff; }
 .chirper { --navegador-alto: 5.6rem; margin-top: -2rem; }   /* pegado a la cabecera del juego */
+/* Internet ocupa todo el hueco: sin margen junto a la barra lateral ni al borde derecho */
+main:has(.chirper) { padding-right: 0; padding-bottom: 0; }
+.juego:has(.chirper) { column-gap: 0; }
 
 /* Marco de navegador (Chirper es una web del mundo del juego: https://chirper.as) */
-.navegador { border-left: 1px solid #C9CDD3; border-right: 1px solid #C9CDD3; background: #F7F7F8; }
+.navegador { min-height: calc(100vh - 3.5rem); background: #F7F7F8; }
 .navegador-cabecera { position: sticky; top: 3.5rem; z-index: 6; height: var(--navegador-alto); display: grid; grid-template-rows: 2.5rem 1fr; background: #DEE1E6; }
 .navegador-pestanas { display: flex; align-items: flex-end; padding: 0 .6rem; }
 .navegador-pestana {
@@ -1520,10 +1523,9 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .navegador-boton:disabled { color: #BDC1C6; cursor: default; }
 .navegador-boton svg { width: 18px; height: 18px; }
 .navegador-campo { display: flex; align-items: center; gap: .5rem; flex: 1; height: 2.1rem; margin-left: .4rem; padding: 0 .9rem; border-radius: 999px; background: #F1F3F4; }
-.navegador-campo:focus-within { background: #fff; box-shadow: 0 0 0 2px var(--rojo); }
 .navegador-candado { display: grid; color: #5F6368; }
 .navegador-candado svg { width: 14px; height: 14px; }
-.navegador-direccion { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: .88rem var(--helvetica); color: #202124; outline: none; }
+.navegador-direccion { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: .88rem var(--helvetica); color: #202124; user-select: all; }
 .navegador-pagina { padding-right: 1.5rem; }
 .chirper-app { display: grid; grid-template-columns: minmax(0, 1fr) clamp(18rem, 22vw, 24rem); gap: 2rem; align-items: start; }
 .chirper-columna { min-height: calc(100vh - 3.5rem - var(--navegador-alto)); background: #fff; border-right: 1px solid var(--linea); }

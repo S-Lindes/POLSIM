@@ -25,7 +25,7 @@ const SECCIONES = [
   // Bandera del partido
   ['partido', 'Mi partido', () => icono(['path', { d: 'M5 21V4' }], ['path', { d: 'M5 4h12l-2.5 4L17 12H5' }])],
   // Bocadillo de conversación
-  ['chirper', 'Chirper', () => icono(['path', { d: 'M4 5h16v11H9l-5 4z' }], ['path', { d: 'M8 9.5h8M8 12.5h5' }])],
+  ['chirper', 'Internet', () => icono(['circle', { cx: '12', cy: '12', r: '9' }], ['path', { d: 'M3 12h18' }], ['path', { d: 'M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z' }])],
   // Edificio con columnas
   ['congreso', 'Congreso', () => icono(
     ['path', { d: 'M3 9l9-5 9 5z' }],

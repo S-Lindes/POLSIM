@@ -751,10 +751,8 @@ export async function contenidoChirper() {
     return '';
   };
   const tituloPestana = el('span', { class: 'navegador-titulo' });
-  const direccion = el('input', {
-    class: 'navegador-direccion', type: 'text', spellcheck: 'false', autocomplete: 'off',
-    'aria-label': 'Dirección', onfocus: (e) => e.target.select(),
-  });
+  // La dirección se ve pero no se puede cambiar
+  const direccion = el('span', { class: 'navegador-direccion', 'aria-label': 'Dirección' });
   const atras = el('button', { type: 'button', class: 'navegador-boton', 'aria-label': 'Atrás', title: 'Atrás', onclick: () => moverHistorial(-1) }, iconos.atras());
   const adelante = el('button', { type: 'button', class: 'navegador-boton', 'aria-label': 'Adelante', title: 'Adelante', onclick: () => moverHistorial(1) }, iconos.adelante());
   const recargar = el('button', {
@@ -763,7 +761,7 @@ export async function contenidoChirper() {
   }, iconoRecargar());
 
   function pintarNavegador() {
-    direccion.value = `https://${DOMINIO}${ruta(vista)}`;
+    direccion.textContent = `https://${DOMINIO}${ruta(vista)}`;
     const c = vista.tipo === 'cuenta' ? cuentas.get(vista.cuenta) : null;
     const titulo = c ? `${c.nombre} (@${c.usuario}) · Chirper`
       : vista.tipo === 'etiqueta' ? `#${vista.etiqueta} · Chirper`
@@ -774,23 +772,7 @@ export async function contenidoChirper() {
     adelante.disabled = posicion >= historial.length - 1;
   }
 
-  // Escribir en la barra: chirper.as/usuario, @usuario, #etiqueta, /etiqueta/x o /siguiendo
-  const barraDireccion = el('form', {
-    class: 'navegador-campo', role: 'search',
-    onsubmit: (e) => {
-      e.preventDefault();
-      const t = direccion.value.trim()
-        .replace(/^https?:\/\//i, '').replace(/^(www\.)?chirper\.as/i, '').replace(/^\/+|\/+$/g, '');
-      direccion.blur();
-      if (!t) return abrirInicio();
-      if (t.toLowerCase() === 'siguiendo') return abrirSiguiendo();
-      if (/^(etiqueta\/|#)/i.test(t)) return abrirEtiqueta(t.replace(/^(etiqueta\/|#)/i, '').toLowerCase());
-      const c = porUsuario.get(t.replace(/^@/, '').toLowerCase());
-      if (c) return abrirCuenta(c.id);
-      pintarNavegador();
-      mostrarError(aviso, `Esta página no existe: ${DOMINIO}/${t}`);
-    },
-  }, el('span', { class: 'navegador-candado', title: 'Conexión segura' }, iconoCandado()), direccion);
+  const barraDireccion = el('div', { class: 'navegador-campo' }, el('span', { class: 'navegador-candado', title: 'Conexión segura' }, iconoCandado()), direccion);
 
   const navegador = el('div', { class: 'navegador-cabecera' },
     el('div', { class: 'navegador-pestanas' },

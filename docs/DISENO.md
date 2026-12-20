@@ -565,9 +565,10 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
     se va. **Sin CM, la cuenta pierde el 2 % de sus seguidores cada noche.**
   - Los posts de TicTac son automáticos y no se ven.
 - **Chirper** (red social): **no tiene ningún efecto** en el juego. Lo leen todos los jugadores
-  en la sección «Chirper», en directo. Se ve como una web dentro de un **navegador**: pestaña con
-  el título de la página y barra con la dirección (`https://chirper.as`, `/usuario`,
-  `/etiqueta/x`, `/siguiendo`), botones de atrás, adelante y recargar; se puede escribir en ella.
+  en la sección **«Internet»** del menú (icono de globo), en directo. Se ve como una web dentro
+  de un **navegador** que ocupa todo el hueco: pestaña con el título de la página y barra con la
+  dirección (`https://chirper.as`, `/usuario`, `/etiqueta/x`, `/siguiendo`), que no se puede
+  cambiar, y botones de atrás, adelante y recargar.
   - **Cuentas**: no vienen con el partido, se crean a mano eligiendo **@usuario** (3 a 15 letras
     sin tildes, números o _, sin repetir), **nombre** y **biografía** (160 caracteres); se pueden
     editar.
