@@ -167,5 +167,27 @@ export async function contenidoCongreso(personaje) {
       el('p', { class: 'nota' }, 'Activa la aceleración por hardware (WebGL) en los ajustes del navegador y vuelve a entrar.')));
   }
 
+  ajustarAlto(escenaNodo);
   return nodo;
+}
+
+/**
+ * El recuadro del 3D llega hasta el borde de abajo de la ventana (con un pequeño margen).
+ * Se recalcula al cambiar el tamaño de la ventana y se deja de escuchar al salir de la sección.
+ */
+function ajustarAlto(escena) {
+  const MARGEN = 20;   // px libres bajo el recuadro
+  const MINIMO = 380;
+  const calcular = () => {
+    if (!escena.isConnected) { removeEventListener('resize', calcular); return; }
+    const arriba = escena.getBoundingClientRect().top + scrollY;
+    escena.style.setProperty('--alto-escena', `${Math.max(MINIMO, Math.round(innerHeight - arriba - MARGEN))}px`);
+  };
+  // Espera a que la sección esté en la página para medir dónde empieza
+  let intentos = 0;
+  const esperar = () => {
+    if (escena.isConnected) { calcular(); addEventListener('resize', calcular); }
+    else if (++intentos < 300) requestAnimationFrame(esperar); // si nunca entra en la página, se rinde
+  };
+  requestAnimationFrame(esperar);
 }

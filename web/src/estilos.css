@@ -1460,8 +1460,11 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
   .congreso-lado { position: sticky; top: 5.5rem; }
 }
 .congreso-lado { display: grid; gap: 1.25rem; }
+/* En el Congreso la página acaba al pie de la barra lateral: sin scroll de sobra bajo el 3D */
+@media (min-width: 641px) { main:has(.congreso) { padding-bottom: 0; } }
 .congreso-escena {
-  position: relative; height: clamp(380px, 70vh, 860px); overflow: hidden;
+  /* llega hasta abajo de la ventana: --alto-escena lo calcula congreso.js */
+  position: relative; height: var(--alto-escena, clamp(380px, 70vh, 860px)); overflow: hidden;
   background: var(--papel); border: 1px solid var(--negro); border-top: 3px solid var(--negro);
 }
 .congreso-lienzo { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
@@ -1500,7 +1503,7 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .congreso-punto { flex: none; width: .7rem; height: .7rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
 .congreso-partidos { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--linea); }
 @media (max-width: 640px) {
-  .congreso-escena { height: clamp(320px, 58vh, 520px); }
+  .congreso-escena { height: clamp(320px, 58vh, 520px); } /* en el móvil, las tarjetas van debajo */
   .congreso-ayuda { display: none; }
   .congreso-vistas { left: .6rem; right: .6rem; bottom: .6rem; }
   .congreso-vista { flex: 1; }
