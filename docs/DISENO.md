@@ -418,6 +418,14 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   la presidencia con el color de su partido, y su escaño se ve vacío. La ficha, la etiqueta y la
   tarjeta «Composición» (con el reparto por partido) salen de `composicion_congreso()`.
   🟡 De momento todos están vacíos: los rellenará el recuento de las elecciones.
+- ✅ **Lo que se vota:** tarjeta en la columna del Congreso con las votaciones abiertas (tablas
+  `votaciones` y `votos`). De cada una se ve el título, la descripción, cuándo cierra y cómo va
+  (porcentaje y número de sí, no y abstenciones, con barras verde, roja y amarilla). **Solo los
+  diputados** (personajes con escaño) ven los botones «A favor», «En contra» y «Abstención»; hay que
+  pulsar dos veces para confirmar y el voto **no se puede cambiar**. El servidor (`votar()`) lo
+  comprueba todo. La columna baja por su cuenta y el 3D se queda quieto.
+  🟡 Aún no hay leyes, así que no hay votaciones: falta decidir cómo se proponen, cuánto duran y
+  cómo votan los diputados IA.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
 

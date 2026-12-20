@@ -1459,9 +1459,46 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .congreso-cuerpo { display: grid; gap: 1.25rem; align-items: start; }
 @media (min-width: 1100px) {
   .congreso-cuerpo { grid-template-columns: minmax(0, 1fr) clamp(21rem, 22vw, 28rem); }
-  .congreso-lado { position: sticky; top: 5.5rem; }
+  /* La columna mide lo mismo que el 3D y, si no cabe, baja ella sola: el hemiciclo se queda */
+  .congreso-lado {
+    max-height: var(--alto-escena, 70vh); overflow-y: auto; overscroll-behavior: contain;
+    align-content: start; scrollbar-width: thin;
+  }
 }
 .congreso-lado { display: grid; gap: 1.25rem; }
+/* Lo que se vota */
+.votaciones-lista { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.votacion { padding: 1rem 0; border-top: 1px solid var(--linea); }
+.votacion:first-child { padding-top: .2rem; border-top: 0; }
+.votacion:last-child { padding-bottom: 0; }
+.votacion-titulo { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+.votacion-descripcion { margin: .35rem 0 0; color: var(--tinta-suave); font-size: .88rem; line-height: 1.45; }
+.votacion-meta { display: flex; justify-content: space-between; gap: 1rem; margin: .6rem 0 .7rem; color: var(--tinta-suave); font-size: .8rem; }
+.votacion-recuento { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; font-size: .86rem; }
+.votacion-recuento li { display: grid; grid-template-columns: 5.6rem 1fr 4.6rem; align-items: center; gap: .6rem; }
+.votacion-barra { height: 8px; background: var(--linea); }
+.votacion-barra span { display: block; height: 100%; transition: width .4s; }
+.votacion-cifra { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.votacion-cifra small { font-weight: 400; color: var(--tinta-suave); font-size: .78rem; }
+.voto-si { --voto: #1F8A4C; }
+.voto-no { --voto: #E4002B; }
+.voto-abstencion { --voto: #F2B705; }
+.votacion-barra span { background: var(--voto); }
+.votacion-votar { margin-top: .9rem; }
+.votacion-votar .nota { margin: .45rem 0 0; font-size: .78rem; }
+.votacion-botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.boton-voto {
+  min-height: 2.6rem; padding: .5rem .4rem; cursor: pointer;
+  font: 700 .86rem var(--helvetica); color: #fff; background: var(--voto);
+  border: 1px solid var(--voto); border-radius: 0;
+}
+.boton-voto.voto-abstencion { color: var(--negro); }
+.boton-voto:hover:not(:disabled) { filter: brightness(.9); }
+.boton-voto.confirmando { color: var(--negro); background: #fff; box-shadow: inset 0 0 0 2px var(--voto); }
+.boton-voto:disabled { opacity: .5; cursor: not-allowed; }
+.boton-voto:focus-visible { outline: 2px solid var(--negro); outline-offset: 2px; }
+.votacion-mi-voto { margin: .9rem 0 0; padding: .45rem .7rem; border-left: 4px solid var(--voto); background: #fff; font-size: .9rem; }
+.votaciones-pie { margin: 1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--linea); font-size: .82rem; }
 /* En el Congreso la página acaba al pie de la barra lateral: sin scroll de sobra bajo el 3D */
 @media (min-width: 641px) { main:has(.congreso) { padding-bottom: 0; } }
 .congreso-escena {

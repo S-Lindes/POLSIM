@@ -2,6 +2,7 @@ import { supabase } from '../supabase.js';
 import { el, reducirMovimiento } from '../util.js';
 import { sonido } from '../sonido.js';
 import { preferencias } from '../preferencias.js';
+import { tarjetaVotaciones } from './votaciones.js';
 
 const ESCANOS = 52;
 const MAYORIA = 27;
@@ -13,9 +14,10 @@ const MAYORIA = 27;
  */
 export async function contenidoCongreso(personaje) {
   // El modelo 3D (y Three.js) solo se descarga al entrar aquí
-  const [{ crearCongreso, FILAS }, compR] = await Promise.all([
+  const [{ crearCongreso, FILAS }, compR, votaciones] = await Promise.all([
     import('../congreso3d.js'),
     supabase.rpc('composicion_congreso'),
+    tarjetaVotaciones(),
   ]);
   if (compR.error) throw compR.error;
 
@@ -136,7 +138,7 @@ export async function contenidoCongreso(personaje) {
         el('p', { class: 'nota' }, `El hemiciclo tiene ${ESCANOS} escaños en ${FILAS.length} filas, frente a la mesa de la presidencia y la tribuna de oradores.`))),
     el('div', { class: 'congreso-cuerpo' },
       escenaNodo,
-      el('div', { class: 'congreso-lado' }, ficha, composicion)),
+      el('div', { class: 'congreso-lado' }, ficha, composicion, votaciones)),
   );
 
   // ------------------------------------------------------------ montar el 3D
@@ -181,7 +183,8 @@ function ajustarAlto(escena) {
   const calcular = () => {
     if (!escena.isConnected) { removeEventListener('resize', calcular); return; }
     const arriba = escena.getBoundingClientRect().top + scrollY;
-    escena.style.setProperty('--alto-escena', `${Math.max(MINIMO, Math.round(innerHeight - arriba - MARGEN))}px`);
+    // En el cuerpo: lo usan el 3D y la columna lateral, que baja por su cuenta
+    escena.parentElement.style.setProperty('--alto-escena', `${Math.max(MINIMO, Math.round(innerHeight - arriba - MARGEN))}px`);
   };
   // Espera a que la sección esté en la página para medir dónde empieza
   let intentos = 0;
