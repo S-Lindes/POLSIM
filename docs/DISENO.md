@@ -40,6 +40,10 @@ diputado, líder de partido, ministro, presidente del Congreso o presidente de l
   cambia impuestos y no interviene en la campaña.
 - 🟡 Tras las elecciones constituyentes, las Cortes **invisten al primer presidente** y el
   Directorio se disuelve.
+- **Banderas:** hasta que las Cortes Constituyentes decidan la nueva bandera siguen las del
+  régimen (`web/public/banderas/`): la **tricolor del régimen** (negro, blanco y rojo con el
+  escudo) y la **del águila**, del Directorio Militar y partido único. El laurel con la estrella es
+  solo el logo del juego, no un símbolo de Astoria.
 
 ### 2.2 La Constitución ✅
 - La **redactan los jugadores** en las Cortes Constituyentes.
@@ -396,7 +400,8 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   izquierdo, se gira con el derecho, se acerca con la rueda y tiene dos vistas: general y planta (desde arriba, con la presidencia abajo). Al pulsar un
   escaño o la presidencia se ven sus datos (de momento, todos vacantes). Al lado, dos tarjetas:
   la del escaño elegido y la composición (ocupados, presidencia y reparto por partido).
-  Estilo **low poly** (caras planas y pocos polígonos): sillones de oficina con cojines biselados, reposabrazos y pie giratorio de cinco patas con ruedas (tapizado gris, rojo en la presidencia, y estructura de aluminio); placa de latón grabada con «Congreso de
+  Estilo **low poly** (caras planas y pocos polígonos): a los lados de la mesa, en mástiles de latón, la tricolor del régimen (a la derecha de la
+  presidencia) y la bandera del águila del Directorio Militar (a su izquierda); sillones de oficina con cojines biselados, reposabrazos y pie giratorio de cinco patas con ruedas (tapizado gris, rojo en la presidencia, y estructura de aluminio); placa de latón grabada con «Congreso de
   Astoria», pilastras hexagonales, zócalo y cornisa; tribuna
   en tronco de pirámide con micrófono de cuello de cisne y folios; en la mesa de la presidencia,
   micrófonos, campanilla, vaso de agua y folios; un micrófono en cada escaño; moqueta con cenefa.

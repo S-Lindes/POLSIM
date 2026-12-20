@@ -321,6 +321,45 @@ function sillon(material, { alto = 1 } = {}) {
 }
 
 /**
+ * Bandera en su mástil, sobre el estrado. La tela ondea (quieta) hacia `lado` (−1 o 1),
+ * lejos de la mesa, y la imagen se lee bien desde el hemiciclo.
+ */
+function bandera(imagen, aspecto, lado, matMastil) {
+  const g = new THREE.Group();
+  const altoMastil = 3.5;
+  const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, altoMastil, 8), matMastil);
+  mastil.position.y = altoMastil / 2;
+  const peana = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.08, 10), matMastil);
+  peana.position.y = 0.04;
+  const bola = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), matMastil);
+  bola.position.y = altoMastil + 0.04;
+  const punta = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 6), matMastil);
+  punta.position.y = altoMastil + 0.19;
+
+  // Tela: plano con ondas, plano junto al mástil y más ondulado hacia la punta
+  const alto = 1.2, ancho = alto * aspecto;
+  const tela = new THREE.PlaneGeometry(ancho, alto, 18, 4);
+  tela.translate((lado * ancho) / 2, 0, 0);
+  const p = tela.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const u = Math.abs(p.getX(i)) / ancho; // 0 en el mástil, 1 en la punta
+    p.setZ(i, 0.09 * Math.sin(u * Math.PI * 2.3) * Math.pow(u, 0.7));
+    p.setY(i, p.getY(i) - 0.07 * u * u); // cae un poco por su peso
+  }
+  tela.computeVertexNormals();
+  const textura = new THREE.TextureLoader().load(imagen, () => g.userData.alCargar?.());
+  textura.colorSpace = THREE.SRGBColorSpace;
+  textura.anisotropy = 8;
+  const pano = new THREE.Mesh(tela, new THREE.MeshStandardMaterial({
+    map: textura, side: THREE.DoubleSide, roughness: 0.85, flatShading: true,
+  }));
+  pano.position.set(lado * 0.035, altoMastil - 0.12 - alto / 2, 0);
+
+  for (const m of [mastil, peana, bola, punta, pano]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  return g;
+}
+
+/**
  * Crea la escena dentro de `contenedor`. Devuelve funciones para mover la cámara.
  * `alElegir(info | null)` se llama al pulsar un escaño, la presidencia o el vacío.
  * `alPasar(info | null, x, y)` se llama al pasar el ratón por encima.
@@ -467,6 +506,22 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, ocupa
     const o = { grupo: null, material: null, info: { tipo: 'decorado', etiqueta } };
     s.traverse((m) => { if (m.isMesh) { m.userData.objeto = o; pulsables.push(m); } });
     escena.add(s);
+  }
+
+  // Banderas a los lados de la mesa (hasta las Cortes Constituyentes no hay bandera nueva):
+  // a la derecha de la presidencia (−x) la tricolor del régimen y a su izquierda (+x)
+  // la del águila, del Directorio Militar. Al pasar el ratón se ve su nombre.
+  const matMastil = plano(COLOR.laton, { roughness: 0.4, metalness: 0.45 });
+  for (const [x, imagen, aspecto, etiqueta] of [
+    [-4.15, '/banderas/regimen.png', 1500 / 1000, 'Bandera del régimen'],
+    [4.15, '/banderas/directorio-militar.png', 1665 / 999, 'Bandera del Directorio Militar'],
+  ]) {
+    const b = bandera(imagen, aspecto, Math.sign(x), matMastil);
+    b.userData.alCargar = pedirDibujo;
+    b.position.set(x, 1.2, -4.75);
+    const o = { grupo: null, material: null, info: { tipo: 'decorado', etiqueta } };
+    b.traverse((m) => { if (m.isMesh) { m.userData.objeto = o; pulsables.push(m); } });
+    escena.add(b);
   }
 
   // Tribuna de oradores, delante de la mesa
