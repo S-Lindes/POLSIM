@@ -11,7 +11,7 @@ const HORA = new Intl.DateTimeFormat('es-ES', {
  * Sección «Administración», solo para administradores. El servidor comprueba
  * que lo eres: aunque alguien pinte este botón, no puede pasar de día.
  */
-export async function contenidoAdmin() {
+export async function contenidoAdmin(_personaje, { alRecargar } = {}) {
   // ------------------------------------------------------------ día actual
   const diaGrande = el('strong', { class: 'admin-dia-numero' });
   const diaTexto = el('p', { class: 'admin-dia-texto' });
@@ -46,33 +46,34 @@ export async function contenidoAdmin() {
   }
 
   let pintado = false;
-  // ------------------------------------------------------------ reiniciar la semana
+  // ------------------------------------------------------------ reiniciar la partida
   const errorReinicio = el('p', { class: 'error', role: 'alert', hidden: true });
-  const botonReinicio = el('button', { type: 'button', class: 'boton boton-secundario' }, 'Reiniciar la semana');
+  const botonReinicio = el('button', { type: 'button', class: 'boton boton-secundario' }, 'Reiniciar la partida');
   let armadoReinicio = null;
   const desarmarReinicio = () => {
     armadoReinicio = null;
-    botonReinicio.textContent = 'Reiniciar la semana';
+    botonReinicio.textContent = 'Reiniciar la partida';
     botonReinicio.classList.remove('confirmando');
   };
   botonReinicio.addEventListener('click', async () => {
     errorReinicio.hidden = true;
     if (!armadoReinicio) {
-      botonReinicio.textContent = 'Pulsa otra vez para volver al lunes';
+      botonReinicio.textContent = 'Pulsa otra vez: se borrará todo menos los personajes';
       botonReinicio.classList.add('confirmando');
-      armadoReinicio = setTimeout(desarmarReinicio, 4000);
+      armadoReinicio = setTimeout(desarmarReinicio, 5000);
       return;
     }
     clearTimeout(armadoReinicio);
     botonReinicio.disabled = true;
     botonReinicio.textContent = 'Reiniciando…';
-    const { error: fallo } = await supabase.rpc('reiniciar_semana');
+    const { error: fallo } = await supabase.rpc('reiniciar_partida');
     botonReinicio.disabled = false;
     desarmarReinicio();
     if (fallo) return mostrarError(errorReinicio, fallo.message);
     sonido.exito();
     await recargarReloj();
-    pintarHistorial();
+    // Tu personaje también ha cambiado (sin partido, dinero de partida): recargar todo
+    if (alRecargar) alRecargar(); else pintarHistorial();
   });
 
   const dejar = alCambiarDia(({ dia, dia_empezado_en: desde }) => {
@@ -98,9 +99,16 @@ export async function contenidoAdmin() {
   );
 
   const tarjetaReinicio = el('section', { class: 'tarjeta admin-reiniciar' },
-    el('h3', { class: 'subtitulo' }, 'Reiniciar la semana'),
+    el('h3', { class: 'subtitulo' }, 'Reiniciar la partida'),
     el('p', { class: 'nota' },
-      'Para pruebas. Vuelve al lunes de esta semana y deshace los avales: devuelve a cada partido el dinero gastado esta semana en stands y en la página web (y quita la web si se montó esta semana), borra los stands y los avales de la semana y resta la popularidad que dieron los stands. No toca nada más.'),
+      'Para pruebas. Deja el juego como al principio y solo conserva las cuentas y los personajes:'),
+    el('ul', { class: 'admin-lista' },
+      el('li', {}, 'Borra todos los partidos, con sus afiliados, programas, chat, aportaciones, stands, avales y popularidad.'),
+      el('li', {}, 'Vacía el Congreso y borra las votaciones.'),
+      el('li', {}, 'Borra los logros conseguidos.'),
+      el('li', {}, 'Cada personaje vuelve a la influencia y el patrimonio de su ocupación, sin partido.'),
+      el('li', {}, 'El reloj vuelve al día 1, lunes del año I.')),
+    el('p', { class: 'nota' }, 'Se conservan el nombre, la ocupación, la ciudad y el test de cada personaje. No se puede deshacer.'),
     botonReinicio,
     errorReinicio);
 

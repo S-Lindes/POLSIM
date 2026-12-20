@@ -78,9 +78,11 @@ diputado, líder de partido, ministro, presidente del Congreso o presidente de l
   terminado (sección «Administración», solo visible para ellos; el servidor lo comprueba). El
   primer administrador es la cuenta **#0**. Queda un historial de cada cambio de día y de quién
   lo forzó.
-- ✅ **Reiniciar la semana** (administradores, para pruebas): vuelve al lunes de la semana actual,
-  devuelve a los partidos el dinero gastado esa semana en stands y en la página web, borra los
-  stands y avales de la semana y resta la popularidad que dieron los stands.
+- ✅ **Reiniciar la partida** (administradores, para pruebas): deja el juego como al principio y
+  solo conserva cuentas y personajes. Borra todos los partidos (y sus afiliados, programas, chat,
+  aportaciones, stands, avales y popularidad), vacía el Congreso, borra votaciones y logros,
+  devuelve a cada personaje la influencia y el patrimonio de su ocupación y pone el reloj en el
+  día 1.
 
 ### 3.1 Calendario ✅ / ⏳
 - ✅ El día cambia **solo, cada noche a las 00:00** (hora de Madrid). Los administradores pueden
