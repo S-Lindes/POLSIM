@@ -321,51 +321,35 @@ function sillon(material, { alto = 1 } = {}) {
 }
 
 /**
- * Bandera en su mástil, sobre el estrado. Dentro no hay viento: la tela cuelga quieta desde lo
- * alto del mástil, cae hacia `lado` (−1 o 1, lejos de la mesa) y hace pliegues verticales.
+ * Bandera colgada en la pared, extendida para que se lea, de una barra de latón.
+ * `ancho` es el de la tela; el alto sale de la proporción de la imagen. Mira hacia +z.
  */
-function bandera(imagen, aspecto, lado, matMastil) {
+function banderaPared(imagen, aspecto, ancho, matLaton) {
   const g = new THREE.Group();
-  const altoMastil = 2.6;
-  const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, altoMastil, 8), matMastil);
-  mastil.position.y = altoMastil / 2;
-  const peana = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.07, 10), matMastil);
-  peana.position.y = 0.035;
-  const bola = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 0), matMastil);
-  bola.position.y = altoMastil + 0.03;
-  const punta = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 6), matMastil);
-  punta.position.y = altoMastil + 0.17;
-
-  // Tela colgando, como en el hemiciclo de verdad: el lado del mástil (el borde izquierdo de
-  // la imagen) queda recogido arriba, junto al mástil, y el resto de la tela cae hacia abajo.
-  // Así las franjas se ven casi verticales. Pliegues verticales que se abren hacia abajo.
-  const largo = 1.0 * aspecto;  // lo que cae la tela (más larga cuanto más alargada es la bandera)
-  const arriba = 0.14;          // ancho de la tela recogida junto al mástil
-  const abajo = 0.66;           // ancho abajo del todo
-  const pliegues = 3;           // pliegues a lo ancho
-  const fondo = 0.08;           // profundidad de los pliegues
-  const tela = new THREE.PlaneGeometry(1, 1, 6, 24);
+  const alto = ancho / aspecto;
+  // Tela casi plana: solo unas ondas suaves de colgar, sin que se deforme el dibujo
+  const tela = new THREE.PlaneGeometry(ancho, alto, 16, 1);
   const p = tela.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) + 0.5;  // a lo largo de la bandera: 0 junto al mástil, 1 en la punta
-    const v = 0.5 - p.getY(i);  // a lo ancho: 0 la franja de arriba, 1 la de abajo
-    const caida = Math.pow(u, 0.85);
-    const ancho = arriba + (abajo - arriba) * caida;
-    const x = lado * (0.03 + v * ancho);
-    const y = -u * largo - v * 0.3 * (1 - 0.5 * u); // sujeta un poco más abajo por el borde
-    const z = fondo * Math.sin(v * pliegues * Math.PI) * Math.min(1, u * 3);
-    p.setXYZ(i, x, y, z);
-  }
+  for (let i = 0; i < p.count; i++) p.setZ(i, 0.012 * Math.sin((p.getX(i) / ancho) * Math.PI * 6));
   tela.computeVertexNormals();
   const textura = new THREE.TextureLoader().load(imagen, () => g.userData.alCargar?.());
   textura.colorSpace = THREE.SRGBColorSpace;
   textura.anisotropy = 8;
-  const pano = new THREE.Mesh(tela, new THREE.MeshStandardMaterial({
-    map: textura, side: THREE.DoubleSide, roughness: 0.9, flatShading: true,
-  }));
-  pano.position.y = altoMastil - 0.06;
-
-  for (const m of [mastil, peana, bola, punta, pano]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  const pano = new THREE.Mesh(tela, new THREE.MeshStandardMaterial({ map: textura, roughness: 0.9, flatShading: true }));
+  pano.position.y = -alto / 2;
+  // Barra de latón con dos remates
+  const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, ancho + 0.16, 8), matLaton);
+  barra.rotation.z = Math.PI / 2;
+  barra.position.set(0, 0.02, 0.03);
+  g.add(barra);
+  for (const lado of [-1, 1]) {
+    const remate = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), matLaton);
+    remate.position.set(lado * (ancho / 2 + 0.1), 0.02, 0.03);
+    g.add(remate);
+  }
+  pano.receiveShadow = true;
+  g.add(pano);
+  for (const m of g.children) m.castShadow = true;
   return g;
 }
 
@@ -518,17 +502,17 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, ocupa
     escena.add(s);
   }
 
-  // Banderas a los lados de la mesa (hasta las Cortes Constituyentes no hay bandera nueva):
-  // a la derecha de la presidencia (−x) la tricolor del régimen y a su izquierda (+x)
-  // la del águila, del Directorio Militar. Al pasar el ratón se ve su nombre.
-  const matMastil = plano(COLOR.laton, { roughness: 0.4, metalness: 0.45 });
+  // Banderas colgadas en la pared, entre las pilastras de cada lado (hasta las Cortes
+  // Constituyentes no hay bandera nueva): a la derecha de la presidencia (−x) la tricolor
+  // del régimen y a su izquierda (+x) la del águila, del Directorio Militar.
+  const matBarra = plano(COLOR.laton, { roughness: 0.4, metalness: 0.45 });
   for (const [x, imagen, aspecto, etiqueta] of [
-    [-4.15, '/banderas/regimen.png', 1500 / 1000, 'Bandera del régimen'],
-    [4.15, '/banderas/directorio-militar.png', 1665 / 999, 'Bandera del Directorio Militar'],
+    [-5.4, '/banderas/regimen.png', 1500 / 1000, 'Bandera del régimen'],
+    [5.4, '/banderas/directorio-militar.png', 1665 / 999, 'Bandera del Directorio Militar'],
   ]) {
-    const b = bandera(imagen, aspecto, Math.sign(x), matMastil);
+    const b = banderaPared(imagen, aspecto, 1.12, matBarra);
     b.userData.alCargar = pedirDibujo;
-    b.position.set(x, 1.2, -4.75);
+    b.position.set(x, 4.55, -5.37); // el borde de arriba, a la altura de la placa
     const o = { grupo: null, material: null, info: { tipo: 'decorado', etiqueta } };
     b.traverse((m) => { if (m.isMesh) { m.userData.objeto = o; pulsables.push(m); } });
     escena.add(b);
