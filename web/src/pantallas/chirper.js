@@ -28,6 +28,9 @@ const iconoMas = () => icono(['path', { d: 'M12 5v14M5 12h14' }]);
 const iconoCerrar = () => icono(['path', { d: 'M6 6l12 12M18 6L6 18' }]);
 const iconoCasa = () => icono(['path', { d: 'M3 11l9-7 9 7' }], ['path', { d: 'M5 9.5V20h14V9.5' }]);
 const iconoSiguiendo = () => icono(['circle', { cx: '9', cy: '8', r: '3.5' }], ['path', { d: 'M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6' }], ['path', { d: 'M16 11l2 2 4-4' }]);
+const iconoRecargar = () => icono(['path', { d: 'M20 12a8 8 0 1 1-2.3-5.6' }], ['path', { d: 'M20 4v5h-5' }]);
+const iconoCandado = () => icono(['rect', { x: '5', y: '11', width: '14', height: '10', rx: '1.5' }], ['path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' }]);
+const iconoChirper = () => icono(['path', { d: 'M4 5h16v11H9l-5 4z' }]);
 const iconoPersona = () => icono(['circle', { cx: '12', cy: '8', r: '4' }], ['path', { d: 'M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7' }]);
 
 function cuando(fecha) {
@@ -38,12 +41,16 @@ function cuando(fecha) {
   return HORA.format(new Date(fecha));
 }
 
-/** Foto de una cuenta: el logo del partido o la foto del DNI. */
+/**
+ * Foto de una cuenta, siempre redonda y llena: el logo del partido (sea de la forma que sea,
+ * se dibuja como círculo sobre su color, así no quedan esquinas vacías) o la foto del DNI.
+ */
 function avatar(c, clase = 'chirp-avatar') {
-  const dibujo = c.tipo === 'partido'
-    ? logoPartido({ color: c.color, logo: c.logo, siglas: c.siglas }, { titulo: '' })
-    : retrato(c.genero);
-  return el('span', { class: `${clase}${c.tipo === 'personal' ? ' foto-personal' : ''}`, 'aria-hidden': 'true' }, dibujo);
+  if (c.tipo === 'partido') {
+    return el('span', { class: `${clase} foto-partido`, style: `background:${c.color}`, 'aria-hidden': 'true' },
+      logoPartido({ color: c.color, logo: { ...c.logo, forma: 'circulo' }, siglas: c.siglas }, { titulo: '' }));
+  }
+  return el('span', { class: `${clase} foto-personal`, 'aria-hidden': 'true' }, retrato(c.genero));
 }
 
 /** Si al entrar en Chirper hay que abrir directamente la ventana de crear cuenta. */
@@ -287,11 +294,37 @@ export async function contenidoChirper() {
     }, texto)));
   }
 
+  // Historial del «navegador» (atrás / adelante)
+  const historial = [];
+  let posicion = -1;
+  let desdeHistorial = false;
+
   function cambiarVista(nueva) {
     vista = nueva;
+    if (!desdeHistorial) {
+      historial.splice(posicion + 1);
+      historial.push(nueva);
+      posicion = historial.length - 1;
+    }
     pintarPestanas();
     pintarLado();
+    pintarNavegador();
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function abrirVista(v) {
+    if (v.tipo === 'siguiendo') abrirSiguiendo();
+    else if (v.tipo === 'etiqueta') abrirEtiqueta(v.etiqueta);
+    else if (v.tipo === 'cuenta' && cuentas.has(v.cuenta)) abrirCuenta(v.cuenta);
+    else abrirInicio();
+  }
+
+  function moverHistorial(paso) {
+    const nueva = posicion + paso;
+    if (nueva < 0 || nueva >= historial.length) return;
+    posicion = nueva;
+    desdeHistorial = true;
+    try { abrirVista(historial[posicion]); } finally { desdeHistorial = false; }
   }
 
   function abrirInicio() {
@@ -306,9 +339,15 @@ export async function contenidoChirper() {
     cambiarVista({ tipo: 'siguiendo' });
     barra.replaceChildren(el('div', {}, el('h2', { class: 'chirper-titulo' }, 'Inicio')));
     perfil.hidden = true;
-    vacio.replaceChildren(sigo.size
-      ? el('p', {}, 'Las cuentas que sigues todavía no han publicado nada.')
-      : el('p', {}, el('strong', {}, 'Todavía no sigues a ninguna cuenta.'), el('br'), 'Entra en una cuenta y pulsa «Seguir» para ver aquí sus posts.'));
+    if (!yo.tiene_personal) {
+      vacio.replaceChildren(
+        el('p', {}, el('strong', {}, 'Para seguir cuentas necesitas tu propia cuenta.'), el('br'), 'Créala y sigue a quien quieras: aquí verás solo sus posts.'),
+        el('button', { type: 'button', class: 'boton chirper-vacio-boton', onclick: () => ventanaCuenta({ tipo: 'personal' }) }, 'Crear mi cuenta'));
+    } else {
+      vacio.replaceChildren(sigo.size
+        ? el('p', {}, 'Las cuentas que sigues todavía no han publicado nada.')
+        : el('p', {}, el('strong', {}, 'Todavía no sigues a ninguna cuenta.'), el('br'), 'Entra en una cuenta y pulsa «Seguir» para ver aquí sus posts.'));
+    }
     cargarVista();
   }
 
@@ -348,6 +387,9 @@ export async function contenidoChirper() {
       accion = el('button', {
         type: 'button', class: siguiendo ? 'boton boton-secundario chirper-seguir siguiendo' : 'boton chirper-seguir',
         onclick: async (e) => {
+          if (!yo.tiene_personal) {
+            return ventanaCuenta({ tipo: 'personal', motivo: `Para seguir a @${c.usuario} necesitas tu propia cuenta de Chirper.` });
+          }
           e.currentTarget.disabled = true;
           const { error } = await supabase.rpc('seguir_cuenta', { p_cuenta: c.id, p_seguir: !siguiendo });
           if (error) { sonido.error(); e.currentTarget.disabled = false; return mostrarError(aviso, error.message); }
@@ -430,7 +472,7 @@ export async function contenidoChirper() {
       el('button', { type: 'button', class: 'chirper-cerrar', 'aria-label': 'Cerrar', onclick: () => ventana.close() }, iconoCerrar()));
   }
 
-  function ventanaCuenta({ editar = null, tipo = null }) {
+  function ventanaCuenta({ editar = null, tipo = null, motivo = null }) {
     const opciones = [];
     if (!editar) {
       if (!yo.tiene_personal) opciones.push('personal');
@@ -451,7 +493,7 @@ export async function contenidoChirper() {
     bio.value = editar?.biografia ?? '';
     const contadorBio = el('span', { class: 'chirper-contador' });
     const pintarBio = () => { contadorBio.textContent = `${bio.value.length} / ${MAXIMO_BIO}`; };
-    bio.addEventListener('input', pintarBio);
+    const sugerenciasBio = autocompletado(bio, pintarBio);
     const pistaUsuario = el('span', { class: 'chirper-pista' }, 'De 3 a 15 letras sin tildes, números o _. No se puede repetir.');
     usuario.addEventListener('input', () => {
       usuario.value = usuario.value.replace(/[^A-Za-z0-9_]/g, '');
@@ -511,6 +553,7 @@ export async function contenidoChirper() {
       },
     },
     cabeceraVentana(editar ? 'Editar perfil' : 'Crear una cuenta en Chirper'),
+    motivo ? el('p', { class: 'chirper-motivo' }, motivo) : null,
     selectorTipo,
     fotoCaja,
     el('label', { class: 'chirper-campo-etiqueta', for: 'cuenta-usuario' }, 'Usuario'),
@@ -519,7 +562,8 @@ export async function contenidoChirper() {
     el('label', { class: 'chirper-campo-etiqueta', for: 'cuenta-nombre' }, 'Nombre'),
     nombre,
     el('label', { class: 'chirper-campo-etiqueta', for: 'cuenta-bio' }, 'Biografía'),
-    bio,
+    el('div', { class: 'chirper-escribir' }, bio, sugerenciasBio),
+    el('span', { class: 'chirper-pista' }, 'Puedes mencionar cuentas con @ (por ejemplo, «Miembro de @partido») y usar #etiquetas.'),
     el('div', { class: 'chirper-acciones' }, contadorBio),
     avisoVentana,
     el('footer', { class: 'chirper-acciones' }, guardar));
@@ -532,28 +576,10 @@ export async function contenidoChirper() {
     (editar ? nombre : usuario).focus();
   }
 
-  // ------------------------------------------------------------ ventana: publicar
-  function ventanaPublicar() {
-    const mias = misCuentas();
-    if (!mias.length) return ventanaCuenta({});
-    let cuenta = mias[0];
-
-    const campo = el('textarea', {
-      class: 'chirper-campo', rows: '6', maxlength: String(MAXIMO_CHIRP), id: 'chirp-nuevo',
-      placeholder: '¿Qué está pasando?', 'aria-label': 'Texto del post', autocomplete: 'off',
-    });
-    const contador = el('span', { class: 'chirper-contador' });
-    const publicar = el('button', { type: 'submit', class: 'boton' }, 'Publicar');
-    const avisoVentana = el('p', { class: 'error', role: 'alert', hidden: true });
+  // ------------------------------------------------------------ autocompletar @cuentas y #etiquetas
+  let peticion = 0;
+  function autocompletado(campo, alCambiar = () => {}) {
     const sugerencias = el('ul', { class: 'chirper-sugerencias', role: 'listbox', hidden: true });
-    const pintarContador = () => {
-      contador.textContent = `${num(campo.value.length)} / ${num(MAXIMO_CHIRP)}`;
-      contador.classList.toggle('casi', campo.value.length > MAXIMO_CHIRP * 0.9);
-      publicar.disabled = !campo.value.trim();
-    };
-
-    // Autocompletar @cuentas y #etiquetas mientras se escribe
-    let peticion = 0;
     async function sugerir() {
       const antes = campo.value.slice(0, campo.selectionStart);
       const m = antes.match(/(^|[\s(])([@#])([\p{L}\p{N}_]{0,50})$/u);
@@ -592,9 +618,9 @@ export async function contenidoChirper() {
       campo.setRangeText(`${texto} `, inicio, campo.selectionStart, 'end');
       sugerencias.hidden = true;
       campo.focus();
-      pintarContador();
+      alCambiar();
     }
-    campo.addEventListener('input', () => { pintarContador(); sugerir(); });
+    campo.addEventListener('input', () => { alCambiar(); sugerir(); });
     campo.addEventListener('click', sugerir);
     campo.addEventListener('keydown', (e) => {
       if (sugerencias.hidden) return;
@@ -613,6 +639,30 @@ export async function contenidoChirper() {
         sugerencias.hidden = true;
       }
     });
+    campo.addEventListener('blur', () => { sugerencias.hidden = true; });
+    return sugerencias;
+  }
+
+  // ------------------------------------------------------------ ventana: publicar
+  function ventanaPublicar() {
+    const mias = misCuentas();
+    if (!mias.length) return ventanaCuenta({});
+    let cuenta = mias[0];
+
+    const campo = el('textarea', {
+      class: 'chirper-campo', rows: '6', maxlength: String(MAXIMO_CHIRP), id: 'chirp-nuevo',
+      placeholder: '¿Qué está pasando?', 'aria-label': 'Texto del post', autocomplete: 'off',
+    });
+    const contador = el('span', { class: 'chirper-contador' });
+    const publicar = el('button', { type: 'submit', class: 'boton' }, 'Publicar');
+    const avisoVentana = el('p', { class: 'error', role: 'alert', hidden: true });
+    const pintarContador = () => {
+      contador.textContent = `${num(campo.value.length)} / ${num(MAXIMO_CHIRP)}`;
+      contador.classList.toggle('casi', campo.value.length > MAXIMO_CHIRP * 0.9);
+      publicar.disabled = !campo.value.trim();
+    };
+
+    const sugerencias = autocompletado(campo, pintarContador);
     pintarContador();
 
     const fotoCuenta = el('div', {});
@@ -692,8 +742,65 @@ export async function contenidoChirper() {
     .subscribe();
   canalAbierto = canal;
 
+  // ------------------------------------------------------------ marco de navegador
+  const DOMINIO = 'chirper.as';
+  const ruta = (v) => {
+    if (v.tipo === 'siguiendo') return '/siguiendo';
+    if (v.tipo === 'etiqueta') return `/etiqueta/${v.etiqueta}`;
+    if (v.tipo === 'cuenta') return `/${cuentas.get(v.cuenta)?.usuario ?? ''}`;
+    return '';
+  };
+  const tituloPestana = el('span', { class: 'navegador-titulo' });
+  const direccion = el('input', {
+    class: 'navegador-direccion', type: 'text', spellcheck: 'false', autocomplete: 'off',
+    'aria-label': 'Dirección', onfocus: (e) => e.target.select(),
+  });
+  const atras = el('button', { type: 'button', class: 'navegador-boton', 'aria-label': 'Atrás', title: 'Atrás', onclick: () => moverHistorial(-1) }, iconos.atras());
+  const adelante = el('button', { type: 'button', class: 'navegador-boton', 'aria-label': 'Adelante', title: 'Adelante', onclick: () => moverHistorial(1) }, iconos.adelante());
+  const recargar = el('button', {
+    type: 'button', class: 'navegador-boton', 'aria-label': 'Recargar', title: 'Recargar',
+    onclick: async () => { await recargarCuentas(); pintarLado(); pintarTendencias(); if (vista.tipo === 'cuenta') pintarPerfil(cuentas.get(vista.cuenta)); cargarVista(); },
+  }, iconoRecargar());
+
+  function pintarNavegador() {
+    direccion.value = `https://${DOMINIO}${ruta(vista)}`;
+    const c = vista.tipo === 'cuenta' ? cuentas.get(vista.cuenta) : null;
+    const titulo = c ? `${c.nombre} (@${c.usuario}) · Chirper`
+      : vista.tipo === 'etiqueta' ? `#${vista.etiqueta} · Chirper`
+        : vista.tipo === 'siguiendo' ? 'Siguiendo · Chirper' : 'Chirper';
+    tituloPestana.textContent = titulo;
+    tituloPestana.title = titulo;
+    atras.disabled = posicion <= 0;
+    adelante.disabled = posicion >= historial.length - 1;
+  }
+
+  // Escribir en la barra: chirper.as/usuario, @usuario, #etiqueta, /etiqueta/x o /siguiendo
+  const barraDireccion = el('form', {
+    class: 'navegador-campo', role: 'search',
+    onsubmit: (e) => {
+      e.preventDefault();
+      const t = direccion.value.trim()
+        .replace(/^https?:\/\//i, '').replace(/^(www\.)?chirper\.as/i, '').replace(/^\/+|\/+$/g, '');
+      direccion.blur();
+      if (!t) return abrirInicio();
+      if (t.toLowerCase() === 'siguiendo') return abrirSiguiendo();
+      if (/^(etiqueta\/|#)/i.test(t)) return abrirEtiqueta(t.replace(/^(etiqueta\/|#)/i, '').toLowerCase());
+      const c = porUsuario.get(t.replace(/^@/, '').toLowerCase());
+      if (c) return abrirCuenta(c.id);
+      pintarNavegador();
+      mostrarError(aviso, `Esta página no existe: ${DOMINIO}/${t}`);
+    },
+  }, el('span', { class: 'navegador-candado', title: 'Conexión segura' }, iconoCandado()), direccion);
+
+  const navegador = el('div', { class: 'navegador-cabecera' },
+    el('div', { class: 'navegador-pestanas' },
+      el('div', { class: 'navegador-pestana' }, el('span', { class: 'navegador-favicon', 'aria-hidden': 'true' }, iconoChirper()), tituloPestana)),
+    el('div', { class: 'navegador-barra' }, atras, adelante, recargar, barraDireccion));
+
   const nodo = el('div', { class: 'chirper' },
-    el('div', { class: 'chirper-app' }, columna, lado),
+    el('div', { class: 'navegador' },
+      navegador,
+      el('div', { class: 'navegador-pagina' }, el('div', { class: 'chirper-app' }, columna, lado))),
     botonMas,
     ventana);
 

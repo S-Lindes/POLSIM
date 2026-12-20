@@ -1501,11 +1501,34 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chirper-encargado { display: grid; gap: .35rem; margin: 0 0 1rem; font-size: .88rem; }
 .chirper-encargado label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .chirper-selector { padding: .5rem .6rem; font: .92rem var(--helvetica); border: 1px solid var(--negro); border-radius: 0; background: #fff; }
-.chirper { margin-top: -2rem; }   /* la columna empieza pegada a la cabecera, como en una red social */
+.chirper { --navegador-alto: 5.6rem; margin-top: -2rem; }   /* pegado a la cabecera del juego */
+
+/* Marco de navegador (Chirper es una web del mundo del juego: https://chirper.as) */
+.navegador { border-left: 1px solid #C9CDD3; border-right: 1px solid #C9CDD3; background: #F7F7F8; }
+.navegador-cabecera { position: sticky; top: 3.5rem; z-index: 6; height: var(--navegador-alto); display: grid; grid-template-rows: 2.5rem 1fr; background: #DEE1E6; }
+.navegador-pestanas { display: flex; align-items: flex-end; padding: 0 .6rem; }
+.navegador-pestana {
+  display: flex; align-items: center; gap: .55rem; width: min(16rem, 60%); height: 2.1rem; padding: 0 .9rem;
+  background: #fff; border-radius: .6rem .6rem 0 0; font-size: .82rem; color: #202124;
+}
+.navegador-favicon { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; flex: none; border-radius: .25rem; background: var(--rojo); color: #fff; }
+.navegador-favicon svg { width: 12px; height: 12px; stroke-width: 2.6; }
+.navegador-titulo { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.navegador-barra { display: flex; align-items: center; gap: .25rem; padding: 0 .7rem; background: #fff; border-bottom: 1px solid #C9CDD3; }
+.navegador-boton { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: #3C4043; cursor: pointer; flex: none; }
+.navegador-boton:hover:not(:disabled) { background: #F1F3F4; }
+.navegador-boton:disabled { color: #BDC1C6; cursor: default; }
+.navegador-boton svg { width: 18px; height: 18px; }
+.navegador-campo { display: flex; align-items: center; gap: .5rem; flex: 1; height: 2.1rem; margin-left: .4rem; padding: 0 .9rem; border-radius: 999px; background: #F1F3F4; }
+.navegador-campo:focus-within { background: #fff; box-shadow: 0 0 0 2px var(--rojo); }
+.navegador-candado { display: grid; color: #5F6368; }
+.navegador-candado svg { width: 14px; height: 14px; }
+.navegador-direccion { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: .88rem var(--helvetica); color: #202124; outline: none; }
+.navegador-pagina { padding-right: 1.5rem; }
 .chirper-app { display: grid; grid-template-columns: minmax(0, 1fr) clamp(18rem, 22vw, 24rem); gap: 2rem; align-items: start; }
-.chirper-columna { min-height: calc(100vh - 3.5rem); background: #fff; border-left: 1px solid var(--linea); border-right: 1px solid var(--linea); }
+.chirper-columna { min-height: calc(100vh - 3.5rem - var(--navegador-alto)); background: #fff; border-right: 1px solid var(--linea); }
 .chirper-barra {
-  position: sticky; top: 3.5rem; z-index: 5; display: flex; align-items: center; gap: 1rem;
+  position: sticky; top: calc(3.5rem + var(--navegador-alto)); z-index: 5; display: flex; align-items: center; gap: 1rem;
   min-height: 3.6rem; padding: .55rem 1.5rem; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--linea);
 }
@@ -1527,6 +1550,9 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chirp-avatar, .chirper-perfil-foto, .chirper-cuenta-logo, .chirper-nav-logo, .chirper-como-foto, .chirper-sugerencia-foto { display: block; flex: none; overflow: hidden; }
 .chirp-avatar { width: 3rem; height: 3rem; }
 .chirp-avatar svg, .chirper-perfil-foto svg, .chirper-cuenta-logo svg, .chirper-nav-logo svg, .chirper-como-foto svg, .chirper-sugerencia-foto svg { display: block; width: 100%; height: 100%; }
+.foto-partido { border-radius: 50%; }
+.chirper-motivo { margin: 0; padding: .6rem .8rem; border-left: 3px solid var(--rojo); background: #FFF3F5; font-size: .88rem; }
+.chirper-vacio-boton { margin-top: 1rem; }
 .foto-personal { border-radius: 50%; background: #dde4ec; }
 .foto-personal .retrato { transform: scale(1.35) translateY(9%); }
 
@@ -1568,7 +1594,7 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chirper-columna > .error { margin: 1rem 1.5rem 0; }
 
 /* Lateral */
-.chirper-lado { position: sticky; top: 5.5rem; display: grid; gap: 1rem; padding-top: 2rem; }
+.chirper-lado { position: sticky; top: calc(3.5rem + var(--navegador-alto)); display: grid; gap: 1rem; padding-top: 2rem; }
 .chirper-marca { display: grid; gap: .15rem; }
 .chirper-logo-marca { font-size: 1.7rem; font-weight: 800; letter-spacing: -.04em; color: var(--rojo); }
 .chirper-marca .nota { margin: 0; font-size: .82rem; }

@@ -565,7 +565,9 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
     se va. **Sin CM, la cuenta pierde el 2 % de sus seguidores cada noche.**
   - Los posts de TicTac son automáticos y no se ven.
 - **Chirper** (red social): **no tiene ningún efecto** en el juego. Lo leen todos los jugadores
-  en la sección «Chirper», en directo.
+  en la sección «Chirper», en directo. Se ve como una web dentro de un **navegador**: pestaña con
+  el título de la página y barra con la dirección (`https://chirper.as`, `/usuario`,
+  `/etiqueta/x`, `/siguiendo`), botones de atrás, adelante y recargar; se puede escribir en ella.
   - **Cuentas**: no vienen con el partido, se crean a mano eligiendo **@usuario** (3 a 15 letras
     sin tildes, números o _, sin repetir), **nombre** y **biografía** (160 caracteres); se pueden
     editar.
@@ -574,7 +576,10 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
     - **Personal**: cada personaje puede tener una; su foto es la del **DNI**.
   - Para publicar se pulsa el **«+»**. Quien lleva la cuenta del partido y tiene la suya elige
     **«Publicar como»** partido o personal. Posts de hasta **10.000 caracteres**.
-  - Se pueden **seguir** cuentas: pestaña **«Siguiendo»** con solo sus posts. Cada perfil muestra
+  - Las fotos de perfil son siempre redondas y llenas (el logo del partido se dibuja en círculo
+    sea cual sea su forma).
+  - La biografía también admite **@menciones** y #etiquetas (p. ej. «Miembro de @PTCM»).
+  - Para **seguir** cuentas hace falta **tener una cuenta personal** (para animar a escribir). Pestaña **«Siguiendo»** con solo sus posts. Cada perfil muestra
     seguidores (y, si es personal, a cuántas sigue).
   - **Menciones** (@usuario) y **etiquetas** (#algo): se enlazan, se autocompletan al escribir y
     hay una página por etiqueta y una lista de «Etiquetas del momento» (últimos 7 días).
