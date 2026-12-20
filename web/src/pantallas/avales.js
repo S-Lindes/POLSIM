@@ -182,7 +182,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
       `Para presentarse en una circunscripción hacen falta avales del 1 % de sus electores (${num(conseguidosTodos)} de ${num(necesariasTodas)} en total). `,
       'Los avales no se compran: se montan stands para recoger firmas. Un stand recoge más donde más gente conoce al partido (su popularidad) y donde más encaja su programa. ',
       'Un stand se queda puesto hasta el final de la semana electoral: recoge avales cada día de recogida y sube la popularidad 0,5 puntos cada día. Solo se paga al montar uno nuevo. Cuantos más stands hay en un sitio, menos rinde cada uno. ',
-      'Además, cada punto de influencia de los afiliados suma 0,02 puntos de popularidad al día en todas las circunscripciones. ',
+      'Además, cada punto de influencia de los afiliados suma 0,01 puntos de popularidad al día en todas las circunscripciones. ',
       lider ? 'Montar stands no se puede deshacer.' : 'Solo el líder puede montar stands, con el dinero de la caja del partido.'),
   );
 }

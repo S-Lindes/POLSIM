@@ -546,8 +546,8 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
 - Se mide **por circunscripción** (hacer campaña en un sitio no te hace popular en otro).
 - Sube con los **stands de recogida de avales**: 0,5 puntos por stand y día (§7.3).
 - Sube con la **influencia de los afiliados**: cada noche se suma la influencia de todos los
-  afiliados del partido y cada punto suma **0,02 puntos** de popularidad en **todas** las
-  circunscripciones (por ejemplo, 40 de influencia = +0,8 al día en cada una). Pasa todos los
+  afiliados del partido y cada punto suma **0,01 puntos** de popularidad en **todas** las
+  circunscripciones (por ejemplo, 40 de influencia = +0,4 al día en cada una). Pasa todos los
   días, no solo en semana electoral.
 - Sube con los actos de campaña.
 - **Baja** con el paso del tiempo (si no se trabaja), con los **escándalos** y con las **malas
