@@ -4,7 +4,7 @@ import { sonido } from '../sonido.js';
 import { EJES, etiquetaEje, barrasIdeologia } from '../ideologia.js';
 import { logoPartido } from '../logo-partido.js';
 import { tarjetasFinanciacion } from './financiacion.js';
-import { tarjetaAvales } from './avales.js';
+import { tarjetaCampana } from './avales.js';
 import { chatPartido } from './chat.js';
 
 /**
@@ -127,7 +127,7 @@ async function sinPartido(personaje, { alFundar, alRecargar }) {
 // =====================================================================
 // Con partido
 // =====================================================================
-async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
+async function conPartido(personaje, { alCambiarPrograma, alRecargar, alIrACampana }) {
   const [partidoR, afiliadosR, programaR] = await Promise.all([
     supabase.from('partidos').select('*, ciudades(nombre)').eq('id', personaje.partido_id).single(),
     supabase.rpc('afiliados_partido', { p_partido: personaje.partido_id }),
@@ -170,10 +170,10 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
   );
 
   // Fondo y financiación (aportar parte del patrimonio a la caja) y chat del partido
-  const [financiacion, chat, avales] = await Promise.all([
+  const [financiacion, chat, campana] = await Promise.all([
     tarjetasFinanciacion(personaje, p, { alRecargar }),
     chatPartido(personaje, p),
-    tarjetaAvales(p, { alRecargar }),
+    tarjetaCampana({ alAbrir: alIrACampana }),
   ]);
 
   // Afiliados
@@ -240,7 +240,7 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
 
   return el('div', { class: 'panel mi-partido-con' },
     el('div', { class: 'panel-columna' }, ficha, programaTarjeta),
-    el('div', { class: 'panel-columna' }, avales, financiacion.aportar, financiacion.historial, solicitudes, listaAfiliados, salida),
+    el('div', { class: 'panel-columna' }, campana, financiacion.aportar, financiacion.historial, solicitudes, listaAfiliados, salida),
     el('div', { class: 'panel-columna columna-chat' }, chat),
   );
 }

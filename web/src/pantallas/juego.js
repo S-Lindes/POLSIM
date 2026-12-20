@@ -6,6 +6,10 @@ import { contenidoCongreso } from './congreso.js';
 import { contenidoPerfil } from './perfil.js';
 import { contenidoAdmin } from './admin.js';
 import { contenidoCalendario } from './calendario.js';
+import { contenidoCampana } from './avales.js';
+
+/** Pantallas que no están en la barra lateral, y qué sección marcan en ella. */
+const SUBSECCIONES = { campana: 'partido' };
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
@@ -59,8 +63,9 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
   });
 
   function marcar() {
+    const marcada = SUBSECCIONES[actual] ?? actual;
     for (const b of botones) {
-      const si = b.dataset.seccion === actual;
+      const si = b.dataset.seccion === marcada;
       b.classList.toggle('activa', si);
       if (si) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     }
@@ -69,6 +74,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
   const opciones = {
     ...acciones,
     alIrAPartido: () => ir('partido'),
+    alIrACampana: () => ir('campana'),
   };
 
   async function cargar(clave) {
@@ -77,6 +83,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (clave === 'perfil') return contenidoPerfil(personaje, opciones);
     if (clave === 'admin') return contenidoAdmin(personaje, opciones);
     if (clave === 'calendario') return contenidoCalendario(personaje, opciones);
+    if (clave === 'campana') return contenidoCampana(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 
@@ -102,6 +109,6 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (!primera) window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
-  await ir(secciones.some(([c]) => c === seccion) ? seccion : 'inicio', true);
+  await ir(secciones.some(([c]) => c === seccion) || seccion in SUBSECCIONES ? seccion : 'inicio', true);
   return el('div', { class: 'juego' }, barra, contenido);
 }

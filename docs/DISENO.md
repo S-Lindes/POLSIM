@@ -477,6 +477,9 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
 
 ### 7.3 Avales ✅
+- ✅ En «Mi partido» hay una tarjeta corta, **Actos de campaña**, con un botón que abre su propia
+  pantalla: recogida de avales con stands, influencia de los afiliados, página web y (próximamente)
+  **perfiles en redes sociales**.
 - Para presentarse en una circunscripción, un partido necesita avales de **al menos el 1 % de los
   electores de esa circunscripción**.
 - Si quiere presentarse en **todas**, tiene que recoger avales en **todas**. En total, el 1 % del

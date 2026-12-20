@@ -1,9 +1,10 @@
 import { supabase } from '../supabase.js';
-import { el, num, coronas, mostrarError } from '../util.js';
+import { el, num, coronas, mostrarError, iconos } from '../util.js';
 import { sonido } from '../sonido.js';
 
 /**
- * Recogida de avales (docs/DISENO.md §7.3), dentro de «Mi partido». El líder monta
+ * Actos de campaña (docs/DISENO.md §7.3 y §7.4). En «Mi partido» hay una tarjeta corta
+ * que lleva a esta pantalla, donde está la recogida de avales. El líder monta
  * stands en las circunscripciones con el dinero del fondo; cuántos avales recogen
  * depende de la popularidad del partido allí (cuánta gente lo conoce) y de su
  * afinidad con la circunscripción (interna: no se muestra). También puede montar una página web,
@@ -20,7 +21,7 @@ function popularidad(p) {
   return 'baja';
 }
 
-export async function tarjetaAvales(p, { alRecargar }) {
+async function piezasCampana(p, { alRecargar }) {
   const [{ data: filas, error }, { data: inf, error: errorInf }] = await Promise.all([
     supabase.rpc('avales_mi_partido'),
     supabase.rpc('influencia_mi_partido'),
@@ -114,6 +115,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
 
   // ------------------------------------------------------------ página web
   let web;
+  const avisoWeb = el('p', { class: 'error', role: 'alert', hidden: true });
   const webHoy = filas.reduce((a, f) => a + f.web_hoy, 0);
   if (tieneWeb) {
     web = el('div', { class: 'avales-web activa' },
@@ -130,12 +132,12 @@ export async function tarjetaAvales(p, { alRecargar }) {
       boton.classList.toggle('confirmando', !!armado);
     };
     boton.addEventListener('click', async () => {
-      mostrarError(aviso, '');
+      mostrarError(avisoWeb, '');
       if (!armado) { armado = setTimeout(() => { armado = null; pintar(); }, 4000); pintar(); return; }
       clearTimeout(armado); armado = null;
       boton.disabled = true;
       const { error: err } = await supabase.rpc('montar_pagina_web');
-      if (err) { sonido.error(); pintar(); return mostrarError(aviso, err.message); }
+      if (err) { sonido.error(); pintar(); return mostrarError(avisoWeb, err.message); }
       sonido.exito();
       alRecargar();
     });
@@ -150,13 +152,26 @@ export async function tarjetaAvales(p, { alRecargar }) {
       el('span', { class: 'nota' }, 'El líder puede montar una página web que recoge avales sola, más despacio que los stands.'));
   }
 
+  const tarjetaWeb = el('section', { class: 'tarjeta' },
+    el('h3', { class: 'subtitulo' }, 'Página web'),
+    web,
+    avisoWeb);
+
   // ------------------------------------------------------------ influencia de los afiliados
-  const bloqueInfluencia = el('div', { class: 'avales-influencia' },
-    el('span', {}, 'Influencia de los afiliados'),
-    el('strong', {}, num(influencia)),
-    el('span', { class: 'nota' }, influencia
-      ? `Cada noche suma +${PORCENTAJE.format(popInfluencia)} % de popularidad en todas las circunscripciones.`
-      : 'Ningún afiliado tiene influencia todavía, así que no suma popularidad.'));
+  const tarjetaInfluencia = el('section', { class: 'tarjeta campana-influencia' },
+    el('div', { class: 'tarjeta-cabecera' },
+      el('h3', { class: 'subtitulo' }, 'Influencia de los afiliados'),
+      el('strong', { class: 'campana-cifra' }, num(influencia))),
+    el('p', { class: 'nota' }, influencia
+      ? `Cada noche suma +${PORCENTAJE.format(popInfluencia)} % de popularidad al partido en todas las circunscripciones (0,01 por cada punto de influencia de sus afiliados).`
+      : 'Ningún afiliado tiene influencia todavía, así que no suma popularidad. Cada punto de influencia de los afiliados suma 0,01 % de popularidad al día en todas las circunscripciones.'));
+
+  // ------------------------------------------------------------ redes sociales (pendiente)
+  const tarjetaRedes = el('section', { class: 'tarjeta campana-pronto' },
+    el('div', { class: 'tarjeta-cabecera' },
+      el('h3', { class: 'subtitulo' }, 'Redes sociales'),
+      el('span', { class: 'etiqueta-tipo' }, 'Próximamente')),
+    el('p', { class: 'nota' }, 'Crear perfiles del partido en redes sociales para darlo a conocer.'));
 
   let estado;
   if (abierta) {
@@ -165,7 +180,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
     estado = 'Hoy no hay recogida de avales. Se recogen de lunes a jueves de la semana electoral (mira el Calendario).';
   }
 
-  return el('section', { class: 'tarjeta tarjeta-avales' },
+  const tarjetaAvales = el('section', { class: 'tarjeta tarjeta-avales' },
     el('div', { class: 'tarjeta-cabecera' },
       el('h3', { class: 'subtitulo' }, 'Recogida de avales'),
       el('span', { class: 'avales-resumen' }, el('strong', {}, String(completas)), ` de ${filas.length} circunscripciones`)),
@@ -174,15 +189,61 @@ export async function tarjetaAvales(p, { alRecargar }) {
       ? el('div', { class: 'recurso avales-caja' }, el('span', {}, `Caja de ${p.siglas}`), caja,
         el('small', { class: 'nota' }, `Cada stand cuesta ${coronas(coste)}.`))
       : null,
-    bloqueInfluencia,
-    web,
     aviso,
     el('ol', { class: 'avales-lista' }, filasNodos),
     el('p', { class: 'nota' },
       `Para presentarse en una circunscripción hacen falta avales del 1 % de sus electores (${num(conseguidosTodos)} de ${num(necesariasTodas)} en total). `,
       'Los avales no se compran: se montan stands para recoger firmas. Un stand recoge más donde más gente conoce al partido (su popularidad) y donde más encaja su programa. ',
       'Un stand se queda puesto hasta el final de la semana electoral: recoge avales cada día de recogida y sube la popularidad 0,5 puntos cada día. Solo se paga al montar uno nuevo. Cuantos más stands hay en un sitio, menos rinde cada uno. ',
-      'Además, cada punto de influencia de los afiliados suma 0,01 puntos de popularidad al día en todas las circunscripciones. ',
       lider ? 'Montar stands no se puede deshacer.' : 'Solo el líder puede montar stands, con el dinero de la caja del partido.'),
   );
+
+  return { tarjetaAvales, tarjetaWeb, tarjetaInfluencia, tarjetaRedes };
+}
+
+// =====================================================================
+// Tarjeta corta en «Mi partido»
+// =====================================================================
+export async function tarjetaCampana({ alAbrir }) {
+  const { data: filas, error } = await supabase.rpc('avales_mi_partido');
+  if (error) throw error;
+  if (!filas.length) return null;
+  const completas = filas.filter((f) => f.conseguidos >= f.necesarios).length;
+  const abierta = filas[0].abierta;
+  return el('section', { class: 'tarjeta tarjeta-campana' },
+    el('div', { class: 'tarjeta-cabecera' },
+      el('h3', { class: 'subtitulo' }, 'Actos de campaña'),
+      el('span', { class: 'avales-resumen' }, el('strong', {}, String(completas)), ` de ${filas.length} con avales`)),
+    el('p', { class: 'nota' },
+      'Stands para recoger avales, la página web y más formas de dar a conocer el partido.',
+      abierta ? el('strong', { class: 'campana-abierta' }, ' Hoy hay recogida de avales.') : null),
+    el('button', { type: 'button', class: 'boton', onclick: alAbrir }, 'Actos de campaña'));
+}
+
+// =====================================================================
+// Pantalla «Actos de campaña»
+// =====================================================================
+export async function contenidoCampana(personaje, { alIrAPartido, alRecargar }) {
+  const volver = el('button', { type: 'button', class: 'boton-enlace volver-menu', onclick: alIrAPartido }, iconos.atras(), 'Volver a Mi partido');
+  if (!personaje.partido_id) {
+    return el('section', { class: 'tarjeta' },
+      el('h2', {}, 'Actos de campaña'),
+      el('p', { class: 'nota' }, 'Necesitas estar en un partido para hacer campaña.'),
+      volver);
+  }
+  const { data: p, error } = await supabase.from('partidos').select('siglas, nombre').eq('id', personaje.partido_id).single();
+  if (error) throw error;
+  const piezas = await piezasCampana(p, { alRecargar });
+  if (!piezas) return el('section', { class: 'tarjeta' }, el('p', { class: 'nota' }, 'No hay datos de campaña.'), volver);
+
+  return el('div', { class: 'campana' },
+    el('header', { class: 'seccion-cabecera' },
+      el('div', {},
+        el('p', { class: 'antetitulo' }, `Mi partido · ${p.siglas}`),
+        el('h2', {}, 'Actos de campaña'),
+        el('p', { class: 'nota' }, `Cómo da a conocer ${p.nombre} su nombre y recoge los avales para presentarse a las elecciones.`)),
+      volver),
+    el('div', { class: 'panel campana-cuerpo' },
+      el('div', { class: 'panel-columna' }, piezas.tarjetaAvales),
+      el('div', { class: 'panel-columna' }, piezas.tarjetaInfluencia, piezas.tarjetaWeb, piezas.tarjetaRedes)));
 }
