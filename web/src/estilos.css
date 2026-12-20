@@ -1216,7 +1216,7 @@ input.volumen:focus-visible { outline: 2px solid var(--rojo); outline-offset: 4p
 /* El juego ocupa todo el ancho: la barra va pegada al borde izquierdo */
 main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4rem 0; }
 .juego { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
-.juego-contenido { min-width: 0; max-width: 1500px; padding-top: 2rem; outline: none; }
+.juego-contenido { min-width: 0; padding-top: 2rem; outline: none; } /* usa todo el ancho que deja la barra lateral */
 .barra-lateral {
   position: sticky; top: 3.5rem; display: grid; align-content: start;
   height: calc(100vh - 3.5rem); padding-top: 1.5rem;
@@ -1358,8 +1358,7 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 /* =====================================================================
    Chat del partido
    ===================================================================== */
-/* En pantallas anchas, Mi partido usa todo el ancho y el chat ocupa la tercera columna */
-.juego-contenido:has(> .mi-partido-con) { max-width: 2200px; }
+/* En pantallas anchas, el chat ocupa la tercera columna de Mi partido */
 .columna-chat { grid-column: 1 / -1; }
 @media (min-width: 1500px) {
   .mi-partido-con { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .95fr); }
@@ -1457,7 +1456,7 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
    ===================================================================== */
 .congreso-cuerpo { display: grid; gap: 1.25rem; align-items: start; }
 @media (min-width: 1100px) {
-  .congreso-cuerpo { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .congreso-cuerpo { grid-template-columns: minmax(0, 1fr) clamp(21rem, 22vw, 28rem); }
   .congreso-lado { position: sticky; top: 5.5rem; }
 }
 .congreso-lado { display: grid; gap: 1.25rem; }
