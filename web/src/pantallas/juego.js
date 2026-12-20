@@ -7,7 +7,7 @@ import { contenidoPerfil } from './perfil.js';
 import { contenidoAdmin } from './admin.js';
 import { contenidoCalendario } from './calendario.js';
 import { contenidoCampana } from './avales.js';
-import { contenidoChirper } from './redes.js';
+import { contenidoChirper } from './chirper.js';
 
 /** Pantallas que no están en la barra lateral, y qué sección marcan en ella. */
 const SUBSECCIONES = { campana: 'partido' };

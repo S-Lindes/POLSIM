@@ -1502,70 +1502,100 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chirper-encargado label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .chirper-selector { padding: .5rem .6rem; font: .92rem var(--helvetica); border: 1px solid var(--negro); border-radius: 0; background: #fff; }
 .chirper { margin-top: -2rem; }   /* la columna empieza pegada a la cabecera, como en una red social */
-.chirper-app { display: grid; grid-template-columns: minmax(0, 40rem) 18rem; gap: 2rem; justify-content: center; align-items: start; }
+.chirper-app { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2rem; max-width: 82rem; align-items: start; }
 .chirper-columna { min-height: calc(100vh - 3.5rem); background: #fff; border-left: 1px solid var(--linea); border-right: 1px solid var(--linea); }
 .chirper-barra {
   position: sticky; top: 3.5rem; z-index: 5; display: flex; align-items: center; gap: 1rem;
-  min-height: 3.6rem; padding: .55rem 1.25rem; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px);
+  min-height: 3.6rem; padding: .55rem 1.5rem; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--linea);
 }
 .chirper-barra > div { display: grid; }
 .chirper-titulo { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
 .chirper-subtitulo { font-size: .78rem; color: var(--tinta-suave); }
-.chirper-barra:has(> .chirper-titulo) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
-.chirper-atras { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--negro); cursor: pointer; }
-.chirper-atras:hover { background: #F2F2F3; }
+.chirper-atras, .chirper-cerrar { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--negro); cursor: pointer; flex: none; }
+.chirper-atras:hover, .chirper-cerrar:hover { background: #F2F2F3; }
 .chirper-atras svg { width: 20px; height: 20px; }
 
+/* Pestañas «Para ti» / «Siguiendo» */
+.chirper-pestanas { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--linea); }
+.chirper-pestana { position: relative; padding: 1rem; border: 0; background: none; font: 600 .95rem var(--helvetica); color: var(--tinta-suave); cursor: pointer; }
+.chirper-pestana:hover { background: #F7F7F8; }
+.chirper-pestana.activa { color: var(--negro); font-weight: 700; }
+.chirper-pestana.activa::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 3.5rem; height: 3px; transform: translateX(-50%); background: var(--rojo); }
+
+/* Fotos de las cuentas: logo del partido o la foto del DNI, en círculo */
+.chirp-avatar, .chirper-perfil-foto, .chirper-cuenta-logo, .chirper-nav-logo, .chirper-como-foto, .chirper-sugerencia-foto { display: block; flex: none; overflow: hidden; }
+.chirp-avatar { width: 3rem; height: 3rem; }
+.chirp-avatar svg, .chirper-perfil-foto svg, .chirper-cuenta-logo svg, .chirper-nav-logo svg, .chirper-como-foto svg, .chirper-sugerencia-foto svg { display: block; width: 100%; height: 100%; }
+.foto-personal { border-radius: 50%; background: #dde4ec; }
+.foto-personal .retrato { transform: scale(1.35) translateY(9%); }
+
 /* Perfil de una cuenta */
-.chirper-portada { height: 9rem; }
-.chirper-perfil-cuerpo { position: relative; padding: 0 1.25rem 1.1rem; border-bottom: 1px solid var(--linea); }
-.chirper-perfil-logo { width: 6.5rem; height: 6.5rem; margin-top: -3.25rem; padding: .3rem; border-radius: 50%; background: #fff; }
-.chirper-perfil-logo .logo-partido { width: 100%; height: 100%; display: block; }
-.chirper-perfil-nombre { margin: .6rem 0 0; font-size: 1.35rem; letter-spacing: -.02em; }
+.chirper-portada { height: 10rem; background: var(--negro); }
+.chirper-portada.portada-personal { background: linear-gradient(135deg, #24324F, #3A3D4F); }
+.chirper-perfil-cuerpo { padding: 0 1.5rem 1.2rem; border-bottom: 1px solid var(--linea); }
+.chirper-perfil-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.chirper-perfil-foto { width: 7rem; height: 7rem; margin-top: -3.5rem; border: 4px solid #fff; border-radius: 50%; background: #fff; }
+.chirper-perfil-fila .boton { margin-bottom: .2rem; }
+.chirper-seguir.siguiendo:hover { border-color: var(--rojo); color: var(--rojo); }
+.chirper-perfil-nombre { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; margin: .7rem 0 0; font-size: 1.4rem; letter-spacing: -.02em; }
+.chirper-tipo { padding: .15rem .45rem; border: 1px solid var(--linea); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-suave); }
 .chirper-perfil-cuerpo .chirp-usuario { margin: 0; }
-.chirper-perfil-datos { margin: .7rem 0 0; font-size: .85rem; color: var(--tinta-suave); }
+.chirper-bio { margin: .8rem 0 0; white-space: pre-wrap; line-height: 1.45; }
+.chirper-perfil-datos { display: flex; gap: 1.2rem; margin: .8rem 0 0; font-size: .88rem; color: var(--tinta-suave); }
+.chirper-perfil-datos strong { color: var(--negro); }
 .chirper-perfil-tuya { margin: .6rem 0 0; font-size: .85rem; font-weight: 700; color: var(--rojo); }
 
 /* Posts */
 .chirper-lista { list-style: none; margin: 0; padding: 0; }
-.chirper-vacio { margin: 0; padding: 2.5rem 1.25rem; text-align: center; color: var(--tinta-suave); }
-.chirp { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .8rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--linea); transition: background .15s; }
+.chirper-vacio { padding: 3rem 1.5rem; text-align: center; color: var(--tinta-suave); }
+.chirper-vacio p { margin: 0; line-height: 1.6; }
+.chirper-vacio strong { color: var(--negro); font-size: 1.05rem; }
+.chirp { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .9rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--linea); transition: background .15s; }
 .chirp:hover { background: #FAFAFB; }
 .chirp.nuevo { animation: entrada .35s cubic-bezier(.2, .7, .3, 1) both; }
-.chirp-avatar { display: block; width: 3rem; height: 3rem; padding: 0; border: 0; background: none; cursor: pointer; }
-.chirp-avatar .logo-partido { width: 100%; height: 100%; display: block; }
+.chirp-boton-avatar { align-self: start; padding: 0; border: 0; background: none; cursor: pointer; }
 .chirp-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .35rem; font-size: .92rem; }
 .chirp-nombre { padding: 0; border: 0; background: none; font: 700 .95rem var(--helvetica); color: var(--negro); cursor: pointer; }
 .chirp-nombre:hover { text-decoration: underline; }
 .chirp-usuario, .chirp-punto, .chirp-cabecera time { color: var(--tinta-suave); font-size: .88rem; }
 .chirp-borrar { margin-left: auto; font-size: .78rem; }
-.chirp-texto { margin: .2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: .97rem; }
+.chirp-texto { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; font-size: 1rem; }
+.chirp-enlace { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--rojo); cursor: pointer; }
+.chirp-enlace:hover { text-decoration: underline; }
 .chirp-leer { margin-top: .3rem; font-size: .85rem; }
 .chirper-mas { display: block; margin: 1rem auto; }
-.chirper-columna > .error { margin: 1rem 1.25rem 0; }
+.chirper-columna > .error { margin: 1rem 1.5rem 0; }
 
-/* Lateral: marca, inicio y cuentas */
+/* Lateral */
 .chirper-lado { position: sticky; top: 5.5rem; display: grid; gap: 1rem; padding-top: 2rem; }
-.chirper-marca { display: grid; gap: .2rem; }
-.chirper-logo-marca { font-size: 1.6rem; font-weight: 800; letter-spacing: -.04em; color: var(--rojo); }
+.chirper-marca { display: grid; gap: .15rem; }
+.chirper-logo-marca { font-size: 1.7rem; font-weight: 800; letter-spacing: -.04em; color: var(--rojo); }
 .chirper-marca .nota { margin: 0; font-size: .82rem; }
-.chirper-inicio { display: flex; align-items: center; gap: .7rem; padding: .6rem .9rem; border: 0; border-radius: 999px; background: none; font: 700 1rem var(--helvetica); color: var(--negro); cursor: pointer; justify-self: start; }
-.chirper-inicio:hover, .chirper-inicio.activa { background: #F2F2F3; }
-.chirper-inicio svg { width: 20px; height: 20px; }
-.chirper-cuentas { padding: 1rem 0 .4rem; background: #fff; border: 1px solid var(--linea); }
-.chirper-cuentas .subtitulo { margin: 0 1rem .5rem; }
-.chirper-cuentas .nota { margin: 0 1rem .6rem; }
-.chirper-cuentas ul { list-style: none; margin: 0; padding: 0; }
-.chirper-cuenta { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: center; gap: .7rem; width: 100%; padding: .55rem 1rem; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--negro); }
+.chirper-navegacion { display: grid; gap: .15rem; }
+.chirper-nav { display: flex; align-items: center; gap: .8rem; padding: .6rem .9rem; border: 0; border-radius: 999px; background: none; font: 600 1rem var(--helvetica); color: var(--negro); cursor: pointer; justify-self: start; }
+.chirper-nav:hover { background: #ECECEE; }
+.chirper-nav.activa { font-weight: 800; background: #ECECEE; }
+.chirper-nav svg { width: 21px; height: 21px; }
+.chirper-nav-logo { width: 1.4rem; height: 1.4rem; }
+.chirper-crear { justify-self: stretch; }
+.chirper-caja { padding: 1rem 0 .4rem; background: #fff; border: 1px solid var(--linea); }
+.chirper-caja .subtitulo { margin: 0 1rem .5rem; }
+.chirper-caja .nota { margin: 0 1rem .6rem; font-size: .85rem; }
+.chirper-caja ul { list-style: none; margin: 0; padding: 0; }
+.chirper-tendencia { display: grid; width: 100%; padding: .5rem 1rem; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--negro); }
+.chirper-tendencia:hover { background: #F7F7F8; }
+.chirper-tendencia span { font-size: .78rem; color: var(--tinta-suave); }
+.chirper-cuenta { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: .7rem; width: 100%; padding: .55rem 1rem; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--negro); }
 .chirper-cuenta:hover { background: #F7F7F8; }
 .chirper-cuenta.activa { background: #F2F2F3; box-shadow: inset 3px 0 0 var(--rojo); }
-.chirper-cuenta-logo .logo-partido { width: 2.4rem; height: 2.4rem; display: block; }
+.chirper-cuenta-logo { width: 2.4rem; height: 2.4rem; }
 .chirper-cuenta-texto { display: grid; min-width: 0; }
 .chirper-cuenta-texto strong { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chirper-cuenta-texto span { font-size: .8rem; color: var(--tinta-suave); }
+.chirper-sigues { font-size: .7rem; font-weight: 700; color: var(--tinta-suave); }
 
-/* Botón «+» y ventana para publicar */
+/* Botón «+» */
 .chirper-mas-boton {
   position: fixed; right: clamp(1.25rem, 4vw, 3rem); bottom: 2rem; z-index: 20;
   display: grid; place-items: center; width: 3.6rem; height: 3.6rem; padding: 0;
@@ -1575,22 +1605,47 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chirper-mas-boton:hover { transform: scale(1.06); box-shadow: 0 8px 22px rgba(228, 0, 43, .45); }
 .chirper-mas-boton:focus-visible { outline: 3px solid var(--negro); outline-offset: 3px; }
 .chirper-mas-boton svg { width: 26px; height: 26px; stroke-width: 2.4; }
-.chirper-ventana { width: min(36rem, calc(100vw - 2rem)); padding: 0; border: 0; border-top: 3px solid var(--rojo); background: #fff; color: var(--negro); }
+
+/* Ventanas (publicar, crear o editar cuenta) */
+.chirper-ventana { width: min(38rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem); padding: 0; border: 0; border-top: 3px solid var(--rojo); background: #fff; color: var(--negro); overflow: auto; }
 .chirper-ventana::backdrop { background: rgba(10, 10, 12, .45); }
 .chirper-ventana[open] { animation: entrada .25s cubic-bezier(.2, .7, .3, 1) both; }
-.chirper-ventana form { display: grid; gap: .8rem; padding: 1rem 1.25rem 1.25rem; }
+.chirper-formulario { display: grid; gap: .7rem; padding: 1rem 1.4rem 1.3rem; }
 .chirper-ventana-cabecera { display: flex; justify-content: space-between; align-items: center; }
-.chirper-ventana-cabecera h2 { margin: 0; font-size: 1.1rem; }
-.chirper-cerrar { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--negro); cursor: pointer; }
-.chirper-cerrar:hover { background: #F2F2F3; }
-.chirper-ventana-cuerpo { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .8rem; }
-.chirper-ventana-cuerpo .chirp-avatar { cursor: default; }
+.chirper-ventana-cabecera h2 { margin: 0; font-size: 1.15rem; }
+.chirper-ventana-cuerpo { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .9rem; }
 .chirper-ventana-cuenta { margin: 0 0 .4rem; font-size: .92rem; }
+.chirper-escribir { position: relative; }
 .chirper-campo { width: 100%; min-height: 8rem; resize: vertical; padding: .2rem 0; border: 0; border-bottom: 1px solid var(--linea); font: 1.05rem/1.45 var(--helvetica); color: var(--negro); background: none; }
 .chirper-campo:focus { outline: none; border-bottom-color: var(--rojo); }
 .chirper-acciones { display: flex; justify-content: flex-end; align-items: center; gap: .8rem; }
+.chirper-acciones .chirper-pista { margin-right: auto; }
 .chirper-contador { font-size: .78rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
 .chirper-contador.casi { color: var(--rojo); font-weight: 700; }
+.chirper-pista { font-size: .78rem; color: var(--tinta-suave); }
+.chirper-pista.mal { color: var(--rojo); font-weight: 700; }
+.chirper-como { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .8rem; color: var(--tinta-suave); }
+.chirper-como-opcion { display: flex; align-items: center; gap: .45rem; padding: .3rem .8rem .3rem .3rem; border: 1px solid var(--linea); border-radius: 999px; background: #fff; font: 600 .85rem var(--helvetica); color: var(--negro); cursor: pointer; }
+.chirper-como-opcion[aria-checked="true"] { border-color: var(--rojo); box-shadow: inset 0 0 0 1px var(--rojo); }
+.chirper-como-foto { width: 1.6rem; height: 1.6rem; }
+.chirper-sugerencias { position: absolute; left: 0; right: 0; top: 100%; z-index: 3; list-style: none; margin: .2rem 0 0; padding: .3rem 0; background: #fff; border: 1px solid var(--negro); box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.chirper-sugerencia { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .45rem .8rem; border: 0; background: none; text-align: left; cursor: pointer; font: .9rem var(--helvetica); color: var(--negro); }
+.chirper-sugerencia span { color: var(--tinta-suave); font-size: .82rem; }
+.chirper-sugerencia:hover, .chirper-sugerencia.elegida { background: #F2F2F3; }
+.chirper-sugerencia-foto { width: 1.8rem; height: 1.8rem; }
+.chirper-tipos { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.chirper-tipo-opcion { display: grid; gap: .2rem; padding: .8rem .9rem; border: 1px solid var(--linea); background: #fff; text-align: left; cursor: pointer; font: .9rem var(--helvetica); color: var(--negro); }
+.chirper-tipo-opcion span { font-size: .8rem; color: var(--tinta-suave); }
+.chirper-tipo-opcion[aria-checked="true"] { border-color: var(--rojo); box-shadow: inset 0 0 0 1px var(--rojo); }
+.chirper-tipo-unico { margin: 0; font-size: .88rem; color: var(--tinta-suave); }
+.chirper-ventana-foto { justify-self: start; }
+.chirper-ventana-foto .chirper-perfil-foto { width: 5rem; height: 5rem; margin: 0; border: 0; }
+.chirper-campo-etiqueta { margin-top: .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.chirper-formulario input, .chirper-formulario #cuenta-bio { width: 100%; padding: .55rem .7rem; font: .95rem var(--helvetica); border: 1px solid var(--negro); border-radius: 0; background: #fff; color: var(--negro); }
+.chirper-formulario #cuenta-bio { resize: vertical; line-height: 1.4; }
+.chirper-formulario input:focus, .chirper-formulario #cuenta-bio:focus { outline: 2px solid var(--rojo); outline-offset: -1px; }
+.chirper-arroba { display: flex; align-items: stretch; }
+.chirper-arroba span { display: grid; place-items: center; padding: 0 .7rem; border: 1px solid var(--negro); border-right: 0; font-weight: 700; color: var(--tinta-suave); }
 @media (max-width: 1100px) {
   .chirper-app { grid-template-columns: minmax(0, 1fr); }
   .chirper-lado { position: static; order: -1; padding-top: 1.5rem; }

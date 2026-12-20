@@ -1,7 +1,8 @@
 import { supabase } from '../supabase.js';
 import { el, num, coronas, mostrarError, iconos } from '../util.js';
 import { sonido } from '../sonido.js';
-import { tarjetaTicTac, tarjetaChirper } from './redes.js';
+import { tarjetaTicTac } from './redes.js';
+import { tarjetaChirper } from './chirper.js';
 
 /**
  * Actos de campaña (docs/DISENO.md §7.3 y §7.4). En «Mi partido» hay una tarjeta corta

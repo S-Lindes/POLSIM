@@ -564,13 +564,21 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
   - Se le puede despedir o cambiar por otro cuando se quiera. Si la caja no llega para pagarle,
     se va. **Sin CM, la cuenta pierde el 2 % de sus seguidores cada noche.**
   - Los posts de TicTac son automáticos y no se ven.
-- **Chirper** (red social): cada partido tiene una cuenta; escribe el **encargado** que elige el
-  líder (o el propio líder). Posts de hasta **10.000 caracteres**, que leen todos los jugadores en
-  la sección «Chirper» (en directo). **No tiene ningún efecto** en el juego. El encargado o el
-  líder pueden borrar los posts del partido.
-  - La sección parece una red social: un muro con lo último de todas las cuentas, la lista de
-    cuentas al lado y un **perfil por partido** (portada con su color, logo, sede y todos sus
-    posts). Para escribir, el encargado pulsa el botón **«+»** y se abre la ventana de publicar.
+- **Chirper** (red social): **no tiene ningún efecto** en el juego. Lo leen todos los jugadores
+  en la sección «Chirper», en directo.
+  - **Cuentas**: no vienen con el partido, se crean a mano eligiendo **@usuario** (3 a 15 letras
+    sin tildes, números o _, sin repetir), **nombre** y **biografía** (160 caracteres); se pueden
+    editar.
+    - **Del partido**: la crea el líder (una por partido); su foto es el logo. Escribe en ella el
+      **encargado** que elige el líder (o el propio líder).
+    - **Personal**: cada personaje puede tener una; su foto es la del **DNI**.
+  - Para publicar se pulsa el **«+»**. Quien lleva la cuenta del partido y tiene la suya elige
+    **«Publicar como»** partido o personal. Posts de hasta **10.000 caracteres**.
+  - Se pueden **seguir** cuentas: pestaña **«Siguiendo»** con solo sus posts. Cada perfil muestra
+    seguidores (y, si es personal, a cuántas sigue).
+  - **Menciones** (@usuario) y **etiquetas** (#algo): se enlazan, se autocompletan al escribir y
+    hay una página por etiqueta y una lista de «Etiquetas del momento» (últimos 7 días).
+  - Quien escribe en una cuenta (y el líder, en la del partido) puede borrar sus posts.
 - Sube con la **influencia de los afiliados**: cada noche se suma la influencia de todos los
   afiliados del partido y cada punto suma **0,01 puntos** de popularidad en **todas** las
   circunscripciones (por ejemplo, 40 de influencia = +0,4 al día en cada una). Pasa todos los

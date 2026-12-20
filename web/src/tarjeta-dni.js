@@ -15,7 +15,7 @@ function svg(tag, attrs, ...hijos) {
 }
 
 /** Foto provisional: un hombre o una mujer con traje. */
-function retrato(genero) {
+export function retrato(genero) {
   const mujer = genero === 'mujer';
   const piel = '#d8bfa6';
   const sombraPiel = '#c4a78c';
