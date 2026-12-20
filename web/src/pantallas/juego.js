@@ -5,6 +5,7 @@ import { contenidoMiPartido } from './partido.js';
 import { contenidoCongreso } from './congreso.js';
 import { contenidoPerfil } from './perfil.js';
 import { contenidoAdmin } from './admin.js';
+import { contenidoCalendario } from './calendario.js';
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
@@ -12,6 +13,10 @@ const SECCIONES = [
   ['inicio', 'Inicio', () => icono(['path', { d: 'M3 11l9-7 9 7' }], ['path', { d: 'M5 9.5V20h14V9.5' }], ['path', { d: 'M10 20v-6h4v6' }])],
   // Persona
   ['perfil', 'Perfil', () => icono(['circle', { cx: '12', cy: '8', r: '4' }], ['path', { d: 'M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7' }])],
+  // Hoja de calendario
+  ['calendario', 'Calendario', () => icono(
+    ['rect', { x: '3.5', y: '5', width: '17', height: '15.5' }],
+    ['path', { d: 'M3.5 10h17M8 3v4M16 3v4' }])],
   // Bandera del partido
   ['partido', 'Mi partido', () => icono(['path', { d: 'M5 21V4' }], ['path', { d: 'M5 4h12l-2.5 4L17 12H5' }])],
   // Edificio con columnas
@@ -71,6 +76,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (clave === 'congreso') return contenidoCongreso(personaje, opciones);
     if (clave === 'perfil') return contenidoPerfil(personaje, opciones);
     if (clave === 'admin') return contenidoAdmin(personaje, opciones);
+    if (clave === 'calendario') return contenidoCalendario(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 

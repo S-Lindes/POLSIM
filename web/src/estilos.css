@@ -28,6 +28,9 @@
 
 * { box-sizing: border-box; }
 
+/* Lo oculto con el atributo hidden se oculta siempre, aunque su clase le dé otro display */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -1474,6 +1477,49 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
   }
 }
 .congreso-lado { display: grid; gap: 1.25rem; }
+/* Calendario */
+.cal-hoy { margin-top: 1.25rem; }
+.cal-hoy-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.cal-hoy-cabecera p { margin: 0; }
+.cal-hoy-fecha { font-size: 1.6rem; line-height: 1.2; margin: .2rem 0 !important; }
+.cal-hoy-fecha strong { color: var(--rojo); }
+.cal-cuenta { text-align: right; color: var(--tinta-suave); font-size: .9rem; }
+.cal-cuenta strong { display: block; color: var(--tinta); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.cal-cuenta span { display: block; font-size: .78rem; }
+.cal-hoy-lista { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.cal-semana { margin-top: 1.25rem; }
+.cal-semana-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+.cal-semana-titulo { margin: 0; font-size: 1.25rem; }
+.cal-semana-cabecera .nota { margin: .2rem 0 0; }
+.cal-semana-cabecera .boton-enlace { margin-top: .4rem; }
+.cal-navegacion { display: flex; gap: .5rem; }
+.cal-flecha { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; }
+.cal-flecha:disabled { opacity: .35; cursor: default; }
+.cal-rejilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 2px solid var(--tinta); }
+.cal-dia { padding: .75rem .65rem 1rem; border-right: 1px solid var(--linea); min-height: 14rem; }
+.cal-dia:last-child { border-right: 0; }
+.cal-dia.hoy { background: #fff; box-shadow: inset 0 4px 0 var(--rojo); }
+.cal-dia.pasado { opacity: .5; }
+.cal-dia-cabecera { display: grid; gap: .1rem; margin-bottom: .75rem; }
+.cal-dia-nombre { font-weight: 700; }
+.cal-dia-numero { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.cal-dia.hoy .cal-dia-numero { color: var(--rojo); font-weight: 700; }
+.cal-vacio { margin: 0; font-size: .82rem; color: var(--tinta-suave); }
+.cal-actividades { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.cal-actividad { display: grid; gap: .15rem; padding: .5rem .55rem; border: 1px solid var(--linea); border-left: 3px solid var(--tinta-suave); background: #fff; }
+.cal-actividad.con-hora { border-left-color: var(--rojo); }
+.cal-hora { font-size: .74rem; font-weight: 700; color: var(--rojo); font-variant-numeric: tabular-nums; }
+.cal-nombre { font-weight: 700; font-size: .86rem; line-height: 1.25; }
+.cal-descripcion { font-size: .76rem; line-height: 1.35; color: var(--tinta-suave); }
+.cal-actividad[data-codigo="campana"], .cal-actividad[data-codigo="inscripcion"], .cal-actividad[data-codigo="primarias"],
+.cal-actividad[data-codigo="listas"] { border-left-color: var(--tinta); }
+@media (max-width: 1100px) {
+  .cal-rejilla { grid-template-columns: 1fr; }
+  .cal-dia { min-height: 0; border-right: 0; border-bottom: 1px solid var(--linea); display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; }
+  .cal-dia-cabecera { margin: 0; }
+}
+@media (max-width: 560px) { .cal-dia { grid-template-columns: 1fr; gap: .5rem; } }
+
 /* Administración */
 .admin-cuerpo { margin-top: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .admin-dia { display: flex; align-items: center; gap: 1.25rem; margin: .4rem 0 1.1rem; }

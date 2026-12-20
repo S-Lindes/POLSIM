@@ -78,11 +78,18 @@ diputado, líder de partido, ministro, presidente del Congreso o presidente de l
   terminado (sección «Administración», solo visible para ellos; el servidor lo comprueba). El
   primer administrador es la cuenta **#0**. Queda un historial de cada cambio de día y de quién
   lo forzó.
-- 🟡 De momento el día **solo cambia a mano**; el cambio automático a las 00:00 llegará con el
-  calendario.
 
-### 3.1 Calendario semanal ⏳
-La propuesta inicial (lunes pleno, martes campaña…) **no vale**. Se definirá más adelante.
+### 3.1 Calendario ✅ / ⏳
+- ✅ El día cambia **solo, cada noche a las 00:00** (hora de Madrid). Los administradores pueden
+  además pasarlo a mano para hacer pruebas.
+- ✅ Cada semana (= un año) es de un **tipo**, y cada tipo tiene sus actividades día a día,
+  algunas con hora o con eventos a hora fija.
+- ✅ Sección **«Calendario»** en la barra lateral: qué toca hoy, cuánto falta para el cambio de
+  día y la semana entera (se puede ir a semanas anteriores y siguientes).
+- ✅ **Semana 1 (año I): elecciones constituyentes**, con el esquema de la semana electoral (§3.4).
+- ⏳ **Semana 2 (año II):** se redacta la nueva Constitución a lo largo de la semana y se vuelve a
+  votar el domingo. Se detallará más adelante.
+- ⏳ El resto de semanas, más adelante.
 
 ### 3.2 Entrada al juego ✅
 Lo que ve un jugador nuevo, en este orden:
@@ -141,25 +148,21 @@ la portada del día en lugar de la de las primeras elecciones.
   - **Avales de ciudadanos IA** en cada circunscripción donde se presente (ver §7.3).
 
 ### 3.4 La semana electoral ✅
-Todas las elecciones generales, empezando por las constituyentes, siguen este esquema:
+Todas las elecciones generales, empezando por las constituyentes, siguen este esquema (horas de
+Madrid). Fundar un partido se puede **cualquier día**, pero un partido que no se inscribe el
+viernes no concurre a las elecciones.
 
 | Día | Qué pasa |
 |---|---|
-| Lunes–Viernes | **Precampaña** y **recogida de avales** (5 días de plazo). |
-| Jueves | **Primarias**: los afiliados eligen a su líder. |
-| Viernes | El líder elabora la lista y el partido se **inscribe en la Junta Electoral** con sus avales. Cierre a las 23:59. |
-| Sábado | **Campaña electoral.** |
-| Domingo | **Jornada electoral** (horario abajo). |
+| Lunes | **Recogida de avales** y **precampaña**. |
+| Martes | **Recogida de avales** y **precampaña**. |
+| Miércoles | **Primarias** (los afiliados eligen a su líder), precampaña y recogida de avales. |
+| Jueves | **Elaboración de listas**, precampaña y recogida de avales (último día de ambas). |
+| Viernes | **Inscripción en la Junta Electoral Central** hasta las 23:59: cada partido elige en qué circunscripciones se presenta, si tiene los avales necesarios. Empieza la **campaña**. |
+| Sábado | **Campaña** y, de **20:00 a 21:00**, **debate** entre los líderes de las **4 fuerzas con más apoyo en las encuestas**. |
+| Domingo | **Votación** hasta las **20:00**, **escrutinio** en directo de **21:00 a 22:00** y **resultado** a las 22:00. |
 
-**Horario del domingo electoral** ✅ (hora de Madrid):
-
-| Hora | Qué pasa |
-|---|---|
-| 00:00–08:00 | Último tramo de **campaña**. |
-| 08:00–19:00 | **Votación** (abren y cierran las urnas). |
-| 19:00–21:00 | **Jornada de reflexión**: no se permite campaña. |
-| 21:00–22:00 | **Escrutinio** en directo: los resultados van apareciendo poco a poco. |
-| 22:00 | **Resultado definitivo.** |
+- 🟡 La votación del domingo empieza a las 00:00 (el día entero hasta las 20:00).
 
 ### 3.5 Ocupaciones ✅ (de momento)
 Lista cerrada. Cada ocupación da una **influencia** y un **patrimonio** iniciales (en coronas, §5).
@@ -479,8 +482,8 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
      firmas.
 - Por eso habrá partidos que solo puedan recoger firmas en una circunscripción, y otros que lo
   intenten en todas pero solo consigan presentarse en la mitad.
-- ✅ **Plazo:** de lunes a viernes de la semana electoral (5 días); el viernes se presentan en la
-  Junta Electoral (§3.4).
+- ✅ **Plazo:** de lunes a jueves de la semana electoral (4 días); el viernes se presentan en la
+  Junta Electoral Central (§3.4).
 
 ### 7.4 Dinero y campaña de los partidos ✅
 Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miembros.

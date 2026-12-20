@@ -65,7 +65,7 @@ export async function contenidoAdmin() {
     error,
     el('p', { class: 'nota' },
       'Pasa al día siguiente ahora mismo, aunque el día actual no haya terminado. Todos los jugadores lo ven al instante. ',
-      'De momento el día solo cambia así; el cambio automático a medianoche llegará con el calendario.'),
+      'Además, el día cambia solo cada noche a las 00:00 (hora de Madrid).'),
   );
 
   // ------------------------------------------------------------ historial
@@ -79,7 +79,7 @@ export async function contenidoAdmin() {
         el('span', { class: 'admin-historial-dia' }, `Día ${h.dia}`),
         el('span', {}, `${f.diaSemana} · Año ${f.anioRomano}`),
         el('span', { class: 'nota' }, HORA.format(new Date(h.empezado_en))),
-        el('span', { class: 'nota' }, h.forzado_por ? `Pasado por ${h.forzado_por}` : 'Inicio del juego'));
+        el('span', { class: 'nota' }, h.como));
     }));
   }
   await pintarHistorial();
