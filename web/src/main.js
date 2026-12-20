@@ -59,7 +59,7 @@ function pintarCabecera() {
   const etiqueta = estado.perfil?.usuario
     ? `${estado.perfil.usuario}#${estado.perfil.numero}`
     : estado.sesion.user.email;
-  if (estado.personaje) cabeceraDerecha.append(campanaNotificaciones(estado.personaje, { alAbrirChatPartido: irAlChatPartido }));
+  if (estado.personaje) cabeceraDerecha.append(campanaNotificaciones(estado.personaje, { alAbrirChatPartido: irAlChatPartido, alAbrirPerfil: irAlPerfil }));
   else pararNotificaciones();
   cabeceraDerecha.append(
     el('span', { class: 'cabecera-usuario' }, etiqueta),
@@ -73,12 +73,21 @@ async function cerrarSesion() {
 
 /** Desde una notificación: abre Mi partido, donde está el chat. */
 function irAlChatPartido() {
+  irASeccion('partido');
+}
+
+/** Desde el aviso de un logro: abre el Perfil (con la influencia ya al día). */
+function irAlPerfil() {
+  irASeccion('perfil');
+}
+
+function irASeccion(seccion) {
   estado.enMenu = false;
   estado.enOpciones = false;
   estado.fundando = false;
   estado.editandoPrograma = false;
   estado.repitiendoTest = false;
-  estado.seccion = 'partido';
+  estado.seccion = seccion;
   avanzar();
 }
 

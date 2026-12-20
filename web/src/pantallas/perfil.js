@@ -2,6 +2,7 @@ import { supabase } from '../supabase.js';
 import { el, num, segunGenero, nombreOcupacion, contarHasta, icono } from '../util.js';
 import { tarjetaDni } from '../tarjeta-dni.js';
 import { logoPartido } from '../logo-partido.js';
+import { marcarLogrosLeidos } from '../notificaciones.js';
 
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -109,6 +110,9 @@ export async function contenidoPerfil(personaje, { perfil, alIrAPartido }) {
       el('span', { class: 'logro-puntos' }, `+${num(l.influencia)}`, el('small', {}, 'influencia'))))),
     el('p', { class: 'nota' }, 'Cada logro se consigue una vez y suma influencia para siempre.'),
   );
+
+  // Al ver el perfil, los avisos de logros de la campana ya están vistos
+  if (conseguidos.length) marcarLogrosLeidos();
 
   return el('div', { class: 'perfil' },
     el('header', { class: 'seccion-cabecera' },

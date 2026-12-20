@@ -1448,6 +1448,7 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 }
 .notificacion:hover, .notificacion:focus-visible { background: var(--papel, #f7f7f8); outline: none; box-shadow: inset 3px 0 0 var(--rojo); }
 .notificacion-icono { flex: none; color: var(--rojo); padding-top: .1rem; }
+.notificacion-logro .notificacion-icono { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; padding: 0; color: #fff; background: var(--rojo); }
 .notificacion-cuerpo { display: grid; gap: .2rem; min-width: 0; }
 .notificacion-titulo { font-size: .86rem; line-height: 1.3; }
 .notificacion-texto { font-size: .84rem; color: var(--tinta-suave); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

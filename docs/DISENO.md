@@ -382,7 +382,9 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   | Funda un partido | Al fundar tu partido (también a quien ya lo había fundado) | +5 |
   | Consigue entrar en el Congreso | Al ocupar un escaño | +10 |
 
-- 🟡 Más logros más adelante; falta decidir si se avisa con una notificación al conseguir uno.
+- Al conseguir un logro **suena la campana** (en directo si estás conectado) y aparece el
+  aviso «Logro conseguido», que lleva al Perfil. Abrir el Perfil lo da por visto.
+- 🟡 Más logros más adelante.
 
 ## 7. Elecciones ✅
 
