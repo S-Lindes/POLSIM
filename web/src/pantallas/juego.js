@@ -8,9 +8,10 @@ import { contenidoAdmin } from './admin.js';
 import { contenidoCalendario } from './calendario.js';
 import { contenidoCampana } from './avales.js';
 import { contenidoChirper } from './chirper.js';
+import { contenidoListas } from './elecciones.js';
 
 /** Pantallas que no están en la barra lateral, y qué sección marcan en ella. */
-const SUBSECCIONES = { campana: 'partido' };
+const SUBSECCIONES = { campana: 'partido', listas: 'partido' };
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
@@ -78,6 +79,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     ...acciones,
     alIrAPartido: () => ir('partido'),
     alIrACampana: () => ir('campana'),
+    alIrAListas: () => ir('listas'),
     alIrAChirper: () => ir('chirper'),
   };
 
@@ -89,6 +91,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (clave === 'calendario') return contenidoCalendario(personaje, opciones);
     if (clave === 'campana') return contenidoCampana(personaje, opciones);
     if (clave === 'chirper') return contenidoChirper(personaje, opciones);
+    if (clave === 'listas') return contenidoListas(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 

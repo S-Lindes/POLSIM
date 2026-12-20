@@ -169,6 +169,23 @@ viernes no concurre a las elecciones.
 
 - 🟡 La votación del domingo empieza a las 00:00 (el día entero hasta las 20:00).
 
+**Primarias ✅** (tarjeta en «Mi partido»):
+- **Lunes y martes**: cualquier afiliado se **presenta** como candidato (y puede retirarse).
+- **Miércoles**: cada afiliado **vota** a un candidato de su partido. Secreto, una sola vez y sin
+  cambiarlo. Se ve cuántos afiliados han votado, pero no cómo va.
+- Al cambiar de día se cuentan: gana el **más votado**; si hay empate, quien tenga **más
+  influencia** (y si sigue, quien lleve más tiempo afiliado). Con **un solo candidato**, gana sin
+  más. **Sin candidatos**, sigue el líder que había. El resultado se anuncia en el **chat del
+  partido** y la tarjeta muestra el recuento.
+- Solo cuentan los candidatos y los votos de quien sigue en el partido.
+
+**Listas ✅** (tarjeta en «Mi partido» y pantalla «Listas electorales»):
+- **Jueves**: el **líder** coloca a los afiliados, **en orden**, en la lista de cada
+  circunscripción. Caben como mucho **tantos como escaños** reparte. Cada afiliado va en **una sola
+  lista**. Se guarda al momento; al acabar el jueves quedan cerradas.
+- Todos los afiliados ven las listas y en qué puesto van.
+- Si el partido gana más escaños que candidatos tiene en una lista, los ocupan **diputados IA**.
+
 ### 3.5 Ocupaciones ✅ (de momento)
 Lista cerrada. Cada ocupación da una **influencia** y un **patrimonio** iniciales (en coronas, §5).
 El nombre se adapta al género del personaje.
