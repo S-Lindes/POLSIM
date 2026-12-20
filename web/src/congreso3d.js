@@ -368,11 +368,14 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
 
   // A los lados, detrás de los otros dos micrófonos: vicepresidencia (a la derecha de la
   // presidencia, −x) y letrado mayor (a su izquierda, +x). Son solo decoración: no los
-  // ocupa ningún jugador y no se pueden pulsar. Mismo sillón que los diputados.
-  for (const x of [-2.2, 2.2]) {
+  // ocupa ningún jugador; al pasar el ratón se ve su nombre, pero no se pueden pulsar.
+  // Mismo sillón que los diputados.
+  for (const [x, etiqueta] of [[-2.2, 'Vicepresidente del Congreso'], [2.2, 'Letrado mayor']]) {
     const s = sillon(matSillon);
     s.position.set(x, 1.2, -4.25);
     s.rotation.y = Math.PI; // mira al hemiciclo
+    const o = { grupo: null, material: null, info: { tipo: 'decorado', etiqueta } };
+    s.traverse((m) => { if (m.isMesh) { m.userData.objeto = o; pulsables.push(m); } });
     escena.add(s);
   }
 
@@ -507,7 +510,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
       encima = o;
       pintarObjeto(antes);
       pintarObjeto(o);
-      renderer.domElement.style.cursor = o ? 'pointer' : '';
+      renderer.domElement.style.cursor = o && o.info.tipo !== 'decorado' ? 'pointer' : '';
       pedirDibujo();
     }
     const r = contenedor.getBoundingClientRect();
@@ -520,6 +523,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   renderer.domElement.addEventListener('pointerup', (e) => {
     if (!pulsado || Math.hypot(e.clientX - pulsado[0], e.clientY - pulsado[1]) > 5) return;
     const o = buscar(e);
+    if (o?.info.tipo === 'decorado') return; // solo decoración: no se elige
     const antes = elegido;
     elegido = o?.grupo ? o : null;
     pintarObjeto(antes);

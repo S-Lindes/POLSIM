@@ -121,6 +121,7 @@ export async function contenidoCongreso(personaje) {
         etiqueta.textContent = {
           presidencia: 'Presidencia del Congreso · Vacante',
           tribuna: 'Tribuna de oradores',
+          decorado: info.etiqueta,
         }[info.tipo] ?? `Escaño ${info.numero} · Vacante`;
         etiqueta.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y + 14)}px)`;
       },

@@ -403,7 +403,8 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
 - ✅ En la **mesa de la presidencia** hay tres sillones: la **presidencia** (rojo, en el centro) y, a
   los lados, los de la **vicepresidencia** (a su derecha) y el **letrado mayor** (a su izquierda),
   iguales a los de los diputados. Estos dos son **solo decorativos**: no se eligen, no los ocupa
-  ningún jugador y no tienen función en el juego.
+  ningún jugador y no tienen función en el juego. Al pasar el ratón
+  se ve su nombre («Vicepresidente del Congreso», «Letrado mayor»), sin estado ni ficha.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
 
