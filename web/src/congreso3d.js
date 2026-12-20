@@ -84,9 +84,12 @@ function sillon(material, { alto = 1 } = {}) {
   const g = new THREE.Group();
   const asiento = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.52), material);
   asiento.position.set(0, 0.46, 0);
-  const respaldo = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62 * alto, 0.1), material);
-  respaldo.position.set(0, 0.5 + 0.31 * alto, 0.24);
-  respaldo.rotation.x = -0.12;
+  // El respaldo sale del borde trasero del asiento (+z) y se inclina hacia atrás
+  const altoRespaldo = 0.62 * alto;
+  const inclinacion = 0.14;
+  const respaldo = new THREE.Mesh(new THREE.BoxGeometry(0.56, altoRespaldo, 0.1), material);
+  respaldo.rotation.x = inclinacion; // positivo: la parte de arriba va hacia +z (atrás)
+  respaldo.position.set(0, 0.5 + (altoRespaldo / 2) * Math.cos(inclinacion), 0.22 + (altoRespaldo / 2) * Math.sin(inclinacion));
   const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 0.42, 12), material);
   pie.position.set(0, 0.2, 0);
   for (const m of [asiento, respaldo, pie]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
