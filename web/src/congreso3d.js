@@ -100,44 +100,6 @@ function texturaPlaca(texto, ancho, alto) {
   return t;
 }
 
-/** Estrella de cinco puntas extruida (low poly). */
-function estrella(radio, grueso, material) {
-  const forma = new THREE.Shape();
-  for (let i = 0; i < 10; i++) {
-    const a = Math.PI / 2 + (i * Math.PI) / 5;
-    const r = i % 2 ? radio * 0.42 : radio;
-    if (i === 0) forma.moveTo(r * Math.cos(a), r * Math.sin(a)); else forma.lineTo(r * Math.cos(a), r * Math.sin(a));
-  }
-  const g = new THREE.ExtrudeGeometry(forma, { depth: grueso, bevelEnabled: true, bevelThickness: grueso * 0.4, bevelSize: radio * 0.06, bevelSegments: 1 });
-  return new THREE.Mesh(g, material);
-}
-
-/** Corona de laurel con estrella, el emblema de la República, en hojas facetadas. */
-function emblema(radio, material) {
-  const g = new THREE.Group();
-  const hoja = new THREE.OctahedronGeometry(1, 0);
-  for (const lado of [-1, 1]) {
-    // Cada rama sube por un lado, desde abajo hasta casi arriba
-    for (let i = 0; i < 9; i++) {
-      const a = -Math.PI / 2 + 0.25 + i * 0.31;           // ángulo a lo largo del arco
-      const x = lado * radio * Math.cos(a);
-      const y = radio * Math.sin(a);
-      for (const abre of [-1, 1]) {
-        const m = new THREE.Mesh(hoja, material);
-        m.scale.set(radio * 0.2, radio * 0.075, radio * 0.05);
-        m.position.set(x + lado * abre * radio * 0.07 * Math.cos(a), y + abre * radio * 0.07, 0);
-        m.rotation.z = lado * (a + Math.PI / 2) + abre * lado * 0.7;
-        g.add(m);
-      }
-    }
-  }
-  const e = estrella(radio * 0.42, radio * 0.08, material);
-  e.position.z = -radio * 0.02;
-  g.add(e);
-  for (const m of g.children) m.castShadow = true;
-  return g;
-}
-
 /** Micrófono de cuello de cisne: base, cuello en tres tramos, cabeza facetada y luz roja. */
 let materialesMicro = null;
 function microfono(escala = 1) {
@@ -452,20 +414,16 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   // Placa de latón: marco, plancha grabada y cuatro remaches
   const matLaton = plano(COLOR.laton, { roughness: 0.4, metalness: 0.45 });
   const matLatonOscuro = plano(COLOR.latonOscuro, { roughness: 0.5, metalness: 0.4 });
-  pieza(new THREE.BoxGeometry(7.5, 1.5, 0.1), matLatonOscuro, 0, 3.88, -5.35);
+  pieza(new THREE.BoxGeometry(7.5, 1.5, 0.1), matLatonOscuro, 0, 4.15, -5.35);
   const plancha = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.22),
     new THREE.MeshStandardMaterial({ map: texturaPlaca('CONGRESO DE ASTORIA', 7.2, 1.22), roughness: 0.4, metalness: 0.35 }));
-  plancha.position.set(0, 3.88, -5.295);
+  plancha.position.set(0, 4.15, -5.295);
   plancha.receiveShadow = true;
   escena.add(plancha);
-  for (const [x, y] of [[-3.47, 4.37], [3.47, 4.37], [-3.47, 3.39], [3.47, 3.39]]) {
+  for (const [x, y] of [[-3.47, 4.64], [3.47, 4.64], [-3.47, 3.66], [3.47, 3.66]]) {
     const remache = pieza(new THREE.CylinderGeometry(0.045, 0.05, 0.05, 6), matLaton, x, y, -5.28);
     remache.rotation.x = Math.PI / 2;
   }
-  // Emblema de la República encima de la placa
-  const corona = emblema(0.36, plano(COLOR.presidencia, { roughness: 0.55 }));
-  corona.position.set(0, 5.0, -5.36);
-  escena.add(corona);
 
   // ------------------------------------------------------------ cámara y controles
   const controles = new OrbitControls(camara, renderer.domElement);
