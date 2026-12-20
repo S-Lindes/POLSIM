@@ -1484,6 +1484,10 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .avales-estado.abierta { color: var(--tinta); font-weight: 700; }
 .avales-caja { display: grid; gap: .1rem; margin-bottom: 1rem; }
 .avales-caja strong { font-size: 1.6rem; color: var(--rojo); }
+.avales-web { display: grid; gap: .35rem; justify-items: start; padding: .8rem .9rem; margin-bottom: 1rem; border: 1px solid var(--linea); border-left: 3px solid var(--tinta-suave); background: #fff; }
+.avales-web .nota { margin: 0; font-size: .82rem; }
+.avales-web.activa { border-left-color: #1F8A4C; }
+.avales-web.activa strong { color: #1F8A4C; }
 .avales-lista { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; }
 .avales-fila { display: grid; gap: .4rem; padding: .8rem 0; border-top: 1px solid var(--linea); }
 .avales-fila:first-child { border-top: 0; padding-top: 0; }

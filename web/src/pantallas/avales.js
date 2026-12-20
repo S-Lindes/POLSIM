@@ -5,8 +5,9 @@ import { sonido } from '../sonido.js';
 /**
  * Recogida de avales (docs/DISENO.md §7.3), dentro de «Mi partido». El líder monta
  * stands en las circunscripciones con el dinero del fondo; cuántos avales recogen
- * depende de la popularidad del partido allí. Los avales del día se cuentan al
- * cambiar de día. El servidor comprueba todo (líder, día, dinero).
+ * depende de la popularidad del partido allí. También puede montar una página web,
+ * que recoge avales sola (más despacio) en todas las circunscripciones. Los avales
+ * del día se cuentan al cambiar de día. El servidor comprueba todo (líder, día, dinero).
  */
 
 /** Cómo se ve la popularidad (factor de 0,5 a 2). */
@@ -21,10 +22,11 @@ function popularidad(f) {
  * servidor, solo para orientar al líder; el recuento de verdad lo hace el servidor).
  * Los electores son ~100 veces los avales necesarios.
  */
+const AVALES_POR_STAND = 200;
 function estimar(stands, factor, necesarios) {
   if (!stands) return 0;
   const s = Math.max((necesarios * 100) / 2500, 1);
-  return Math.round(100 * factor * s * (1 - Math.exp(-stands / s)));
+  return Math.round(AVALES_POR_STAND * factor * s * (1 - Math.exp(-stands / s)));
 }
 
 export async function tarjetaAvales(p, { alRecargar }) {
@@ -32,7 +34,10 @@ export async function tarjetaAvales(p, { alRecargar }) {
   if (error) throw error;
   if (!filas.length) return null;
 
-  const { abierta, soy_lider: lider, coste_stand: coste, dias_restantes: diasRestantes } = filas[0];
+  const {
+    abierta, soy_lider: lider, coste_stand: coste, dias_restantes: diasRestantes,
+    tiene_web: tieneWeb, coste_web: costeWeb,
+  } = filas[0];
   let fondo = Number(filas[0].fondo);
   const necesariasTodas = filas.reduce((a, f) => a + f.necesarios, 0);
   const conseguidosTodos = filas.reduce((a, f) => a + Math.min(f.conseguidos, f.necesarios), 0);
@@ -46,7 +51,8 @@ export async function tarjetaAvales(p, { alRecargar }) {
   const filasNodos = filas.map((f) => {
     const [clasePop, textoPop] = popularidad(Number(f.factor));
     const pct = Math.min(100, (f.conseguidos / f.necesarios) * 100);
-    const pctHoy = Math.min(100 - pct, (f.previstos_hoy / f.necesarios) * 100);
+    const hoyTotal = f.previstos_hoy + f.web_hoy;
+    const pctHoy = Math.min(100 - pct, (hoyTotal / f.necesarios) * 100);
     const hecho = f.conseguidos >= f.necesarios;
 
     // Controles del líder: cuántos stands montar ahora
@@ -90,16 +96,57 @@ export async function tarjetaAvales(p, { alRecargar }) {
         el('strong', {}, f.nombre),
         el('span', { class: `avales-popularidad pop-${clasePop}`, title: `Factor ${String(f.factor).replace('.', ',')}` }, `Popularidad ${textoPop.toLowerCase()}`)),
       el('div', { class: 'avales-barra', role: 'img',
-        'aria-label': `${num(f.conseguidos)} de ${num(f.necesarios)} avales${f.previstos_hoy ? `, y unos ${num(f.previstos_hoy)} más esta noche` : ''}` },
+        'aria-label': `${num(f.conseguidos)} de ${num(f.necesarios)} avales${hoyTotal ? `, y unos ${num(hoyTotal)} más esta noche` : ''}` },
       el('span', { class: 'avales-hecho', style: `width:${pct}%` }),
       el('span', { class: 'avales-hoy', style: `width:${pctHoy}%` })),
       el('p', { class: 'avales-cifras' },
         el('span', {}, el('strong', {}, num(f.conseguidos)), ` de ${num(f.necesarios)}`, hecho ? ' · ¡conseguidos!' : ''),
-        f.stands_hoy
-          ? el('span', { class: 'avales-previstos' }, `Hoy ${f.stands_hoy} ${f.stands_hoy === 1 ? 'stand' : 'stands'} · unos +${num(f.previstos_hoy)} esta noche`)
+        hoyTotal && !hecho
+          ? el('span', { class: 'avales-previstos' }, [
+            f.stands_hoy ? `${f.stands_hoy} ${f.stands_hoy === 1 ? 'stand' : 'stands'}` : null,
+            f.web_hoy ? 'web' : null,
+          ].filter(Boolean).join(' y ') + ` · unos +${num(hoyTotal)} esta noche`)
           : null),
       controles);
   });
+
+  // ------------------------------------------------------------ página web
+  let web;
+  const webHoy = filas.reduce((a, f) => a + f.web_hoy, 0);
+  if (tieneWeb) {
+    web = el('div', { class: 'avales-web activa' },
+      el('strong', {}, 'Página web activa'),
+      el('span', { class: 'nota' }, abierta
+        ? `Hoy recoge unos +${num(webHoy)} avales en total, repartidos por todas las circunscripciones.`
+        : 'Recoge avales sola cada día de recogida, en todas las circunscripciones.'));
+  } else if (lider) {
+    const boton = el('button', { type: 'button', class: 'boton boton-secundario avales-montar' });
+    let armado = null;
+    const pintar = () => {
+      boton.textContent = armado ? 'Pulsa otra vez' : `Montar la página web · ${coronas(costeWeb)}`;
+      boton.disabled = costeWeb > fondo;
+      boton.classList.toggle('confirmando', !!armado);
+    };
+    boton.addEventListener('click', async () => {
+      mostrarError(aviso, '');
+      if (!armado) { armado = setTimeout(() => { armado = null; pintar(); }, 4000); pintar(); return; }
+      clearTimeout(armado); armado = null;
+      boton.disabled = true;
+      const { error: err } = await supabase.rpc('montar_pagina_web');
+      if (err) { sonido.error(); pintar(); return mostrarError(aviso, err.message); }
+      sonido.exito();
+      alRecargar();
+    });
+    pintar();
+    web = el('div', { class: 'avales-web' },
+      el('strong', {}, 'Página web de recogida de avales'),
+      el('span', { class: 'nota' }, 'Se paga una vez y recoge avales sola cada día de recogida, en todas las circunscripciones, según la popularidad del partido. Mucho más despacio que los stands.'),
+      boton);
+  } else {
+    web = el('div', { class: 'avales-web' },
+      el('strong', {}, 'Sin página web'),
+      el('span', { class: 'nota' }, 'El líder puede montar una página web que recoge avales sola, más despacio que los stands.'));
+  }
 
   let estado;
   if (abierta) {
@@ -117,6 +164,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
       ? el('div', { class: 'recurso avales-caja' }, el('span', {}, `Caja de ${p.siglas}`), caja,
         el('small', { class: 'nota' }, `Cada stand cuesta ${coronas(coste)}.`))
       : null,
+    web,
     aviso,
     el('ol', { class: 'avales-lista' }, filasNodos),
     el('p', { class: 'nota' },
