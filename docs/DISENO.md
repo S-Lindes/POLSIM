@@ -396,7 +396,7 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   izquierdo, se gira con el derecho, se acerca con la rueda y tiene dos vistas: general y planta (desde arriba, con la presidencia abajo). Al pulsar un
   escaño o la presidencia se ven sus datos (de momento, todos vacantes). Al lado, dos tarjetas:
   la del escaño elegido y la composición (ocupados, presidencia y reparto por partido).
-  Estilo **low poly** (caras planas y pocos polígonos): placa de latón grabada con «Congreso de
+  Estilo **low poly** (caras planas y pocos polígonos): sillones de oficina con cojines biselados, reposabrazos y pie giratorio de cinco patas con ruedas (tapizado gris, rojo en la presidencia, y estructura de aluminio); placa de latón grabada con «Congreso de
   Astoria», pilastras hexagonales, zócalo y cornisa; tribuna
   en tronco de pirámide con micrófono de cuello de cisne y folios; en la mesa de la presidencia,
   micrófonos, campanilla, vaso de agua y folios; un micrófono en cada escaño; moqueta con cenefa.

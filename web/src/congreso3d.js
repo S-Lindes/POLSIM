@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
  * Modelo 3D sencillo del Congreso de Astoria (docs/DISENO.md §7.2):
@@ -33,6 +34,7 @@ const COLOR = {
   laton: 0xc9a253,      // placa y campanilla
   latonOscuro: 0x7a5a24,
   metal: 0x2a2a2e,      // micrófonos
+  marco: 0x8d8d95,      // estructura de los sillones (aluminio)
   luzMicro: 0xe4002b,
   papel: 0xfafafa,
   figura: 0xcdc3b3,     // arena: neutro, no es el color de ningún partido
@@ -208,20 +210,113 @@ function figuraSentada(material) {
   return g;
 }
 
-/** Un sillón: asiento, respaldo y pie. Mira hacia −z (el respaldo queda en +z). */
+/** Rectángulo de esquinas redondeadas, centrado en el origen (plano XY). */
+function rectanguloRedondeado(ancho, alto, radio) {
+  const x = ancho / 2, y = alto / 2, f = new THREE.Shape();
+  f.moveTo(-x + radio, -y);
+  f.lineTo(x - radio, -y); f.quadraticCurveTo(x, -y, x, -y + radio);
+  f.lineTo(x, y - radio); f.quadraticCurveTo(x, y, x - radio, y);
+  f.lineTo(-x + radio, y); f.quadraticCurveTo(-x, y, -x, y - radio);
+  f.lineTo(-x, -y + radio); f.quadraticCurveTo(-x, -y, -x + radio, -y);
+  return f;
+}
+
+/** Cojín: placa redondeada con el canto biselado, de grosor `grosor` en z (centrada). */
+function placaCojin(ancho, alto, grosor, radio) {
+  const bisel = Math.min(0.025, grosor / 3);
+  const g = new THREE.ExtrudeGeometry(rectanguloRedondeado(ancho - 2 * bisel, alto - 2 * bisel, radio), {
+    depth: grosor - 2 * bisel, bevelEnabled: true, bevelThickness: bisel, bevelSize: bisel,
+    bevelSegments: 1, curveSegments: 2,
+  });
+  g.translate(0, 0, -(grosor - 2 * bisel) / 2);
+  return g;
+}
+
+/**
+ * Piezas de un sillón de oficina low poly, unidas en dos geometrías (tapizado y estructura)
+ * para que cada sillón sean solo dos mallas. Se comparten entre todos los sillones iguales.
+ * Mira hacia −z (el respaldo queda en +z). La parte de arriba del asiento queda a 0.52.
+ */
+let formasSillon = new Map();
+function piezasSillon(alto) {
+  if (formasSillon.has(alto)) return formasSillon.get(alto);
+  const tapizado = [];
+  const marco = [];
+  const juntar = (lista) => mergeGeometries(lista.map((g) => (g.index ? g.toNonIndexed() : g)));
+
+  // Asiento: cojín tumbado (de 0.42 a 0.52 de alto)
+  const asiento = placaCojin(0.54, 0.5, 0.1, 0.07);
+  asiento.rotateX(-Math.PI / 2);
+  asiento.translate(0, 0.47, -0.01);
+  tapizado.push(asiento);
+  // Bandeja bajo el asiento
+  const bandeja = new THREE.BoxGeometry(0.46, 0.04, 0.42);
+  bandeja.translate(0, 0.4, 0);
+  marco.push(bandeja);
+
+  // Respaldo: cojín delante y carcasa detrás, inclinados hacia atrás
+  const altoRespaldo = 0.6 * alto;
+  const inclinacion = 0.14; // positivo: la parte de arriba va hacia +z (atrás)
+  const cojinRespaldo = placaCojin(0.5, altoRespaldo, 0.08, 0.09);
+  cojinRespaldo.translate(0, altoRespaldo / 2, 0);
+  cojinRespaldo.rotateX(inclinacion);
+  cojinRespaldo.translate(0, 0.55, 0.2);
+  tapizado.push(cojinRespaldo);
+  const carcasa = placaCojin(0.54, altoRespaldo + 0.04, 0.04, 0.1);
+  carcasa.translate(0, altoRespaldo / 2 - 0.02, 0.06);
+  carcasa.rotateX(inclinacion);
+  carcasa.translate(0, 0.55, 0.2);
+  marco.push(carcasa);
+  // Unión entre el asiento y el respaldo
+  const union = new THREE.BoxGeometry(0.16, 0.2, 0.05);
+  union.translate(0, 0.47, 0.25);
+  marco.push(union);
+
+  // Reposabrazos: un soporte y una almohadilla a cada lado
+  for (const lado of [-1, 1]) {
+    const soporte = new THREE.BoxGeometry(0.035, 0.2, 0.06);
+    soporte.translate(lado * 0.285, 0.6, 0.02);
+    marco.push(soporte);
+    const brazo = new THREE.BoxGeometry(0.06, 0.035, 0.34);
+    brazo.translate(lado * 0.285, 0.715, 0);
+    tapizado.push(brazo);
+  }
+
+  // Pie giratorio: columna y estrella de cinco patas con ruedas
+  const columna = new THREE.CylinderGeometry(0.03, 0.04, 0.3, 8);
+  columna.translate(0, 0.24, 0);
+  marco.push(columna);
+  const cubo = new THREE.CylinderGeometry(0.06, 0.07, 0.05, 8);
+  cubo.translate(0, 0.085, 0);
+  marco.push(cubo);
+  for (let i = 0; i < 5; i++) {
+    const ang = (i / 5) * Math.PI * 2;
+    const pata = new THREE.BoxGeometry(0.045, 0.035, 0.25);
+    pata.translate(0, 0.075, 0.14);
+    pata.rotateY(ang);
+    marco.push(pata);
+    const rueda = new THREE.CylinderGeometry(0.028, 0.028, 0.03, 6);
+    rueda.rotateZ(Math.PI / 2);
+    rueda.translate(0, 0.028, 0.255);
+    rueda.rotateY(ang);
+    marco.push(rueda);
+  }
+
+  const piezas = { tapizado: juntar(tapizado), marco: juntar(marco) };
+  formasSillon.set(alto, piezas);
+  return piezas;
+}
+
+let matMarco = null; // aluminio de la estructura, el mismo para todos los sillones
+/** Un sillón: tapizado del material dado y estructura de aluminio. */
 function sillon(material, { alto = 1 } = {}) {
+  const { tapizado, marco } = piezasSillon(alto);
+  matMarco ??= plano(COLOR.marco, { roughness: 0.45, metalness: 0.35 });
   const g = new THREE.Group();
-  const asiento = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.52), material);
-  asiento.position.set(0, 0.46, 0);
-  // El respaldo sale del borde trasero del asiento (+z) y se inclina hacia atrás
-  const altoRespaldo = 0.62 * alto;
-  const inclinacion = 0.14;
-  const respaldo = new THREE.Mesh(new THREE.BoxGeometry(0.56, altoRespaldo, 0.1), material);
-  respaldo.rotation.x = inclinacion; // positivo: la parte de arriba va hacia +z (atrás)
-  respaldo.position.set(0, 0.5 + (altoRespaldo / 2) * Math.cos(inclinacion), 0.22 + (altoRespaldo / 2) * Math.sin(inclinacion));
-  const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 0.42, 12), material);
-  pie.position.set(0, 0.2, 0);
-  for (const m of [asiento, respaldo, pie]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  const cojines = new THREE.Mesh(tapizado, material);
+  const estructura = new THREE.Mesh(marco, matMarco);
+  estructura.userData.marco = true; // al resaltar el sillón solo cambia el tapizado
+  for (const m of [cojines, estructura]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
   return g;
 }
 
@@ -488,7 +583,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, ocupa
   const pintarObjeto = (o) => {
     if (!o?.grupo) return;
     const mat = o === elegido ? matElegido : o === encima ? (o === oPresidencia ? matElegido : matEncima) : o.material;
-    o.grupo.traverse((m) => { if (m.isMesh && !m.userData.figura) m.material = mat; });
+    o.grupo.traverse((m) => { if (m.isMesh && !m.userData.figura && !m.userData.marco) m.material = mat; });
   };
 
   function buscar(e) {
@@ -619,6 +714,8 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, ocupa
 
   function destruir() {
     formasFigura = null;
+    formasSillon = new Map();
+    matMarco = null;
     for (const m of coloresFigura.values()) m.dispose();
     cancelAnimationFrame(cuadro);
     observador.disconnect();
