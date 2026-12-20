@@ -489,11 +489,13 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
     partido en esa circunscripción y de su **afinidad** con ella (ver abajo): con un 5 % de
     popularidad y afinidad media, unos **200**; con un 0 % y poca afinidad, unos 50; con mucha
     popularidad y mucha afinidad, hasta unos 900.
-  - 🟡 Cada stand **da a conocer el partido** a unas **2.000 personas** (solo cuenta a quien aún no
-    lo conocía), así que la popularidad sube al cambiar de día. En una circunscripción pequeña
-    se nota mucho más que en Alcácer.
-  - Montar más stands el mismo día en el mismo sitio da más avales, pero cada stand de más rinde
-    un poco menos (la gente ya ha firmado); en las circunscripciones grandes se nota menos.
+  - ✅ Un stand, una vez montado, **se queda puesto hasta el final de la semana electoral**. Solo
+    cuesta dinero montar uno nuevo (o más). Cada día de recogida, los stands puestos recogen
+    avales.
+  - ✅ Cada stand puesto **sube la popularidad 0,5 puntos cada día** que está puesto (hasta el
+    domingo), en esa circunscripción.
+  - Cuantos más stands hay puestos en un sitio, más avales, pero cada stand de más rinde un poco
+    menos (la gente ya ha firmado); en las circunscripciones grandes se nota menos.
   - Los avales del día se **cuentan al cambiar de día** (a medianoche). Mientras, se ve una
     estimación.
   - Los afiliados ven cómo va la recogida en cada circunscripción; los demás partidos no.
@@ -537,7 +539,7 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
 - Todo partido **empieza con un 0 %** en todas las circunscripciones, **menos en la de su sede**,
   donde empieza con un **5 %**.
 - Se mide **por circunscripción** (hacer campaña en un sitio no te hace popular en otro).
-- Sube con los **stands de recogida de avales** (§7.3).
+- Sube con los **stands de recogida de avales**: 0,5 puntos por stand y día (§7.3).
 - Sube con los actos de campaña.
 - **Baja** con el paso del tiempo (si no se trabaja), con los **escándalos** y con las **malas
   gestiones**.

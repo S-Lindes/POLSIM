@@ -1503,6 +1503,7 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .avales-cifras { display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin: 0; font-size: .85rem; color: var(--tinta-suave); }
 .avales-cifras strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
 .avales-previstos { color: var(--rojo); }
+.avales-puestos { margin: 0; font-size: .82rem; color: var(--tinta); }
 .avales-controles { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; }
 .avales-contador { display: flex; align-items: center; border: 1px solid var(--linea); background: #fff; }
 .avales-mas-menos { width: 2.1rem; height: 2.1rem; border: 0; background: none; font: inherit; font-size: 1.1rem; cursor: pointer; }

@@ -27,7 +27,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
 
   const {
     abierta, soy_lider: lider, coste_stand: coste, dias_restantes: diasRestantes,
-    tiene_web: tieneWeb, coste_web: costeWeb,
+    tiene_web: tieneWeb, coste_web: costeWeb, popularidad_por_stand: popPorStand,
   } = filas[0];
   let fondo = Number(filas[0].fondo);
   const necesariasTodas = filas.reduce((a, f) => a + f.necesarios, 0);
@@ -48,7 +48,8 @@ export async function tarjetaAvales(p, { alRecargar }) {
 
     // Controles del líder: cuántos stands montar ahora
     let controles = null;
-    if (lider && abierta && !hecho) {
+    // (Aunque ya tenga los avales, más stands siguen dando a conocer el partido)
+    if (lider && abierta) {
       let n = 1;
       const cifra = el('span', { class: 'avales-n', 'aria-live': 'polite' }, '1');
       const extra = el('span', { class: 'avales-extra' });
@@ -58,7 +59,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
         montar.textContent = armado ? 'Pulsa otra vez' : `Montar · ${coronas(n * coste)}`;
         montar.disabled = n * coste > fondo;
         montar.classList.toggle('confirmando', !!armado);
-        extra.textContent = `≈ +${num(f.estimaciones[n - 1] ?? 0)} avales`;
+        extra.textContent = `≈ +${num(f.estimaciones[n - 1] ?? 0)} avales y +${PORCENTAJE.format(n * popPorStand)} % al día`;
       };
       const cambiar = (d) => { n = Math.max(1, Math.min(100, n + d)); cifra.textContent = String(n); clearTimeout(armado); armado = null; pintarBoton(); };
       montar.addEventListener('click', async () => {
@@ -94,10 +95,14 @@ export async function tarjetaAvales(p, { alRecargar }) {
         el('span', {}, el('strong', {}, num(f.conseguidos)), ` de ${num(f.necesarios)}`, hecho ? ' · ¡conseguidos!' : ''),
         hoyTotal && !hecho
           ? el('span', { class: 'avales-previstos' }, [
-            f.stands_hoy ? `${f.stands_hoy} ${f.stands_hoy === 1 ? 'stand' : 'stands'}` : null,
+            f.previstos_hoy ? 'stands' : null,
             f.web_hoy ? 'web' : null,
           ].filter(Boolean).join(' y ') + ` · unos +${num(hoyTotal)} esta noche`)
           : null),
+      f.stands_puestos
+        ? el('p', { class: 'avales-puestos' },
+          `${f.stands_puestos} ${f.stands_puestos === 1 ? 'stand puesto' : 'stands puestos'} hasta el domingo · +${PORCENTAJE.format(f.stands_puestos * popPorStand)} % de popularidad cada día`)
+        : null,
       controles);
   });
 
@@ -161,7 +166,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
     el('p', { class: 'nota' },
       `Para presentarse en una circunscripción hacen falta avales del 1 % de sus electores (${num(conseguidosTodos)} de ${num(necesariasTodas)} en total). `,
       'Los avales no se compran: se montan stands para recoger firmas. Un stand recoge más donde más gente conoce al partido (su popularidad) y donde más encaja su programa. ',
-      'Cada stand da a conocer el partido a unas 2.000 personas más, así que la popularidad sube al día siguiente. Cada stand de más el mismo día rinde un poco menos. ',
+      'Un stand se queda puesto hasta el final de la semana electoral: recoge avales cada día de recogida y sube la popularidad 0,5 puntos cada día. Solo se paga al montar uno nuevo. Cuantos más stands hay en un sitio, menos rinde cada uno. ',
       lider ? 'Montar stands no se puede deshacer.' : 'Solo el líder puede montar stands, con el dinero de la caja del partido.'),
   );
 }
