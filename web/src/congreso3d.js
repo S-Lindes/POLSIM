@@ -219,18 +219,21 @@ function folios(n = 3) {
 }
 
 /**
- * Figura sentada, como un peón: cuerpo en tronco de cono y cabeza redonda, low poly.
+ * Figura sentada, como un peón: cuerpo en tronco de cono y, separada por un hueco,
+ * una cabeza redonda. Más lisa que el resto de la sala para que destaque.
  * Queda colocada sobre el asiento de un sillón (en sus coordenadas: mira hacia −z).
  */
 function figuraSentada(material) {
   const g = new THREE.Group();
-  const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.21, 0.62, 8), material);
-  cuerpo.position.set(0, 0.52 + 0.31, 0.02);
-  const cuello = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 8), material);
-  cuello.position.set(0, 0.52 + 0.65, 0.02);
-  const cabeza = new THREE.Mesh(new THREE.IcosahedronGeometry(0.135, 1), material);
-  cabeza.position.set(0, 0.52 + 0.81, 0.02);
-  for (const m of [cuerpo, cuello, cabeza]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  const asiento = 0.52;   // altura de la parte de arriba del asiento
+  const alto = 0.62;      // alto del cuerpo
+  const hueco = 0.09;     // separación entre el cuerpo y la cabeza
+  const radioCabeza = 0.14;
+  const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.21, alto, 32), material);
+  cuerpo.position.set(0, asiento + alto / 2, 0.02);
+  const cabeza = new THREE.Mesh(new THREE.SphereGeometry(radioCabeza, 32, 20), material);
+  cabeza.position.set(0, asiento + alto + hueco + radioCabeza, 0.02);
+  for (const m of [cuerpo, cabeza]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
   return g;
 }
 
@@ -387,7 +390,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   // presidencia, −x) y letrado mayor (a su izquierda, +x). Son solo decoración: no los
   // ocupa ningún jugador; al pasar el ratón se ve su nombre, pero no se pueden pulsar.
   // Mismo sillón que los diputados.
-  const matFigura = plano(COLOR.figura, { roughness: 0.75 });
+  const matFigura = new THREE.MeshStandardMaterial({ color: COLOR.figura, roughness: 0.6 }); // liso
   for (const [x, etiqueta] of [[-2.2, 'Vicepresidente del Congreso'], [2.2, 'Letrado mayor']]) {
     const s = sillon(matSillon);
     s.add(figuraSentada(matFigura)); // alguien sentado, de color neutro
