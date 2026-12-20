@@ -2,6 +2,7 @@ import { el, reducirMovimiento, icono } from '../util.js';
 import { sonido } from '../sonido.js';
 import { contenidoInicio } from './panel.js';
 import { contenidoMiPartido } from './partido.js';
+import { contenidoCongreso } from './congreso.js';
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
@@ -9,6 +10,11 @@ const SECCIONES = [
   ['inicio', 'Inicio', () => icono(['path', { d: 'M3 11l9-7 9 7' }], ['path', { d: 'M5 9.5V20h14V9.5' }], ['path', { d: 'M10 20v-6h4v6' }])],
   // Bandera del partido
   ['partido', 'Mi partido', () => icono(['path', { d: 'M5 21V4' }], ['path', { d: 'M5 4h12l-2.5 4L17 12H5' }])],
+  // Edificio con columnas
+  ['congreso', 'Congreso', () => icono(
+    ['path', { d: 'M3 9l9-5 9 5z' }],
+    ['path', { d: 'M6 10.5v7M10 10.5v7M14 10.5v7M18 10.5v7' }],
+    ['path', { d: 'M3 20h18' }])],
 ];
 
 /**
@@ -50,6 +56,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
 
   async function cargar(clave) {
     if (clave === 'partido') return contenidoMiPartido(personaje, opciones);
+    if (clave === 'congreso') return contenidoCongreso(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 

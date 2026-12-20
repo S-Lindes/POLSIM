@@ -37,7 +37,7 @@ const estado = {
   dniVisto: false,       // ya ha visto su documento de identidad y ha pulsado "Continuar"
   fundando: false,       // está rellenando la fundación de un partido
   editandoPrograma: false, // el líder está cambiando el programa de su partido
-  seccion: 'inicio',     // sección de la barra lateral: 'inicio' | 'partido'
+  seccion: 'inicio',     // sección de la barra lateral: 'inicio' | 'partido' | 'congreso'
 };
 
 /** Cambia la pantalla visible: la anterior se desvanece y la nueva entra suavemente. */

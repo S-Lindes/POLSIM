@@ -387,6 +387,12 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
 
 ### 7.2 Congreso ✅
 - **52 escaños**, siempre. Mayoría absoluta: **27**.
+- ✅ **Sección «Congreso»** en la barra lateral: modelo 3D sencillo del hemiciclo (Three.js, que solo
+  se descarga al entrar). Herradura de 200° con 4 filas escalonadas (9 + 12 + 14 + 17 escaños)
+  frente a la mesa de la presidencia (sillón rojo) y la tribuna de oradores. Se gira arrastrando,
+  se acerca con la rueda y tiene tres vistas: general, desde la presidencia y planta. Al pulsar un
+  escaño o la presidencia se ven sus datos (de momento, todos vacantes). Al lado: composición y
+  escaños por circunscripción.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
 
