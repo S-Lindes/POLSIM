@@ -13,12 +13,10 @@ const MAYORIA = 27;
  */
 export async function contenidoCongreso(personaje) {
   // El modelo 3D (y Three.js) solo se descarga al entrar aquí
-  const [{ crearCongreso, FILAS }, circR, compR] = await Promise.all([
+  const [{ crearCongreso, FILAS }, compR] = await Promise.all([
     import('../congreso3d.js'),
-    supabase.from('circunscripciones').select('nombre, escanos').eq('pais_id', personaje.pais_id).order('escanos', { ascending: false }),
     supabase.rpc('composicion_congreso'),
   ]);
-  if (circR.error) throw circR.error;
   if (compR.error) throw compR.error;
 
   // Escaños ocupados (los vacíos no vienen)
@@ -121,22 +119,13 @@ export async function contenidoCongreso(personaje) {
     ),
     el('dl', { class: 'congreso-datos' },
       el('dt', {}, 'Ocupados'), el('dd', {}, `${ocupados.length} de ${ESCANOS}`),
-      el('dt', {}, 'Presidencia'), el('dd', {}, presidente ? conColor(presidente, quien(presidente)) : 'Vacante'),
-      el('dt', {}, 'Filas'), el('dd', {}, FILAS.map((f) => f.escanos).join(' + '))),
+      el('dt', {}, 'Presidencia'), el('dd', {}, presidente ? conColor(presidente, quien(presidente)) : 'Vacante')),
     partidos.length
       ? el('ol', { class: 'congreso-reparto congreso-partidos' }, partidos.map((p) => el('li', {},
         conColor(p, p.siglas),
         el('span', { class: 'congreso-barra', 'aria-hidden': 'true' }, el('span', { style: `width:${(p.escanos / ESCANOS) * 100}%;background:${p.color}` })),
         el('strong', {}, String(p.escanos)))))
       : el('p', { class: 'nota' }, 'Aún no se han celebrado elecciones: el Congreso está vacío.'),
-  );
-
-  const reparto = el('section', { class: 'tarjeta' },
-    el('h3', { class: 'subtitulo' }, 'Escaños por circunscripción'),
-    el('ol', { class: 'congreso-reparto' }, circR.data.map((c) => el('li', {},
-      el('span', {}, c.nombre),
-      el('span', { class: 'congreso-barra', 'aria-hidden': 'true' }, el('span', { style: `width:${(c.escanos / ESCANOS) * 100}%` })),
-      el('strong', {}, String(c.escanos))))),
   );
 
   const nodo = el('div', { class: 'congreso' },
@@ -147,7 +136,7 @@ export async function contenidoCongreso(personaje) {
         el('p', { class: 'nota' }, `El hemiciclo tiene ${ESCANOS} escaños en ${FILAS.length} filas, frente a la mesa de la presidencia y la tribuna de oradores.`))),
     el('div', { class: 'congreso-cuerpo' },
       escenaNodo,
-      el('div', { class: 'congreso-lado' }, ficha, composicion, reparto)),
+      el('div', { class: 'congreso-lado' }, ficha, composicion)),
   );
 
   // ------------------------------------------------------------ montar el 3D
