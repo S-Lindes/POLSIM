@@ -400,7 +400,7 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   izquierdo, se gira con el derecho, se acerca con la rueda y tiene dos vistas: general y planta (desde arriba, con la presidencia abajo). Al pulsar un
   escaño o la presidencia se ven sus datos (de momento, todos vacantes). Al lado, dos tarjetas:
   la del escaño elegido y la composición (ocupados, presidencia y reparto por partido).
-  Estilo **low poly** (caras planas y pocos polígonos): a los lados de la mesa, en mástiles de latón, la tricolor del régimen (a la derecha de la
+  Estilo **low poly** (caras planas y pocos polígonos): a los lados de la mesa, en mástiles de latón bajos y colgando quietas con pliegues (dentro no hay viento), la tricolor del régimen (a la derecha de la
   presidencia) y la bandera del águila del Directorio Militar (a su izquierda); sillones de oficina con cojines biselados, reposabrazos y pie giratorio de cinco patas con ruedas (tapizado gris, rojo en la presidencia, y estructura de aluminio); placa de latón grabada con «Congreso de
   Astoria», pilastras hexagonales, zócalo y cornisa; tribuna
   en tronco de pirámide con micrófono de cuello de cisne y folios; en la mesa de la presidencia,

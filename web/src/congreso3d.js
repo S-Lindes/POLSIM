@@ -321,39 +321,49 @@ function sillon(material, { alto = 1 } = {}) {
 }
 
 /**
- * Bandera en su mástil, sobre el estrado. La tela ondea (quieta) hacia `lado` (−1 o 1),
- * lejos de la mesa, y la imagen se lee bien desde el hemiciclo.
+ * Bandera en su mástil, sobre el estrado. Dentro no hay viento: la tela cuelga quieta desde lo
+ * alto del mástil, cae hacia `lado` (−1 o 1, lejos de la mesa) y hace pliegues verticales.
  */
 function bandera(imagen, aspecto, lado, matMastil) {
   const g = new THREE.Group();
-  const altoMastil = 3.5;
-  const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, altoMastil, 8), matMastil);
+  const altoMastil = 2.6;
+  const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, altoMastil, 8), matMastil);
   mastil.position.y = altoMastil / 2;
-  const peana = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.08, 10), matMastil);
-  peana.position.y = 0.04;
-  const bola = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), matMastil);
-  bola.position.y = altoMastil + 0.04;
-  const punta = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 6), matMastil);
-  punta.position.y = altoMastil + 0.19;
+  const peana = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.07, 10), matMastil);
+  peana.position.y = 0.035;
+  const bola = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 0), matMastil);
+  bola.position.y = altoMastil + 0.03;
+  const punta = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 6), matMastil);
+  punta.position.y = altoMastil + 0.17;
 
-  // Tela: plano con ondas, plano junto al mástil y más ondulado hacia la punta
-  const alto = 1.2, ancho = alto * aspecto;
-  const tela = new THREE.PlaneGeometry(ancho, alto, 18, 4);
-  tela.translate((lado * ancho) / 2, 0, 0);
+  // Tela colgando, como en el hemiciclo de verdad: el lado del mástil (el borde izquierdo de
+  // la imagen) queda recogido arriba, junto al mástil, y el resto de la tela cae hacia abajo.
+  // Así las franjas se ven casi verticales. Pliegues verticales que se abren hacia abajo.
+  const largo = 1.0 * aspecto;  // lo que cae la tela (más larga cuanto más alargada es la bandera)
+  const arriba = 0.14;          // ancho de la tela recogida junto al mástil
+  const abajo = 0.66;           // ancho abajo del todo
+  const pliegues = 3;           // pliegues a lo ancho
+  const fondo = 0.08;           // profundidad de los pliegues
+  const tela = new THREE.PlaneGeometry(1, 1, 6, 24);
   const p = tela.attributes.position;
   for (let i = 0; i < p.count; i++) {
-    const u = Math.abs(p.getX(i)) / ancho; // 0 en el mástil, 1 en la punta
-    p.setZ(i, 0.09 * Math.sin(u * Math.PI * 2.3) * Math.pow(u, 0.7));
-    p.setY(i, p.getY(i) - 0.07 * u * u); // cae un poco por su peso
+    const u = p.getX(i) + 0.5;  // a lo largo de la bandera: 0 junto al mástil, 1 en la punta
+    const v = 0.5 - p.getY(i);  // a lo ancho: 0 la franja de arriba, 1 la de abajo
+    const caida = Math.pow(u, 0.85);
+    const ancho = arriba + (abajo - arriba) * caida;
+    const x = lado * (0.03 + v * ancho);
+    const y = -u * largo - v * 0.3 * (1 - 0.5 * u); // sujeta un poco más abajo por el borde
+    const z = fondo * Math.sin(v * pliegues * Math.PI) * Math.min(1, u * 3);
+    p.setXYZ(i, x, y, z);
   }
   tela.computeVertexNormals();
   const textura = new THREE.TextureLoader().load(imagen, () => g.userData.alCargar?.());
   textura.colorSpace = THREE.SRGBColorSpace;
   textura.anisotropy = 8;
   const pano = new THREE.Mesh(tela, new THREE.MeshStandardMaterial({
-    map: textura, side: THREE.DoubleSide, roughness: 0.85, flatShading: true,
+    map: textura, side: THREE.DoubleSide, roughness: 0.9, flatShading: true,
   }));
-  pano.position.set(lado * 0.035, altoMastil - 0.12 - alto / 2, 0);
+  pano.position.y = altoMastil - 0.06;
 
   for (const m of [mastil, peana, bola, punta, pano]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
   return g;
