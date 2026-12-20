@@ -4,6 +4,7 @@ import { contenidoInicio } from './panel.js';
 import { contenidoMiPartido } from './partido.js';
 import { contenidoCongreso } from './congreso.js';
 import { contenidoPerfil } from './perfil.js';
+import { contenidoAdmin } from './admin.js';
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
@@ -20,6 +21,13 @@ const SECCIONES = [
     ['path', { d: 'M3 20h18' }])],
 ];
 
+/** Solo para administradores: al final de la barra. */
+const SECCION_ADMIN = ['admin', 'Administración', () => icono(
+  // Llave inglesa
+  ['path', { d: 'M14.5 6.5a4 4 0 0 0 5 5L21 13l-8 8-3-3 6.5-6.5' }],
+  ['path', { d: 'M14.5 6.5L10 2 6 6l4.5 4.5' }],
+  ['circle', { cx: '6', cy: '18', r: '2.5' }])];
+
 /**
  * Pantalla principal del juego: barra lateral a la izquierda y la sección elegida a la derecha.
  * Al cambiar de sección solo se repinta la parte derecha.
@@ -28,7 +36,8 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
   let actual = null;
   const contenido = el('div', { class: 'juego-contenido', tabindex: '-1' });
 
-  const botones = SECCIONES.map(([clave, texto, dibujo]) => el('button', {
+  const secciones = acciones.perfil?.admin ? [...SECCIONES, SECCION_ADMIN] : SECCIONES;
+  const botones = secciones.map(([clave, texto, dibujo]) => el('button', {
     type: 'button', class: 'lateral-opcion', 'data-seccion': clave, 'data-sonido': 'propio',
     onclick: () => ir(clave),
   }, el('span', { class: 'lateral-icono', 'aria-hidden': 'true' }, dibujo()), el('span', { class: 'lateral-texto' }, texto)));
@@ -61,6 +70,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (clave === 'partido') return contenidoMiPartido(personaje, opciones);
     if (clave === 'congreso') return contenidoCongreso(personaje, opciones);
     if (clave === 'perfil') return contenidoPerfil(personaje, opciones);
+    if (clave === 'admin') return contenidoAdmin(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 
@@ -86,6 +96,6 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (!primera) window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
-  await ir(SECCIONES.some(([c]) => c === seccion) ? seccion : 'inicio', true);
+  await ir(secciones.some(([c]) => c === seccion) ? seccion : 'inicio', true);
   return el('div', { class: 'juego' }, barra, contenido);
 }

@@ -71,6 +71,16 @@ diputado, líder de partido, ministro, presidente del Congreso o presidente de l
   los resultados.
 - 🟡 Hay acciones "de fondo" disponibles todos los días: mensajes, red social, prensa, negociar.
 
+- ✅ **Reloj del juego:** el servidor guarda en qué día estamos. El **día 1 es el lunes del
+  año I**; cada 7 días empieza un año nuevo. La fecha («Lunes · Año I») se ve en la cabecera y
+  cambia en directo para todos.
+- ✅ **Administradores:** pueden **pasar al día siguiente cuando quieran**, aunque el día no haya
+  terminado (sección «Administración», solo visible para ellos; el servidor lo comprueba). El
+  primer administrador es la cuenta **#0**. Queda un historial de cada cambio de día y de quién
+  lo forzó.
+- 🟡 De momento el día **solo cambia a mano**; el cambio automático a las 00:00 llegará con el
+  calendario.
+
 ### 3.1 Calendario semanal ⏳
 La propuesta inicial (lunes pleno, martes campaña…) **no vale**. Se definirá más adelante.
 

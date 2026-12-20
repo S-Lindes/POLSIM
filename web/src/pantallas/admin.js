@@ -1,0 +1,99 @@
+import { supabase } from '../supabase.js';
+import { el, mostrarError } from '../util.js';
+import { sonido } from '../sonido.js';
+import { fechaJuego, alCambiarDia, recargarReloj } from '../reloj.js';
+
+const HORA = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid',
+});
+
+/**
+ * Sección «Administración», solo para administradores. El servidor comprueba
+ * que lo eres: aunque alguien pinte este botón, no puede pasar de día.
+ */
+export async function contenidoAdmin() {
+  // ------------------------------------------------------------ día actual
+  const diaGrande = el('strong', { class: 'admin-dia-numero' });
+  const diaTexto = el('p', { class: 'admin-dia-texto' });
+  const diaDesde = el('p', { class: 'nota' });
+  const error = el('p', { class: 'error', role: 'alert', hidden: true });
+
+  const boton = el('button', { type: 'button', class: 'boton' }, 'Pasar al día siguiente');
+  let confirmando = null;
+  boton.addEventListener('click', async () => {
+    error.hidden = true;
+    if (!confirmando) {
+      boton.textContent = 'Pulsa otra vez para pasar de día';
+      boton.classList.add('confirmando');
+      confirmando = setTimeout(reiniciar, 4000);
+      return;
+    }
+    clearTimeout(confirmando);
+    boton.disabled = true;
+    boton.textContent = 'Pasando de día…';
+    const { error: fallo } = await supabase.rpc('pasar_dia');
+    boton.disabled = false;
+    reiniciar();
+    if (fallo) return mostrarError(error, fallo.message);
+    sonido.exito();
+    await recargarReloj();
+    pintarHistorial();
+  });
+  function reiniciar() {
+    confirmando = null;
+    boton.textContent = 'Pasar al día siguiente';
+    boton.classList.remove('confirmando');
+  }
+
+  let pintado = false;
+  const dejar = alCambiarDia(({ dia, dia_empezado_en: desde }) => {
+    // Al salir de esta sección deja de escuchar el reloj
+    if (pintado && !diaGrande.isConnected) { dejar(); return; }
+    pintado = true;
+    const f = fechaJuego(dia);
+    diaGrande.textContent = String(dia);
+    diaTexto.replaceChildren(el('strong', {}, f.diaSemana), ` · Año ${f.anioRomano}`);
+    diaDesde.textContent = `Empezó el ${HORA.format(new Date(desde))} (hora de Madrid).`;
+  });
+
+  const reloj = el('section', { class: 'tarjeta admin-reloj' },
+    el('h3', { class: 'subtitulo' }, 'Reloj del juego'),
+    el('div', { class: 'admin-dia' },
+      el('div', {}, el('span', { class: 'admin-etiqueta' }, 'Día'), diaGrande),
+      el('div', {}, diaTexto, diaDesde)),
+    boton,
+    error,
+    el('p', { class: 'nota' },
+      'Pasa al día siguiente ahora mismo, aunque el día actual no haya terminado. Todos los jugadores lo ven al instante. ',
+      'De momento el día solo cambia así; el cambio automático a medianoche llegará con el calendario.'),
+  );
+
+  // ------------------------------------------------------------ historial
+  const lista = el('ol', { class: 'admin-historial' });
+  async function pintarHistorial() {
+    const { data, error: fallo } = await supabase.rpc('historial_reloj');
+    if (fallo) { lista.replaceChildren(el('li', { class: 'nota' }, fallo.message)); return; }
+    lista.replaceChildren(...data.map((h) => {
+      const f = fechaJuego(h.dia);
+      return el('li', {},
+        el('span', { class: 'admin-historial-dia' }, `Día ${h.dia}`),
+        el('span', {}, `${f.diaSemana} · Año ${f.anioRomano}`),
+        el('span', { class: 'nota' }, HORA.format(new Date(h.empezado_en))),
+        el('span', { class: 'nota' }, h.forzado_por ? `Pasado por ${h.forzado_por}` : 'Inicio del juego'));
+    }));
+  }
+  await pintarHistorial();
+
+  const historial = el('section', { class: 'tarjeta' },
+    el('h3', { class: 'subtitulo' }, 'Últimos días'),
+    lista);
+
+  return el('div', { class: 'admin' },
+    el('header', { class: 'seccion-cabecera' },
+      el('div', {},
+        el('p', { class: 'antetitulo' }, 'Administración'),
+        el('h2', {}, 'Herramientas de administrador'),
+        el('p', { class: 'nota' }, 'Solo lo ven las cuentas con permisos de administrador.'))),
+    el('div', { class: 'panel admin-cuerpo' }, reloj, historial),
+  );
+}

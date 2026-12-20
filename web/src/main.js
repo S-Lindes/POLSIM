@@ -22,6 +22,7 @@ import { pantallaPeriodico } from './pantallas/periodico.js';
 import { pantallaJuego } from './pantallas/juego.js';
 import { pantallaFundar, pantallaPrograma } from './pantallas/fundar.js';
 import { campanaNotificaciones, pararNotificaciones } from './notificaciones.js';
+import { relojCabecera, pararReloj } from './reloj.js';
 
 const app = document.getElementById('app');
 const cabeceraDerecha = document.getElementById('cabecera-derecha');
@@ -37,7 +38,7 @@ const estado = {
   dniVisto: false,       // ya ha visto su documento de identidad y ha pulsado "Continuar"
   fundando: false,       // está rellenando la fundación de un partido
   editandoPrograma: false, // el líder está cambiando el programa de su partido
-  seccion: 'inicio',     // sección de la barra lateral: 'inicio' | 'partido' | 'congreso'
+  seccion: 'inicio',     // sección de la barra lateral: 'inicio' | 'perfil' | 'partido' | 'congreso' | 'admin'
 };
 
 /** Cambia la pantalla visible: la anterior se desvanece y la nueva entra suavemente. */
@@ -55,7 +56,8 @@ async function mostrar(nodo) {
 
 function pintarCabecera() {
   cabeceraDerecha.replaceChildren();
-  if (!estado.sesion) return pararNotificaciones();
+  if (!estado.sesion) { pararReloj(); return pararNotificaciones(); }
+  if (estado.personaje) cabeceraDerecha.append(relojCabecera());
   const etiqueta = estado.perfil?.usuario
     ? `${estado.perfil.usuario}#${estado.perfil.numero}`
     : estado.sesion.user.email;
@@ -102,7 +104,7 @@ function irAlMenu() {
 
 async function cargarDatos() {
   const [perfil, personaje] = await Promise.all([
-    supabase.from('perfiles').select('numero, usuario').maybeSingle(),
+    supabase.from('perfiles').select('numero, usuario, admin').maybeSingle(),
     supabase.from('personajes').select('*').maybeSingle(),
   ]);
   if (perfil.error) throw perfil.error;

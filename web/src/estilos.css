@@ -85,6 +85,12 @@ p { margin: 0 0 1em; }
 .marca { display: inline-flex; align-items: baseline; gap: .5rem; font-weight: 700; font-size: 1.35rem; letter-spacing: -.01em; }
 .cabecera-controles, #cabecera-derecha { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
 .cabecera-usuario { color: var(--tinta-suave); }
+.reloj-cabecera {
+  display: inline-flex; align-items: center; height: 2.1rem; padding: 0 .75rem;
+  border: 1px solid var(--linea); font-size: .82rem; letter-spacing: .02em; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.reloj-cabecera strong { color: var(--rojo); margin-right: .1rem; }
 
 main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .cargando { color: var(--tinta-suave); padding: 4rem 0; }
@@ -1427,6 +1433,7 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
   display: grid; place-items: center; font: 700 .64rem/1 var(--helvetica); color: #fff; background: var(--rojo);
   font-variant-numeric: tabular-nums;
 }
+.avisos-insignia[hidden] { display: none; }
 .avisos-panel {
   position: absolute; top: calc(100% + .55rem); right: 0; z-index: 50; width: min(22rem, calc(100vw - 2rem));
   max-height: min(28rem, calc(100vh - 6rem)); overflow-y: auto;
@@ -1467,6 +1474,28 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
   }
 }
 .congreso-lado { display: grid; gap: 1.25rem; }
+/* Administración */
+.admin-cuerpo { margin-top: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.admin-dia { display: flex; align-items: center; gap: 1.25rem; margin: .4rem 0 1.1rem; }
+.admin-etiqueta { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-suave); }
+.admin-dia-numero { display: block; font-size: 4rem; line-height: .95; font-weight: 700; color: var(--rojo); font-variant-numeric: tabular-nums; }
+.admin-dia-texto { margin: 0 0 .2rem; font-size: 1.2rem; }
+.admin-dia .nota { margin: 0; }
+.admin-reloj .boton.confirmando { background: #111; border-color: #111; }
+.admin-reloj .error { margin-top: .75rem; }
+.admin-reloj > .nota { margin-top: 1rem; }
+.admin-historial { list-style: none; margin: 0; padding: 0; }
+.admin-historial li {
+  display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .2rem 1rem; padding: .6rem 0;
+  border-top: 1px solid var(--linea); font-size: .9rem;
+}
+.admin-historial li:first-child { border-top: 0; }
+.admin-historial li > :last-child { grid-column: 2 / -1; }
+.admin-historial .nota { margin: 0; font-size: .8rem; }
+.admin-historial-dia { font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .admin-cuerpo { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .reloj-cabecera { padding: 0 .5rem; font-size: .75rem; } }
+
 /* Perfil */
 .perfil-cuerpo { margin-top: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .perfil-dni .carne { margin: .4rem auto 0; max-width: 100%; }
