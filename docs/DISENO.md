@@ -400,6 +400,10 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   Astoria» y el emblema de la República encima, pilastras hexagonales, zócalo y cornisa; tribuna
   en tronco de pirámide con micrófono de cuello de cisne y folios; en la mesa de la presidencia,
   micrófonos, campanilla, vaso de agua y folios; un micrófono en cada escaño; moqueta con cenefa.
+- ✅ En la **mesa de la presidencia** se sientan tres: la **presidencia** (sillón rojo, en el centro),
+  la **vicepresidencia** (a su derecha) y el **letrado mayor** (a su izquierda), estos dos con el
+  mismo sillón que los diputados. 🟡 Falta decidir cómo se elige la vicepresidencia y si el
+  letrado mayor lo ocupa un jugador o un personaje IA.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
 

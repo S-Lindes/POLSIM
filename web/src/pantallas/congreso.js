@@ -47,7 +47,7 @@ export async function contenidoCongreso(personaje) {
     if (!info) {
       return [
         el('h3', { class: 'subtitulo' }, 'Escaño seleccionado'),
-        el('p', { class: 'nota' }, 'Pulsa un escaño o el sillón de la presidencia para ver sus datos.'),
+        el('p', { class: 'nota' }, 'Pulsa un escaño o un sillón de la mesa de la presidencia para ver sus datos.'),
       ];
     }
     if (info.tipo === 'presidencia') {
@@ -55,6 +55,20 @@ export async function contenidoCongreso(personaje) {
         el('h3', { class: 'subtitulo' }, 'Presidencia del Congreso'),
         el('p', { class: 'congreso-ficha-estado' }, 'Vacante'),
         el('p', { class: 'nota' }, 'La eligen los diputados por votación. Fija el orden del día y modera el pleno.'),
+      ];
+    }
+    if (info.tipo === 'vicepresidencia') {
+      return [
+        el('h3', { class: 'subtitulo' }, 'Vicepresidencia del Congreso'),
+        el('p', { class: 'congreso-ficha-estado' }, 'Vacante'),
+        el('p', { class: 'nota' }, 'Se sienta a la derecha de la presidencia y la sustituye cuando no está.'),
+      ];
+    }
+    if (info.tipo === 'letrado') {
+      return [
+        el('h3', { class: 'subtitulo' }, 'Letrado mayor'),
+        el('p', { class: 'congreso-ficha-estado' }, 'Sin asignar'),
+        el('p', { class: 'nota' }, 'Se sienta a la izquierda de la presidencia y asesora a la Mesa sobre el reglamento y los procedimientos del pleno.'),
       ];
     }
     if (info.tipo === 'tribuna') {
@@ -118,9 +132,12 @@ export async function contenidoCongreso(personaje) {
       alPasar: (info, x, y) => {
         etiqueta.hidden = !info;
         if (!info) return;
-        etiqueta.textContent = info.tipo === 'presidencia' ? 'Presidencia del Congreso · Vacante'
-          : info.tipo === 'tribuna' ? 'Tribuna de oradores'
-            : `Escaño ${info.numero} · Vacante`;
+        etiqueta.textContent = {
+          presidencia: 'Presidencia del Congreso · Vacante',
+          vicepresidencia: 'Vicepresidencia del Congreso · Vacante',
+          letrado: 'Letrado mayor · Sin asignar',
+          tribuna: 'Tribuna de oradores',
+        }[info.tipo] ?? `Escaño ${info.numero} · Vacante`;
         etiqueta.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y + 14)}px)`;
       },
     });
