@@ -75,7 +75,9 @@ p { margin: 0 0 1em; }
 .cabecera {
   position: sticky; top: 0; z-index: 10;
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  padding: .7rem 1.25rem;
+  /* Alto fijo: la barra lateral cuenta con 3.5rem; si la campana la hiciera más alta,
+     la página se podría bajar unos píxeles */
+  height: 3.5rem; padding: 0 1.25rem;
   border-bottom: 1px solid var(--negro);
   background: rgba(255, 255, 255, .94);
   backdrop-filter: blur(6px);
