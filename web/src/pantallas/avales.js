@@ -5,28 +5,19 @@ import { sonido } from '../sonido.js';
 /**
  * Recogida de avales (docs/DISENO.md §7.3), dentro de «Mi partido». El líder monta
  * stands en las circunscripciones con el dinero del fondo; cuántos avales recogen
- * depende de la popularidad del partido allí. También puede montar una página web,
+ * depende de la popularidad del partido allí (cuánta gente lo conoce) y de su
+ * afinidad con la circunscripción (interna: no se muestra). También puede montar una página web,
  * que recoge avales sola (más despacio) en todas las circunscripciones. Los avales
  * del día se cuentan al cambiar de día. El servidor comprueba todo (líder, día, dinero).
  */
 
-/** Cómo se ve la popularidad (factor de 0,5 a 2). */
-function popularidad(f) {
-  if (f >= 1.5) return ['alta', 'Alta'];
-  if (f >= 1) return ['media', 'Media'];
-  return ['baja', 'Baja'];
-}
+const PORCENTAJE = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 
-/**
- * Estimación de los avales que dan N stands el mismo día (la misma fórmula que el
- * servidor, solo para orientar al líder; el recuento de verdad lo hace el servidor).
- * Los electores son ~100 veces los avales necesarios.
- */
-const AVALES_POR_STAND = 200;
-function estimar(stands, factor, necesarios) {
-  if (!stands) return 0;
-  const s = Math.max((necesarios * 100) / 2500, 1);
-  return Math.round(AVALES_POR_STAND * factor * s * (1 - Math.exp(-stands / s)));
+/** Popularidad = % de los electores que conoce al partido en esa circunscripción. */
+function popularidad(p) {
+  if (p >= 15) return 'alta';
+  if (p >= 5) return 'media';
+  return 'baja';
 }
 
 export async function tarjetaAvales(p, { alRecargar }) {
@@ -49,7 +40,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
   pintarCaja();
 
   const filasNodos = filas.map((f) => {
-    const [clasePop, textoPop] = popularidad(Number(f.factor));
+    const pop = Number(f.popularidad);
     const pct = Math.min(100, (f.conseguidos / f.necesarios) * 100);
     const hoyTotal = f.previstos_hoy + f.web_hoy;
     const pctHoy = Math.min(100 - pct, (hoyTotal / f.necesarios) * 100);
@@ -67,8 +58,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
         montar.textContent = armado ? 'Pulsa otra vez' : `Montar · ${coronas(n * coste)}`;
         montar.disabled = n * coste > fondo;
         montar.classList.toggle('confirmando', !!armado);
-        const f2 = Number(f.factor);
-        extra.textContent = `≈ +${num(estimar(f.stands_hoy + n, f2, f.necesarios) - estimar(f.stands_hoy, f2, f.necesarios))} avales`;
+        extra.textContent = `≈ +${num(f.estimaciones[n - 1] ?? 0)} avales`;
       };
       const cambiar = (d) => { n = Math.max(1, Math.min(100, n + d)); cifra.textContent = String(n); clearTimeout(armado); armado = null; pintarBoton(); };
       montar.addEventListener('click', async () => {
@@ -94,7 +84,8 @@ export async function tarjetaAvales(p, { alRecargar }) {
     return el('li', { class: `avales-fila${hecho ? ' completa' : ''}` },
       el('div', { class: 'avales-titulo' },
         el('strong', {}, f.nombre),
-        el('span', { class: `avales-popularidad pop-${clasePop}`, title: `Factor ${String(f.factor).replace('.', ',')}` }, `Popularidad ${textoPop.toLowerCase()}`)),
+        el('span', { class: `avales-popularidad pop-${popularidad(pop)}`, title: 'Porcentaje de los electores de esta circunscripción que conoce al partido' },
+          `Popularidad ${PORCENTAJE.format(pop)} %`)),
       el('div', { class: 'avales-barra', role: 'img',
         'aria-label': `${num(f.conseguidos)} de ${num(f.necesarios)} avales${hoyTotal ? `, y unos ${num(hoyTotal)} más esta noche` : ''}` },
       el('span', { class: 'avales-hecho', style: `width:${pct}%` }),
@@ -169,8 +160,8 @@ export async function tarjetaAvales(p, { alRecargar }) {
     el('ol', { class: 'avales-lista' }, filasNodos),
     el('p', { class: 'nota' },
       `Para presentarse en una circunscripción hacen falta avales del 1 % de sus electores (${num(conseguidosTodos)} de ${num(necesariasTodas)} en total). `,
-      'Los avales no se compran: se montan stands para recoger firmas, y un stand recoge más donde el partido es más popular. ',
-      'Cada stand de más el mismo día rinde un poco menos. ',
+      'Los avales no se compran: se montan stands para recoger firmas. Un stand recoge más donde más gente conoce al partido (su popularidad) y donde más encaja su programa. ',
+      'Cada stand da a conocer el partido a unas 2.000 personas más, así que la popularidad sube al día siguiente. Cada stand de más el mismo día rinde un poco menos. ',
       lider ? 'Montar stands no se puede deshacer.' : 'Solo el líder puede montar stands, con el dinero de la caja del partido.'),
   );
 }

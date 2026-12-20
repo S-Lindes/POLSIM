@@ -485,9 +485,13 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
 - ✅ **Cómo se recogen:** los avales **no cuestan dinero por sí mismos**. Lo que cuesta es
   **montar stands** para recoger firmas. Solo el **líder** los monta, con el dinero de la caja del
   partido, en la tarjeta **Recogida de avales** de Mi partido. Montarlos no se puede deshacer.
-  - 🟡 Un stand cuesta **500 coronas** y, con popularidad media, recoge unos **200 avales**.
-  - Cuántos recoge depende de la **popularidad** del partido en esa circunscripción: con
-    popularidad alta recoge hasta el **doble**, con baja la **mitad**.
+  - 🟡 Un stand cuesta **500 coronas**. Cuántos avales recoge depende de la **popularidad** del
+    partido en esa circunscripción y de su **afinidad** con ella (ver abajo): con un 5 % de
+    popularidad y afinidad media, unos **200**; con un 0 % y poca afinidad, unos 50; con mucha
+    popularidad y mucha afinidad, hasta unos 900.
+  - 🟡 Cada stand **da a conocer el partido** a unas **2.000 personas** (solo cuenta a quien aún no
+    lo conocía), así que la popularidad sube al cambiar de día. En una circunscripción pequeña
+    se nota mucho más que en Alcácer.
   - Montar más stands el mismo día en el mismo sitio da más avales, pero cada stand de más rinde
     un poco menos (la gente ya ha firmado); en las circunscripciones grandes se nota menos.
   - Los avales del día se **cuentan al cambiar de día** (a medianoche). Mientras, se ve una
@@ -497,9 +501,13 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   🟡 **250 coronas**. Mientras el partido la tenga, cada día de recogida recoge avales sola en
   **todas las circunscripciones**, según la popularidad allí, pero **mucho más despacio** que los
   stands: 🟡 el **1 %** de los avales que hacen falta en cada una, al día (con popularidad media).
-- 🟡 **Popularidad provisional:** mientras no exista la popularidad (§7.4), se usa la **afinidad**
-  entre el programa del partido y el perfil ideológico de la circunscripción (§7.6): a 0 puntos
-  de distancia, factor 2; a 100 o más, factor 0,5.
+- ✅ **Popularidad y afinidad** (§7.4):
+  - La **popularidad** es **cuánta gente conoce al partido** en cada circunscripción (% de los
+    electores). Se ve en la tarjeta de avales.
+  - La **afinidad** es cuánto encaja el programa del partido con el perfil ideológico de la
+    circunscripción (§7.6). Es **interna: no se muestra**.
+  - 🟡 Rendimiento de la recogida = (0,5 + afinidad) × (0,5 + popularidad / 10). La afinidad va
+    de 0 (a 150 puntos de distancia o más en los 3 ejes) a 1; la popularidad cuenta hasta el 25 %.
 - ✅ **Plazo:** de lunes a jueves de la semana electoral (4 días); el viernes se presentan en la
   Junta Electoral Central (§3.4).
 
@@ -525,7 +533,11 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
 - ⏳ Catálogo completo de actos de campaña, con su coste y su efecto.
 
 **Popularidad ✅:**
+- Es **cuánta gente conoce al partido**: el % de los electores de cada circunscripción.
+- Todo partido **empieza con un 0 %** en todas las circunscripciones, **menos en la de su sede**,
+  donde empieza con un **5 %**.
 - Se mide **por circunscripción** (hacer campaña en un sitio no te hace popular en otro).
+- Sube con los **stands de recogida de avales** (§7.3).
 - Sube con los actos de campaña.
 - **Baja** con el paso del tiempo (si no se trabaja), con los **escándalos** y con las **malas
   gestiones**.
