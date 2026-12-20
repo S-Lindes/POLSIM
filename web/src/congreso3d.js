@@ -35,6 +35,7 @@ const COLOR = {
   metal: 0x2a2a2e,      // micrófonos
   luzMicro: 0xe4002b,
   papel: 0xfafafa,
+  figura: 0xcdc3b3,     // arena: neutro, no es el color de ningún partido
 };
 
 /** Material de caras planas: da el aspecto low poly. */
@@ -217,6 +218,22 @@ function folios(n = 3) {
   return g;
 }
 
+/**
+ * Figura sentada, como un peón: cuerpo en tronco de cono y cabeza redonda, low poly.
+ * Queda colocada sobre el asiento de un sillón (en sus coordenadas: mira hacia −z).
+ */
+function figuraSentada(material) {
+  const g = new THREE.Group();
+  const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.21, 0.62, 8), material);
+  cuerpo.position.set(0, 0.52 + 0.31, 0.02);
+  const cuello = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 8), material);
+  cuello.position.set(0, 0.52 + 0.65, 0.02);
+  const cabeza = new THREE.Mesh(new THREE.IcosahedronGeometry(0.135, 1), material);
+  cabeza.position.set(0, 0.52 + 0.81, 0.02);
+  for (const m of [cuerpo, cuello, cabeza]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  return g;
+}
+
 /** Un sillón: asiento, respaldo y pie. Mira hacia −z (el respaldo queda en +z). */
 function sillon(material, { alto = 1 } = {}) {
   const g = new THREE.Group();
@@ -370,8 +387,10 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   // presidencia, −x) y letrado mayor (a su izquierda, +x). Son solo decoración: no los
   // ocupa ningún jugador; al pasar el ratón se ve su nombre, pero no se pueden pulsar.
   // Mismo sillón que los diputados.
+  const matFigura = plano(COLOR.figura, { roughness: 0.75 });
   for (const [x, etiqueta] of [[-2.2, 'Vicepresidente del Congreso'], [2.2, 'Letrado mayor']]) {
     const s = sillon(matSillon);
+    s.add(figuraSentada(matFigura)); // alguien sentado, de color neutro
     s.position.set(x, 1.2, -4.25);
     s.rotation.y = Math.PI; // mira al hemiciclo
     const o = { grupo: null, material: null, info: { tipo: 'decorado', etiqueta } };

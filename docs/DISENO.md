@@ -405,6 +405,8 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   iguales a los de los diputados. Estos dos son **solo decorativos**: no se eligen, no los ocupa
   ningún jugador y no tienen función en el juego. Al pasar el ratón
   se ve su nombre («Vicepresidente del Congreso», «Letrado mayor»), sin estado ni ficha.
+  En ellos hay sentadas dos figuras low poly (cuerpo en cono y cabeza redonda) de color arena,
+  neutro para que no se confundan con ningún partido.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
 
