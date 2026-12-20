@@ -22,7 +22,7 @@ export async function contenidoCongreso(personaje) {
   const etiqueta = el('div', { class: 'congreso-etiqueta', hidden: true, 'aria-hidden': 'true' });
   const escenaNodo = el('div', { class: 'congreso-escena' }, etiqueta);
 
-  const vistas = [['general', 'General'], ['presidencia', 'Desde la presidencia'], ['planta', 'Planta']];
+  const vistas = [['general', 'General'], ['planta', 'Planta']];
   let vistaActual = 'general';
   const botonesVista = vistas.map(([clave, texto]) => el('button', {
     type: 'button', class: `congreso-vista${clave === vistaActual ? ' activa' : ''}`, 'aria-pressed': String(clave === vistaActual),

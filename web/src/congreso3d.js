@@ -44,8 +44,9 @@ const plano = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, fla
 // Posiciones de cámara para los botones de vista
 export const VISTAS = {
   general: { posicion: [0, 13.5, 20.5], objetivo: [0, 0.4, 1.4] },
-  presidencia: { posicion: [0, 8, -5.3], objetivo: [0, 0, 3.4] },
-  planta: { posicion: [0, 27, 7.4], objetivo: [0, 0, 1.4] },
+  // Desde arriba del todo, con la presidencia abajo y el hemiciclo arriba. La cámara se
+  // separa un poco hacia la presidencia (−z) para que la pantalla quede orientada así.
+  planta: { posicion: [0, 27, 1.35], objetivo: [0, 0, 1.6] },
 };
 
 /** Sector de corona circular extruido hacia arriba (gradas, pupitres). */
