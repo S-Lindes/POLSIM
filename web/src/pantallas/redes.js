@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js';
-import { el, num, coronas, mostrarError } from '../util.js';
+import { el, num, coronas, mostrarError, icono, iconos } from '../util.js';
 import { sonido } from '../sonido.js';
 import { logoPartido } from '../logo-partido.js';
 
@@ -142,34 +142,47 @@ export async function tarjetaChirper({ alIrAChirper, alRecargar }) {
 }
 
 // =====================================================================
-// Sección «Chirper»
+// Sección «Chirper»: muro con los posts de todos los partidos, perfil de
+// cada cuenta y, para el encargado de su partido, el botón «+» para publicar.
 // =====================================================================
 const HORA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
 
 function cuando(fecha) {
   const segundos = (Date.now() - new Date(fecha).getTime()) / 1000;
   if (segundos < 60) return 'ahora';
-  if (segundos < 3600) return `hace ${Math.floor(segundos / 60)} min`;
-  if (segundos < 86400) return `hace ${Math.floor(segundos / 3600)} h`;
+  if (segundos < 3600) return `${Math.floor(segundos / 60)} min`;
+  if (segundos < 86400) return `${Math.floor(segundos / 3600)} h`;
   return HORA.format(new Date(fecha));
 }
+
+const iconoMas = () => icono(['path', { d: 'M12 5v14M5 12h14' }]);
+const iconoCerrar = () => icono(['path', { d: 'M6 6l12 12M18 6L6 18' }]);
+const iconoCasa = () => icono(['path', { d: 'M3 11l9-7 9 7' }], ['path', { d: 'M5 9.5V20h14V9.5' }]);
 
 let canalAbierto = null;
 let numeroCanal = 0;
 
 export async function contenidoChirper(personaje) {
-  const [{ data: yo, error: e1 }, primeros] = await Promise.all([
+  const [{ data: yo, error: e1 }, { data: cuentas, error: e2 }] = await Promise.all([
     personaje.partido_id ? supabase.rpc('chirper_mi_partido') : Promise.resolve({ data: null, error: null }),
-    cargarPosts(),
+    supabase.from('partidos').select('id, nombre, siglas, color, logo').order('nombre'),
   ]);
   if (e1) throw e1;
-
-  const vistos = new Set();
-  const lista = el('ol', { class: 'chirper-lista', 'aria-label': 'Posts de Chirper', 'aria-live': 'polite' });
-  const vacio = el('p', { class: 'nota chirper-vacio' }, 'Todavía no ha publicado nadie.');
-  const mas = el('button', { type: 'button', class: 'boton boton-secundario chirper-mas' }, 'Cargar más');
-  const aviso = el('p', { class: 'error', role: 'alert', hidden: true });
+  if (e2) throw e2;
+  const miCuenta = yo ? cuentas.find((c) => c.id === yo.partido_id) : null;
   const puedoBorrar = (p) => yo && p.partido_id === yo.partido_id && (yo.soy_escritor || yo.soy_lider);
+
+  // ------------------------------------------------------------ columna central
+  const barra = el('header', { class: 'chirper-barra' });
+  const perfil = el('div', { class: 'chirper-perfil', hidden: true });
+  const lista = el('ol', { class: 'chirper-lista', 'aria-live': 'polite' });
+  const vacio = el('p', { class: 'chirper-vacio', hidden: true });
+  const mas = el('button', { type: 'button', class: 'boton boton-secundario chirper-mas', hidden: true }, 'Cargar más');
+  const aviso = el('p', { class: 'error', role: 'alert', hidden: true });
+  const columna = el('div', { class: 'chirper-columna' }, barra, perfil, aviso, lista, vacio, mas);
+
+  let vista = { cuenta: null };   // null = el muro con todos los partidos
+  const vistos = new Set();
 
   function post(p) {
     const texto = el('p', { class: 'chirp-texto' });
@@ -183,6 +196,7 @@ export async function contenidoChirper(personaje) {
     leer?.addEventListener('click', () => { abierto = !abierto; pintarTexto(); });
     pintarTexto();
 
+    const irACuenta = () => abrirCuenta(p.partido_id);
     const borrar = puedoBorrar(p)
       ? botonDoble('Borrar', 'Pulsa otra vez', async () => {
         const { error } = await supabase.rpc('borrar_chirp', { p_id: p.id });
@@ -191,12 +205,14 @@ export async function contenidoChirper(personaje) {
       }, 'boton-enlace chirp-borrar')
       : null;
 
-    return el('li', { class: 'chirp', 'data-id': String(p.id) },
-      el('div', { class: 'chirp-logo', 'aria-hidden': 'true' }, logoPartido(p.partidos, { clase: 'logo-partido', titulo: '' })),
+    return el('li', { class: 'chirp', 'data-id': String(p.id), 'data-fecha': p.creado_en },
+      el('button', { type: 'button', class: 'chirp-avatar', onclick: irACuenta, 'aria-label': `Ver la cuenta de ${p.partidos.nombre}` },
+        logoPartido(p.partidos, { titulo: '' })),
       el('div', { class: 'chirp-cuerpo' },
         el('header', { class: 'chirp-cabecera' },
-          el('strong', {}, p.partidos.nombre),
+          el('button', { type: 'button', class: 'chirp-nombre', onclick: irACuenta }, p.partidos.nombre),
           el('span', { class: 'chirp-usuario' }, `@${p.partidos.siglas}`),
+          el('span', { class: 'chirp-punto', 'aria-hidden': 'true' }, '·'),
           el('time', { datetime: p.creado_en, title: HORA.format(new Date(p.creado_en)) }, cuando(p.creado_en)),
           borrar),
         texto,
@@ -208,7 +224,7 @@ export async function contenidoChirper(personaje) {
       if (vistos.has(p.id)) continue;
       vistos.add(p.id);
       const nodo = post(p);
-      if (arriba) lista.prepend(nodo); else lista.append(nodo);
+      if (arriba) { nodo.classList.add('nuevo'); lista.prepend(nodo); } else lista.append(nodo);
     }
     vacio.hidden = vistos.size > 0;
   }
@@ -219,14 +235,25 @@ export async function contenidoChirper(personaje) {
     vacio.hidden = vistos.size > 0;
   }
 
-  anadir(primeros);
-  mas.hidden = primeros.length < POR_PAGINA;
+  async function cargarVista() {
+    vistos.clear();
+    lista.replaceChildren();
+    mostrarError(aviso, '');
+    mas.hidden = true;
+    vacio.hidden = true;
+    try {
+      const posts = await cargarPosts({ partido: vista.cuenta?.id });
+      anadir(posts);
+      mas.hidden = posts.length < POR_PAGINA;
+    } catch (err) {
+      mostrarError(aviso, err.message);
+    }
+  }
+
   mas.addEventListener('click', async () => {
-    const ultimo = lista.lastElementChild;
     mas.disabled = true;
     try {
-      const antes = ultimo?.querySelector('time')?.getAttribute('datetime');
-      const siguientes = await cargarPosts(antes);
+      const siguientes = await cargarPosts({ partido: vista.cuenta?.id, antes: lista.lastElementChild?.dataset.fecha });
       anadir(siguientes);
       mas.hidden = siguientes.length < POR_PAGINA;
     } catch (err) {
@@ -235,39 +262,127 @@ export async function contenidoChirper(personaje) {
     mas.disabled = false;
   });
 
-  // ------------------------------------------------------------ escribir
-  let escribir = null;
-  if (yo?.soy_escritor) {
+  // ------------------------------------------------------------ muro y cuentas
+  function abrirMuro() {
+    vista = { cuenta: null };
+    barra.replaceChildren(el('h2', { class: 'chirper-titulo' }, 'Inicio'),
+      el('span', { class: 'chirper-subtitulo' }, 'Lo último de todas las cuentas'));
+    perfil.hidden = true;
+    vacio.textContent = 'Todavía no ha publicado nadie.';
+    marcarCuenta();
+    cargarVista();
+  }
+
+  async function abrirCuenta(id) {
+    sonido.pagina?.();
+    const [{ data: c, error }, { count }] = await Promise.all([
+      supabase.from('partidos').select('id, nombre, siglas, color, logo, ciudades(nombre)').eq('id', id).single(),
+      supabase.from('chirps').select('id', { count: 'exact', head: true }).eq('partido_id', id),
+    ]);
+    if (error) return mostrarError(aviso, error.message);
+    vista = { cuenta: c };
+    barra.replaceChildren(
+      el('button', { type: 'button', class: 'chirper-atras', onclick: abrirMuro, 'aria-label': 'Volver al inicio' }, iconos.atras()),
+      el('div', {},
+        el('h2', { class: 'chirper-titulo' }, c.nombre),
+        el('span', { class: 'chirper-subtitulo' }, `${num(count ?? 0)} ${count === 1 ? 'post' : 'posts'}`)));
+    perfil.replaceChildren(
+      el('div', { class: 'chirper-portada', style: `background:${c.color}` }),
+      el('div', { class: 'chirper-perfil-cuerpo' },
+        el('div', { class: 'chirper-perfil-logo' }, logoPartido(c, { titulo: `Logo de ${c.siglas}` })),
+        el('h3', { class: 'chirper-perfil-nombre' }, c.nombre),
+        el('p', { class: 'chirp-usuario' }, `@${c.siglas}`),
+        c.ciudades ? el('p', { class: 'chirper-perfil-datos' }, `Sede en ${c.ciudades.nombre}`) : null,
+        miCuenta?.id === c.id && yo.soy_escritor
+          ? el('p', { class: 'chirper-perfil-tuya' }, 'Es la cuenta de tu partido y la llevas tú.')
+          : null));
+    perfil.hidden = false;
+    vacio.textContent = `${c.siglas} todavía no ha publicado nada.`;
+    marcarCuenta();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    cargarVista();
+  }
+
+  const botonesCuentas = cuentas.map((c) => el('li', {},
+    el('button', { type: 'button', class: 'chirper-cuenta', 'data-id': String(c.id), onclick: () => abrirCuenta(c.id) },
+      el('span', { class: 'chirper-cuenta-logo' }, logoPartido(c, { titulo: '' })),
+      el('span', { class: 'chirper-cuenta-texto' }, el('strong', {}, c.nombre), el('span', {}, `@${c.siglas}`)))));
+
+  function marcarCuenta() {
+    for (const li of botonesCuentas) {
+      const b = li.firstChild;
+      const si = vista.cuenta && b.dataset.id === String(vista.cuenta.id);
+      b.classList.toggle('activa', !!si);
+      if (si) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    }
+    inicio.classList.toggle('activa', !vista.cuenta);
+  }
+
+  const inicio = el('button', { type: 'button', class: 'chirper-inicio', onclick: abrirMuro }, iconoCasa(), 'Inicio');
+  const lado = el('aside', { class: 'chirper-lado' },
+    el('div', { class: 'chirper-marca' },
+      el('span', { class: 'chirper-logo-marca' }, 'Chirper'),
+      el('span', { class: 'nota' }, 'La red social de los partidos de Astoria.')),
+    inicio,
+    el('section', { class: 'chirper-cuentas' },
+      el('h3', { class: 'subtitulo' }, 'Cuentas'),
+      cuentas.length
+        ? el('ul', {}, botonesCuentas)
+        : el('p', { class: 'nota' }, 'Todavía no hay partidos.')));
+
+  // ------------------------------------------------------------ publicar (botón «+»)
+  let botonMas = null;
+  let ventana = null;
+  if (yo?.soy_escritor && miCuenta) {
     const campo = el('textarea', {
-      class: 'chat-campo chirper-campo', rows: '4', maxlength: String(MAXIMO_CHIRP), id: 'chirp-nuevo',
-      placeholder: '¿Qué quiere contar el partido?',
+      class: 'chirper-campo', rows: '6', maxlength: String(MAXIMO_CHIRP), id: 'chirp-nuevo',
+      placeholder: '¿Qué está pasando?', 'aria-label': 'Texto del post',
     });
     const contador = el('span', { class: 'chirper-contador' });
     const publicar = el('button', { type: 'submit', class: 'boton' }, 'Publicar');
+    const avisoVentana = el('p', { class: 'error', role: 'alert', hidden: true });
     const pintarContador = () => {
       contador.textContent = `${num(campo.value.length)} / ${num(MAXIMO_CHIRP)}`;
+      contador.classList.toggle('casi', campo.value.length > MAXIMO_CHIRP * 0.9);
       publicar.disabled = !campo.value.trim();
     };
     campo.addEventListener('input', pintarContador);
     pintarContador();
-    escribir = el('form', {
-      class: 'tarjeta chirper-escribir',
-      onsubmit: async (e) => {
-        e.preventDefault();
-        mostrarError(aviso, '');
-        publicar.disabled = true;
-        const { data: id, error } = await supabase.rpc('publicar_chirp', { p_texto: campo.value });
-        if (error) { sonido.error(); pintarContador(); return mostrarError(aviso, error.message); }
-        sonido.exito();
-        campo.value = '';
-        pintarContador();
-        const nuevo = await cargarPost(id);
-        if (nuevo) anadir([nuevo], { arriba: true });
+
+    ventana = el('dialog', { class: 'chirper-ventana', 'aria-labelledby': 'chirper-ventana-titulo' },
+      el('form', {
+        method: 'dialog',
+        onsubmit: async (e) => {
+          e.preventDefault();
+          mostrarError(avisoVentana, '');
+          publicar.disabled = true;
+          const { data: id, error } = await supabase.rpc('publicar_chirp', { p_texto: campo.value });
+          if (error) { sonido.error(); pintarContador(); return mostrarError(avisoVentana, error.message); }
+          sonido.exito();
+          campo.value = '';
+          pintarContador();
+          ventana.close();
+          const nuevo = await cargarPost(id);
+          if (nuevo && (!vista.cuenta || vista.cuenta.id === nuevo.partido_id)) anadir([nuevo], { arriba: true });
+        },
       },
-    },
-    el('label', { for: 'chirp-nuevo', class: 'subtitulo' }, 'Publicar en la cuenta del partido'),
-    campo,
-    el('div', { class: 'chirper-acciones' }, contador, publicar));
+      el('header', { class: 'chirper-ventana-cabecera' },
+        el('h2', { id: 'chirper-ventana-titulo' }, 'Nuevo post'),
+        el('button', { type: 'button', class: 'chirper-cerrar', 'aria-label': 'Cerrar', onclick: () => ventana.close() }, iconoCerrar())),
+      el('div', { class: 'chirper-ventana-cuerpo' },
+        el('div', { class: 'chirp-avatar' }, logoPartido(miCuenta, { titulo: '' })),
+        el('div', {},
+          el('p', { class: 'chirper-ventana-cuenta' }, el('strong', {}, miCuenta.nombre), ' ', el('span', { class: 'chirp-usuario' }, `@${miCuenta.siglas}`)),
+          campo)),
+      avisoVentana,
+      el('footer', { class: 'chirper-acciones' }, contador, publicar)));
+    ventana.addEventListener('click', (e) => { if (e.target === ventana) ventana.close(); });
+
+    botonMas = el('button', {
+      type: 'button', class: 'chirper-mas-boton', 'aria-label': `Escribir un post en la cuenta de ${miCuenta.siglas}`,
+      title: 'Escribir un post',
+      onclick: () => { ventana.showModal(); campo.focus(); },
+    }, iconoMas());
   }
 
   // ------------------------------------------------------------ en directo
@@ -275,6 +390,7 @@ export async function contenidoChirper(personaje) {
   const canal = supabase
     .channel(`chirper-${++numeroCanal}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chirps' }, async (cambio) => {
+      if (vista.cuenta && vista.cuenta.id !== cambio.new.partido_id) return;
       const nuevo = await cargarPost(cambio.new.id);
       if (nuevo) anadir([nuevo], { arriba: true });
     })
@@ -283,15 +399,9 @@ export async function contenidoChirper(personaje) {
   canalAbierto = canal;
 
   const nodo = el('div', { class: 'chirper' },
-    el('header', { class: 'seccion-cabecera' },
-      el('div', {},
-        el('p', { class: 'antetitulo' }, 'Red social'),
-        el('h2', {}, 'Chirper'),
-        el('p', { class: 'nota' }, 'Lo que publican las cuentas de los partidos. Cada partido tiene una y escribe en ella quien elige su líder.'))),
-    el('div', { class: 'chirper-cuerpo' },
-      escribir,
-      aviso,
-      el('section', { class: 'tarjeta chirper-muro' }, vacio, lista, mas)));
+    el('div', { class: 'chirper-app' }, columna, lado),
+    botonMas,
+    ventana);
 
   // Al salir de la sección se cierra la conexión en directo
   let estuvo = false;
@@ -303,13 +413,15 @@ export async function contenidoChirper(personaje) {
     supabase.removeChannel(canal);
   }, 3000);
 
+  abrirMuro();
   return nodo;
 }
 
 const CAMPOS_POST = 'id, partido_id, texto, creado_en, partidos(nombre, siglas, color, logo)';
 
-async function cargarPosts(antes) {
+async function cargarPosts({ partido, antes } = {}) {
   let consulta = supabase.from('chirps').select(CAMPOS_POST).order('creado_en', { ascending: false }).limit(POR_PAGINA);
+  if (partido) consulta = consulta.eq('partido_id', partido);
   if (antes) consulta = consulta.lt('creado_en', antes);
   const { data, error } = await consulta;
   if (error) throw error;

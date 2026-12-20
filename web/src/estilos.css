@@ -1501,24 +1501,101 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .chirper-encargado { display: grid; gap: .35rem; margin: 0 0 1rem; font-size: .88rem; }
 .chirper-encargado label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .chirper-selector { padding: .5rem .6rem; font: .92rem var(--helvetica); border: 1px solid var(--negro); border-radius: 0; background: #fff; }
-.chirper-cuerpo { display: grid; gap: 1.25rem; max-width: 46rem; }
-.chirper-escribir { display: grid; gap: .6rem; }
-.chirper-escribir .subtitulo { margin: 0; }
-.chirper-campo { resize: vertical; min-height: 6rem; }
+.chirper { margin-top: -2rem; }   /* la columna empieza pegada a la cabecera, como en una red social */
+.chirper-app { display: grid; grid-template-columns: minmax(0, 40rem) 18rem; gap: 2rem; justify-content: center; align-items: start; }
+.chirper-columna { min-height: calc(100vh - 3.5rem); background: #fff; border-left: 1px solid var(--linea); border-right: 1px solid var(--linea); }
+.chirper-barra {
+  position: sticky; top: 3.5rem; z-index: 5; display: flex; align-items: center; gap: 1rem;
+  min-height: 3.6rem; padding: .55rem 1.25rem; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--linea);
+}
+.chirper-barra > div { display: grid; }
+.chirper-titulo { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
+.chirper-subtitulo { font-size: .78rem; color: var(--tinta-suave); }
+.chirper-barra:has(> .chirper-titulo) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.chirper-atras { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--negro); cursor: pointer; }
+.chirper-atras:hover { background: #F2F2F3; }
+.chirper-atras svg { width: 20px; height: 20px; }
+
+/* Perfil de una cuenta */
+.chirper-portada { height: 9rem; }
+.chirper-perfil-cuerpo { position: relative; padding: 0 1.25rem 1.1rem; border-bottom: 1px solid var(--linea); }
+.chirper-perfil-logo { width: 6.5rem; height: 6.5rem; margin-top: -3.25rem; padding: .3rem; border-radius: 50%; background: #fff; }
+.chirper-perfil-logo .logo-partido { width: 100%; height: 100%; display: block; }
+.chirper-perfil-nombre { margin: .6rem 0 0; font-size: 1.35rem; letter-spacing: -.02em; }
+.chirper-perfil-cuerpo .chirp-usuario { margin: 0; }
+.chirper-perfil-datos { margin: .7rem 0 0; font-size: .85rem; color: var(--tinta-suave); }
+.chirper-perfil-tuya { margin: .6rem 0 0; font-size: .85rem; font-weight: 700; color: var(--rojo); }
+
+/* Posts */
+.chirper-lista { list-style: none; margin: 0; padding: 0; }
+.chirper-vacio { margin: 0; padding: 2.5rem 1.25rem; text-align: center; color: var(--tinta-suave); }
+.chirp { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .8rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--linea); transition: background .15s; }
+.chirp:hover { background: #FAFAFB; }
+.chirp.nuevo { animation: entrada .35s cubic-bezier(.2, .7, .3, 1) both; }
+.chirp-avatar { display: block; width: 3rem; height: 3rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.chirp-avatar .logo-partido { width: 100%; height: 100%; display: block; }
+.chirp-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .35rem; font-size: .92rem; }
+.chirp-nombre { padding: 0; border: 0; background: none; font: 700 .95rem var(--helvetica); color: var(--negro); cursor: pointer; }
+.chirp-nombre:hover { text-decoration: underline; }
+.chirp-usuario, .chirp-punto, .chirp-cabecera time { color: var(--tinta-suave); font-size: .88rem; }
+.chirp-borrar { margin-left: auto; font-size: .78rem; }
+.chirp-texto { margin: .2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: .97rem; }
+.chirp-leer { margin-top: .3rem; font-size: .85rem; }
+.chirper-mas { display: block; margin: 1rem auto; }
+.chirper-columna > .error { margin: 1rem 1.25rem 0; }
+
+/* Lateral: marca, inicio y cuentas */
+.chirper-lado { position: sticky; top: 5.5rem; display: grid; gap: 1rem; padding-top: 2rem; }
+.chirper-marca { display: grid; gap: .2rem; }
+.chirper-logo-marca { font-size: 1.6rem; font-weight: 800; letter-spacing: -.04em; color: var(--rojo); }
+.chirper-marca .nota { margin: 0; font-size: .82rem; }
+.chirper-inicio { display: flex; align-items: center; gap: .7rem; padding: .6rem .9rem; border: 0; border-radius: 999px; background: none; font: 700 1rem var(--helvetica); color: var(--negro); cursor: pointer; justify-self: start; }
+.chirper-inicio:hover, .chirper-inicio.activa { background: #F2F2F3; }
+.chirper-inicio svg { width: 20px; height: 20px; }
+.chirper-cuentas { padding: 1rem 0 .4rem; background: #fff; border: 1px solid var(--linea); }
+.chirper-cuentas .subtitulo { margin: 0 1rem .5rem; }
+.chirper-cuentas .nota { margin: 0 1rem .6rem; }
+.chirper-cuentas ul { list-style: none; margin: 0; padding: 0; }
+.chirper-cuenta { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: center; gap: .7rem; width: 100%; padding: .55rem 1rem; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--negro); }
+.chirper-cuenta:hover { background: #F7F7F8; }
+.chirper-cuenta.activa { background: #F2F2F3; box-shadow: inset 3px 0 0 var(--rojo); }
+.chirper-cuenta-logo .logo-partido { width: 2.4rem; height: 2.4rem; display: block; }
+.chirper-cuenta-texto { display: grid; min-width: 0; }
+.chirper-cuenta-texto strong { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chirper-cuenta-texto span { font-size: .8rem; color: var(--tinta-suave); }
+
+/* Botón «+» y ventana para publicar */
+.chirper-mas-boton {
+  position: fixed; right: clamp(1.25rem, 4vw, 3rem); bottom: 2rem; z-index: 20;
+  display: grid; place-items: center; width: 3.6rem; height: 3.6rem; padding: 0;
+  border: 0; border-radius: 50%; background: var(--rojo); color: #fff; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(228, 0, 43, .35); transition: transform .15s, box-shadow .15s;
+}
+.chirper-mas-boton:hover { transform: scale(1.06); box-shadow: 0 8px 22px rgba(228, 0, 43, .45); }
+.chirper-mas-boton:focus-visible { outline: 3px solid var(--negro); outline-offset: 3px; }
+.chirper-mas-boton svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.chirper-ventana { width: min(36rem, calc(100vw - 2rem)); padding: 0; border: 0; border-top: 3px solid var(--rojo); background: #fff; color: var(--negro); }
+.chirper-ventana::backdrop { background: rgba(10, 10, 12, .45); }
+.chirper-ventana[open] { animation: entrada .25s cubic-bezier(.2, .7, .3, 1) both; }
+.chirper-ventana form { display: grid; gap: .8rem; padding: 1rem 1.25rem 1.25rem; }
+.chirper-ventana-cabecera { display: flex; justify-content: space-between; align-items: center; }
+.chirper-ventana-cabecera h2 { margin: 0; font-size: 1.1rem; }
+.chirper-cerrar { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--negro); cursor: pointer; }
+.chirper-cerrar:hover { background: #F2F2F3; }
+.chirper-ventana-cuerpo { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .8rem; }
+.chirper-ventana-cuerpo .chirp-avatar { cursor: default; }
+.chirper-ventana-cuenta { margin: 0 0 .4rem; font-size: .92rem; }
+.chirper-campo { width: 100%; min-height: 8rem; resize: vertical; padding: .2rem 0; border: 0; border-bottom: 1px solid var(--linea); font: 1.05rem/1.45 var(--helvetica); color: var(--negro); background: none; }
+.chirper-campo:focus { outline: none; border-bottom-color: var(--rojo); }
 .chirper-acciones { display: flex; justify-content: flex-end; align-items: center; gap: .8rem; }
 .chirper-contador { font-size: .78rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
-.chirper-muro { padding-top: .4rem; padding-bottom: .4rem; }
-.chirper-lista { list-style: none; margin: 0; padding: 0; }
-.chirper-vacio { margin: .8rem 0; }
-.chirp { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .8rem; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
-.chirp:last-child { border-bottom: 0; }
-.chirp-logo .logo-partido { width: 2.6rem; height: 2.6rem; display: block; }
-.chirp-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; font-size: .9rem; }
-.chirp-usuario, .chirp-cabecera time { color: var(--tinta-suave); font-size: .82rem; }
-.chirp-borrar { margin-left: auto; font-size: .78rem; }
-.chirp-texto { margin: .3rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
-.chirp-leer { margin-top: .3rem; font-size: .82rem; }
-.chirper-mas { margin: .8rem 0 .4rem; }
+.chirper-contador.casi { color: var(--rojo); font-weight: 700; }
+@media (max-width: 1100px) {
+  .chirper-app { grid-template-columns: minmax(0, 1fr); }
+  .chirper-lado { position: static; order: -1; padding-top: 1.5rem; }
+  .chirper { margin-top: 0; }
+}
 .campana-cuerpo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 .campana-cifra { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .campana-influencia .nota { margin: .2rem 0 0; }
