@@ -21,9 +21,15 @@ function popularidad(p) {
 }
 
 export async function tarjetaAvales(p, { alRecargar }) {
-  const { data: filas, error } = await supabase.rpc('avales_mi_partido');
+  const [{ data: filas, error }, { data: inf, error: errorInf }] = await Promise.all([
+    supabase.rpc('avales_mi_partido'),
+    supabase.rpc('influencia_mi_partido'),
+  ]);
   if (error) throw error;
+  if (errorInf) throw errorInf;
   if (!filas.length) return null;
+  const influencia = inf?.[0]?.influencia ?? 0;
+  const popInfluencia = Number(inf?.[0]?.popularidad_al_dia ?? 0);
 
   const {
     abierta, soy_lider: lider, coste_stand: coste, dias_restantes: diasRestantes,
@@ -144,6 +150,14 @@ export async function tarjetaAvales(p, { alRecargar }) {
       el('span', { class: 'nota' }, 'El líder puede montar una página web que recoge avales sola, más despacio que los stands.'));
   }
 
+  // ------------------------------------------------------------ influencia de los afiliados
+  const bloqueInfluencia = el('div', { class: 'avales-influencia' },
+    el('span', {}, 'Influencia de los afiliados'),
+    el('strong', {}, num(influencia)),
+    el('span', { class: 'nota' }, influencia
+      ? `Cada noche suma +${PORCENTAJE.format(popInfluencia)} % de popularidad en todas las circunscripciones.`
+      : 'Ningún afiliado tiene influencia todavía, así que no suma popularidad.'));
+
   let estado;
   if (abierta) {
     estado = `Recogida abierta: ${diasRestantes === 1 ? 'hoy es el último día' : `quedan ${diasRestantes} días, contando hoy`}. Los avales del día se cuentan a medianoche.`;
@@ -160,6 +174,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
       ? el('div', { class: 'recurso avales-caja' }, el('span', {}, `Caja de ${p.siglas}`), caja,
         el('small', { class: 'nota' }, `Cada stand cuesta ${coronas(coste)}.`))
       : null,
+    bloqueInfluencia,
     web,
     aviso,
     el('ol', { class: 'avales-lista' }, filasNodos),
@@ -167,6 +182,7 @@ export async function tarjetaAvales(p, { alRecargar }) {
       `Para presentarse en una circunscripción hacen falta avales del 1 % de sus electores (${num(conseguidosTodos)} de ${num(necesariasTodas)} en total). `,
       'Los avales no se compran: se montan stands para recoger firmas. Un stand recoge más donde más gente conoce al partido (su popularidad) y donde más encaja su programa. ',
       'Un stand se queda puesto hasta el final de la semana electoral: recoge avales cada día de recogida y sube la popularidad 0,5 puntos cada día. Solo se paga al montar uno nuevo. Cuantos más stands hay en un sitio, menos rinde cada uno. ',
+      'Además, cada punto de influencia de los afiliados suma 0,02 puntos de popularidad al día en todas las circunscripciones. ',
       lider ? 'Montar stands no se puede deshacer.' : 'Solo el líder puede montar stands, con el dinero de la caja del partido.'),
   );
 }
