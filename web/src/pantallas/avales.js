@@ -1,6 +1,7 @@
 import { supabase } from '../supabase.js';
 import { el, num, coronas, mostrarError, iconos } from '../util.js';
 import { sonido } from '../sonido.js';
+import { tarjetaTicTac, tarjetaChirper } from './redes.js';
 
 /**
  * Actos de campaña (docs/DISENO.md §7.3 y §7.4). En «Mi partido» hay una tarjeta corta
@@ -166,12 +167,6 @@ async function piezasCampana(p, { alRecargar }) {
       ? `Cada noche suma +${PORCENTAJE.format(popInfluencia)} % de popularidad al partido en todas las circunscripciones (0,01 por cada punto de influencia de sus afiliados).`
       : 'Ningún afiliado tiene influencia todavía, así que no suma popularidad. Cada punto de influencia de los afiliados suma 0,01 % de popularidad al día en todas las circunscripciones.'));
 
-  // ------------------------------------------------------------ redes sociales (pendiente)
-  const tarjetaRedes = el('section', { class: 'tarjeta campana-pronto' },
-    el('div', { class: 'tarjeta-cabecera' },
-      el('h3', { class: 'subtitulo' }, 'Redes sociales'),
-      el('span', { class: 'etiqueta-tipo' }, 'Próximamente')),
-    el('p', { class: 'nota' }, 'Crear perfiles del partido en redes sociales para darlo a conocer.'));
 
   let estado;
   if (abierta) {
@@ -198,7 +193,7 @@ async function piezasCampana(p, { alRecargar }) {
       lider ? 'Montar stands no se puede deshacer.' : 'Solo el líder puede montar stands, con el dinero de la caja del partido.'),
   );
 
-  return { tarjetaAvales, tarjetaWeb, tarjetaInfluencia, tarjetaRedes };
+  return { tarjetaAvales, tarjetaWeb, tarjetaInfluencia };
 }
 
 // =====================================================================
@@ -215,7 +210,7 @@ export async function tarjetaCampana({ alAbrir }) {
       el('h3', { class: 'subtitulo' }, 'Actos de campaña'),
       el('span', { class: 'avales-resumen' }, el('strong', {}, String(completas)), ` de ${filas.length} con avales`)),
     el('p', { class: 'nota' },
-      'Stands para recoger avales, la página web y más formas de dar a conocer el partido.',
+      'Stands para recoger avales, la página web y las redes sociales (TicTac y Chirper) para dar a conocer el partido.',
       abierta ? el('strong', { class: 'campana-abierta' }, ' Hoy hay recogida de avales.') : null),
     el('button', { type: 'button', class: 'boton', onclick: alAbrir }, 'Actos de campaña'));
 }
@@ -223,7 +218,7 @@ export async function tarjetaCampana({ alAbrir }) {
 // =====================================================================
 // Pantalla «Actos de campaña»
 // =====================================================================
-export async function contenidoCampana(personaje, { alIrAPartido, alRecargar }) {
+export async function contenidoCampana(personaje, { alIrAPartido, alIrAChirper, alRecargar }) {
   const volver = el('button', { type: 'button', class: 'boton-enlace volver-menu', onclick: alIrAPartido }, iconos.atras(), 'Volver a Mi partido');
   if (!personaje.partido_id) {
     return el('section', { class: 'tarjeta' },
@@ -233,7 +228,11 @@ export async function contenidoCampana(personaje, { alIrAPartido, alRecargar }) 
   }
   const { data: p, error } = await supabase.from('partidos').select('siglas, nombre').eq('id', personaje.partido_id).single();
   if (error) throw error;
-  const piezas = await piezasCampana(p, { alRecargar });
+  const [piezas, tictac, chirper] = await Promise.all([
+    piezasCampana(p, { alRecargar }),
+    tarjetaTicTac({ alRecargar }),
+    tarjetaChirper({ alIrAChirper, alRecargar }),
+  ]);
   if (!piezas) return el('section', { class: 'tarjeta' }, el('p', { class: 'nota' }, 'No hay datos de campaña.'), volver);
 
   return el('div', { class: 'campana' },
@@ -245,5 +244,5 @@ export async function contenidoCampana(personaje, { alIrAPartido, alRecargar }) 
       volver),
     el('div', { class: 'panel campana-cuerpo' },
       el('div', { class: 'panel-columna' }, piezas.tarjetaAvales),
-      el('div', { class: 'panel-columna' }, piezas.tarjetaInfluencia, piezas.tarjetaWeb, piezas.tarjetaRedes)));
+      el('div', { class: 'panel-columna' }, piezas.tarjetaInfluencia, tictac, chirper, piezas.tarjetaWeb)));
 }

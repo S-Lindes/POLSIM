@@ -478,8 +478,7 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
 
 ### 7.3 Avales ✅
 - ✅ En «Mi partido» hay una tarjeta corta, **Actos de campaña**, con un botón que abre su propia
-  pantalla: recogida de avales con stands, influencia de los afiliados, página web y (próximamente)
-  **perfiles en redes sociales**.
+  pantalla: recogida de avales con stands, influencia de los afiliados, redes sociales y página web.
 - Para presentarse en una circunscripción, un partido necesita avales de **al menos el 1 % de los
   electores de esa circunscripción**.
 - Si quiere presentarse en **todas**, tiene que recoger avales en **todas**. En total, el 1 % del
@@ -548,6 +547,27 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
   donde empieza con un **5 %**.
 - Se mide **por circunscripción** (hacer campaña en un sitio no te hace popular en otro).
 - Sube con los **stands de recogida de avales**: 0,5 puntos por stand y día (§7.3).
+- Sube con **TicTac** (red social): forma muy pasiva de ganar popularidad en **todas** las
+  circunscripciones. **Cada 10.000 seguidores = 1 punto** de popularidad (si se pierden
+  seguidores, se pierde también).
+  - Hace falta contratar un **community manager** (solo el líder). Su sueldo es anual (1 año =
+    1 semana) y se paga **cada noche**: sueldo / 7.
+
+    | CM | Experiencia | Sueldo | Al día | Seguidores al día (secreto) |
+    |---|---|---:|---:|---:|
+    | Daniel Rojas Pérez | Baja | 1.200 | 172 | ~100 |
+    | Carlos Rodríguez Quintero | Media | 1.600 | 229 | ~350 |
+    | Juan Pablo Ballesteros de León | Profesional | 2.200 | 315 | ~750 |
+
+  - Los seguidores de cada día son algo aleatorios (de la mitad a una vez y media). El jugador
+    solo ve la experiencia y el coste al día de cada CM, y los seguidores totales de la cuenta.
+  - Se le puede despedir o cambiar por otro cuando se quiera. Si la caja no llega para pagarle,
+    se va. **Sin CM, la cuenta pierde el 2 % de sus seguidores cada noche.**
+  - Los posts de TicTac son automáticos y no se ven.
+- **Chirper** (red social): cada partido tiene una cuenta; escribe el **encargado** que elige el
+  líder (o el propio líder). Posts de hasta **10.000 caracteres**, que leen todos los jugadores en
+  la sección «Chirper» (en directo). **No tiene ningún efecto** en el juego. El encargado o el
+  líder pueden borrar los posts del partido.
 - Sube con la **influencia de los afiliados**: cada noche se suma la influencia de todos los
   afiliados del partido y cada punto suma **0,01 puntos** de popularidad en **todas** las
   circunscripciones (por ejemplo, 40 de influencia = +0,4 al día en cada una). Pasa todos los

@@ -7,6 +7,7 @@ import { contenidoPerfil } from './perfil.js';
 import { contenidoAdmin } from './admin.js';
 import { contenidoCalendario } from './calendario.js';
 import { contenidoCampana } from './avales.js';
+import { contenidoChirper } from './redes.js';
 
 /** Pantallas que no están en la barra lateral, y qué sección marcan en ella. */
 const SUBSECCIONES = { campana: 'partido' };
@@ -23,6 +24,8 @@ const SECCIONES = [
     ['path', { d: 'M3.5 10h17M8 3v4M16 3v4' }])],
   // Bandera del partido
   ['partido', 'Mi partido', () => icono(['path', { d: 'M5 21V4' }], ['path', { d: 'M5 4h12l-2.5 4L17 12H5' }])],
+  // Bocadillo de conversación
+  ['chirper', 'Chirper', () => icono(['path', { d: 'M4 5h16v11H9l-5 4z' }], ['path', { d: 'M8 9.5h8M8 12.5h5' }])],
   // Edificio con columnas
   ['congreso', 'Congreso', () => icono(
     ['path', { d: 'M3 9l9-5 9 5z' }],
@@ -75,6 +78,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     ...acciones,
     alIrAPartido: () => ir('partido'),
     alIrACampana: () => ir('campana'),
+    alIrAChirper: () => ir('chirper'),
   };
 
   async function cargar(clave) {
@@ -84,6 +88,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (clave === 'admin') return contenidoAdmin(personaje, opciones);
     if (clave === 'calendario') return contenidoCalendario(personaje, opciones);
     if (clave === 'campana') return contenidoCampana(personaje, opciones);
+    if (clave === 'chirper') return contenidoChirper(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 

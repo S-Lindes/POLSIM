@@ -1484,6 +1484,41 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
 .avales-estado.abierta { color: var(--tinta); font-weight: 700; }
 .avales-caja { display: grid; gap: .1rem; margin-bottom: 1rem; }
 .avales-caja strong { font-size: 1.6rem; color: var(--rojo); }
+/* TicTac */
+.tictac-seguidores { font-size: .85rem; color: var(--tinta-suave); white-space: nowrap; }
+.tictac-seguidores strong { font-size: 1.25rem; color: var(--negro); font-variant-numeric: tabular-nums; }
+.tarjeta-tictac > .nota, .tarjeta-chirper > .nota { margin: .2rem 0 .9rem; }
+.tictac-cm, .tictac-lista li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.tictac-cm { padding: .75rem .9rem; border: 1px solid var(--linea); border-left: 3px solid #1F8A4C; background: #fff; }
+.tictac-cm > div, .tictac-lista li > div { display: grid; gap: .1rem; }
+.tictac-cm .nota, .tictac-lista .nota { margin: 0; font-size: .8rem; }
+.tictac-sin-cm { margin: 0; padding: .75rem .9rem; border: 1px solid var(--linea); border-left: 3px solid var(--tinta-suave); font-size: .85rem; }
+.tictac-lista { list-style: none; margin: .8rem 0 0; padding: 0; }
+.tictac-lista li { padding: .65rem 0; border-top: 1px solid var(--linea); }
+.tictac-lista .boton { white-space: nowrap; }
+.tictac-nota { margin: .9rem 0 0; font-size: .78rem; }
+/* Chirper */
+.chirper-encargado { display: grid; gap: .35rem; margin: 0 0 1rem; font-size: .88rem; }
+.chirper-encargado label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.chirper-selector { padding: .5rem .6rem; font: .92rem var(--helvetica); border: 1px solid var(--negro); border-radius: 0; background: #fff; }
+.chirper-cuerpo { display: grid; gap: 1.25rem; max-width: 46rem; }
+.chirper-escribir { display: grid; gap: .6rem; }
+.chirper-escribir .subtitulo { margin: 0; }
+.chirper-campo { resize: vertical; min-height: 6rem; }
+.chirper-acciones { display: flex; justify-content: flex-end; align-items: center; gap: .8rem; }
+.chirper-contador { font-size: .78rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.chirper-muro { padding-top: .4rem; padding-bottom: .4rem; }
+.chirper-lista { list-style: none; margin: 0; padding: 0; }
+.chirper-vacio { margin: .8rem 0; }
+.chirp { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .8rem; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
+.chirp:last-child { border-bottom: 0; }
+.chirp-logo .logo-partido { width: 2.6rem; height: 2.6rem; display: block; }
+.chirp-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; font-size: .9rem; }
+.chirp-usuario, .chirp-cabecera time { color: var(--tinta-suave); font-size: .82rem; }
+.chirp-borrar { margin-left: auto; font-size: .78rem; }
+.chirp-texto { margin: .3rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.chirp-leer { margin-top: .3rem; font-size: .82rem; }
+.chirper-mas { margin: .8rem 0 .4rem; }
 .campana-cuerpo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 .campana-cifra { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .campana-influencia .nota { margin: .2rem 0 0; }
