@@ -482,6 +482,20 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
      firmas.
 - Por eso habrá partidos que solo puedan recoger firmas en una circunscripción, y otros que lo
   intenten en todas pero solo consigan presentarse en la mitad.
+- ✅ **Cómo se recogen:** los avales **no cuestan dinero por sí mismos**. Lo que cuesta es
+  **montar stands** para recoger firmas. Solo el **líder** los monta, con el dinero de la caja del
+  partido, en la tarjeta **Recogida de avales** de Mi partido. Montarlos no se puede deshacer.
+  - 🟡 Un stand cuesta **500 coronas** y, con popularidad media, recoge unos **100 avales**.
+  - Cuántos recoge depende de la **popularidad** del partido en esa circunscripción: con
+    popularidad alta recoge hasta el **doble**, con baja la **mitad**.
+  - Montar más stands el mismo día en el mismo sitio da más avales, pero cada stand de más rinde
+    un poco menos (la gente ya ha firmado); en las circunscripciones grandes se nota menos.
+  - Los avales del día se **cuentan al cambiar de día** (a medianoche). Mientras, se ve una
+    estimación.
+  - Los afiliados ven cómo va la recogida en cada circunscripción; los demás partidos no.
+- 🟡 **Popularidad provisional:** mientras no exista la popularidad (§7.4), se usa la **afinidad**
+  entre el programa del partido y el perfil ideológico de la circunscripción (§7.6): a 0 puntos
+  de distancia, factor 2; a 100 o más, factor 0,5.
 - ✅ **Plazo:** de lunes a jueves de la semana electoral (4 días); el viernes se presentan en la
   Junta Electoral Central (§3.4).
 

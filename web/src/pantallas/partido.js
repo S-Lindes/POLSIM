@@ -4,6 +4,7 @@ import { sonido } from '../sonido.js';
 import { EJES, etiquetaEje, barrasIdeologia } from '../ideologia.js';
 import { logoPartido } from '../logo-partido.js';
 import { tarjetasFinanciacion } from './financiacion.js';
+import { tarjetaAvales } from './avales.js';
 import { chatPartido } from './chat.js';
 
 /**
@@ -169,9 +170,10 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
   );
 
   // Fondo y financiación (aportar parte del patrimonio a la caja) y chat del partido
-  const [financiacion, chat] = await Promise.all([
+  const [financiacion, chat, avales] = await Promise.all([
     tarjetasFinanciacion(personaje, p, { alRecargar }),
     chatPartido(personaje, p),
+    tarjetaAvales(p, { alRecargar }),
   ]);
 
   // Afiliados
@@ -238,7 +240,7 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar }) {
 
   return el('div', { class: 'panel mi-partido-con' },
     el('div', { class: 'panel-columna' }, ficha, programaTarjeta),
-    el('div', { class: 'panel-columna' }, financiacion.aportar, financiacion.historial, solicitudes, listaAfiliados, salida),
+    el('div', { class: 'panel-columna' }, avales, financiacion.aportar, financiacion.historial, solicitudes, listaAfiliados, salida),
     el('div', { class: 'panel-columna columna-chat' }, chat),
   );
 }

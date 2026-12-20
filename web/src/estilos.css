@@ -1477,6 +1477,36 @@ main:has(> .juego) { max-width: none; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4re
   }
 }
 .congreso-lado { display: grid; gap: 1.25rem; }
+/* Recogida de avales */
+.avales-resumen { font-size: .85rem; color: var(--tinta-suave); white-space: nowrap; }
+.avales-resumen strong { color: var(--rojo); font-size: 1.25rem; }
+.avales-estado { margin: .2rem 0 .9rem; }
+.avales-estado.abierta { color: var(--tinta); font-weight: 700; }
+.avales-caja { display: grid; gap: .1rem; margin-bottom: 1rem; }
+.avales-caja strong { font-size: 1.6rem; color: var(--rojo); }
+.avales-lista { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; }
+.avales-fila { display: grid; gap: .4rem; padding: .8rem 0; border-top: 1px solid var(--linea); }
+.avales-fila:first-child { border-top: 0; padding-top: 0; }
+.avales-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.avales-popularidad { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.pop-alta { color: #1F8A4C; }
+.pop-media { color: var(--tinta-suave); }
+.pop-baja { color: var(--rojo); }
+.avales-barra { display: flex; height: 8px; background: var(--linea); overflow: hidden; }
+.avales-hecho { background: var(--tinta); }
+.avales-hoy { background: repeating-linear-gradient(135deg, var(--rojo) 0 4px, #f3a3b2 4px 8px); }
+.avales-fila.completa .avales-hecho { background: #1F8A4C; }
+.avales-cifras { display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin: 0; font-size: .85rem; color: var(--tinta-suave); }
+.avales-cifras strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
+.avales-previstos { color: var(--rojo); }
+.avales-controles { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; }
+.avales-contador { display: flex; align-items: center; border: 1px solid var(--linea); background: #fff; }
+.avales-mas-menos { width: 2.1rem; height: 2.1rem; border: 0; background: none; font: inherit; font-size: 1.1rem; cursor: pointer; }
+.avales-mas-menos:hover { background: var(--linea); }
+.avales-n { min-width: 2rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.avales-extra { margin-right: auto; white-space: nowrap; font-size: .8rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.avales-montar { height: 2.1rem; padding: 0 .8rem; font-size: .85rem; white-space: nowrap; }
+
 /* Calendario */
 .cal-hoy { margin-top: 1.25rem; }
 .cal-hoy-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
