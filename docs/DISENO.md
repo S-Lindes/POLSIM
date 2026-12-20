@@ -593,7 +593,8 @@ Cada partido tiene un **fondo del partido**, separado del patrimonio de sus miem
     se va. **Sin CM, la cuenta pierde el 2 % de sus seguidores cada noche.**
   - Los posts de TicTac son automáticos y no se ven.
 - **Chirper** (red social): **no tiene ningún efecto** en el juego. Lo leen todos los jugadores
-  en la sección **«Internet»** del menú (icono de globo), en directo. Se ve como una web dentro
+  en la sección **«Internet»** del menú (icono de globo; el navegador tiene una pestaña por web:
+  Chirper y el Instituto Astoriano de Opinión), en directo. Se ve como una web dentro
   de un **navegador** que ocupa todo el hueco: pestaña con el título de la página y barra con la
   dirección (`https://chirper.as`, `/usuario`, `/etiqueta/x`, `/siguiendo`), que no se puede
   cambiar, y botones de atrás, adelante y recargar.
@@ -627,6 +628,34 @@ El voto de los ciudadanos IA depende de:
 2. **Popularidad** del partido en su circunscripción.
 3. **Voto útil:** si hay dos partidos parecidos, el ciudadano IA suele inclinarse por el que tiene
    **más posibilidades** de conseguir escaño.
+
+**Modelo de voto ✅** (el mismo para las encuestas y para la votación del domingo), en cada
+circunscripción:
+- Solo vota a un partido quien lo **conoce** (popularidad). De ellos, le vota más gente cuanto más
+  encaja su programa (afinidad): votos posibles = electores × popularidad × (0,2 + 0,8 ×
+  afinidad^1,5) × 0,7.
+- Si la suma pasa del **72 %** de los electores, se reparte a escala (quien conoce varios partidos
+  solo vota a uno). Un **1,5 %** de los votantes vota en blanco.
+- **Voto útil:** un partido por debajo de lo que hace falta para un escaño (1 / (2 × escaños) de
+  los votos) pierde un **25 %** de sus votos, que van al partido más cercano en ideología que sí
+  llega (si está a menos de 100 puntos; si no, se abstienen).
+- Un poco de **azar** por partido y circunscripción. Escaños con **Sainte-Laguë**.
+
+**Preocupaciones de la ciudadanía ✅:** cada circunscripción tiene el % de ciudadanos que menciona
+cada problema (economía, sociedad, reparaciones, política, vivienda, seguridad, sanidad, educación
+y medio ambiente; datos internos). La media nacional, ponderada por electores, da los temas que más
+preocupan; los **4 primeros son los bloques del debate**. De momento: economía, sociedad,
+reparaciones y política. 🟡 Más adelante cambiarán con las leyes y los sucesos.
+
+**Encuestas ✅:** cada noche, al cambiar de día, el **Instituto Astoriano de Opinión** (IAO)
+publica un **barómetro** en su web, `https://iao.as`, dentro de «Internet»:
+- Estimación de voto y de escaños (con la diferencia respecto al día anterior) y la tira de los
+  52 escaños.
+- Participación, cuánto se conoce a cada partido y los principales problemas.
+- Ficha técnica: entre 2.400 y 3.600 entrevistas (error de unos ±2 puntos). Usa el modelo de voto
+  con más azar (±12 % por partido y circunscripción).
+- Una vez proclamadas las candidaturas, cada partido solo cuenta donde se presenta.
+- **Hemeroteca** con los barómetros anteriores. «Reiniciar la partida» las borra.
 
 ### 7.6 Circunscripciones ✅
 **Astoria es una isla**: no tiene fronteras terrestres. Se divide en **6 circunscripciones**.

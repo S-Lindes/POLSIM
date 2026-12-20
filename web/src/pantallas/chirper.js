@@ -28,8 +28,6 @@ const iconoMas = () => icono(['path', { d: 'M12 5v14M5 12h14' }]);
 const iconoCerrar = () => icono(['path', { d: 'M6 6l12 12M18 6L6 18' }]);
 const iconoCasa = () => icono(['path', { d: 'M3 11l9-7 9 7' }], ['path', { d: 'M5 9.5V20h14V9.5' }]);
 const iconoSiguiendo = () => icono(['circle', { cx: '9', cy: '8', r: '3.5' }], ['path', { d: 'M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6' }], ['path', { d: 'M16 11l2 2 4-4' }]);
-const iconoRecargar = () => icono(['path', { d: 'M20 12a8 8 0 1 1-2.3-5.6' }], ['path', { d: 'M20 4v5h-5' }]);
-const iconoCandado = () => icono(['rect', { x: '5', y: '11', width: '14', height: '10', rx: '1.5' }], ['path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' }]);
 const iconoChirper = () => icono(['path', { d: 'M4 5h16v11H9l-5 4z' }]);
 const iconoPersona = () => icono(['circle', { cx: '12', cy: '8', r: '4' }], ['path', { d: 'M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7' }]);
 
@@ -118,7 +116,11 @@ export async function tarjetaChirper({ alIrAChirper, alRecargar }) {
 let canalAbierto = null;
 let numeroCanal = 0;
 
-export async function contenidoChirper() {
+/**
+ * Chirper como sitio del navegador de «Internet» (ver internet.js).
+ * Devuelve { nodo, estado(), atras(), adelante(), recargar(), favicon }.
+ */
+export async function sitioChirper({ alCambiar = () => {} } = {}) {
   const [{ data: yo, error: e1 }, { data: listaCuentas, error: e2 }] = await Promise.all([
     supabase.rpc('chirper_yo'),
     supabase.rpc('cuentas_chirper_lista'),
@@ -126,7 +128,8 @@ export async function contenidoChirper() {
   if (e1) throw e1;
   if (e2) throw e2;
   if (!yo) {
-    return el('section', { class: 'tarjeta' }, el('h2', {}, 'Chirper'), el('p', { class: 'nota' }, 'Necesitas un personaje para entrar en Chirper.'));
+    const nodo = el('section', { class: 'tarjeta' }, el('h2', {}, 'Chirper'), el('p', { class: 'nota' }, 'Necesitas un personaje para entrar en Chirper.'));
+    return { nodo, estado: () => ({ titulo: 'Chirper', direccion: 'https://chirper.as', puedeAtras: false, puedeAdelante: false }), atras() {}, adelante() {}, recargar() {}, favicon: iconoChirper };
   }
 
   // ------------------------------------------------------------ cuentas en memoria
@@ -742,7 +745,7 @@ export async function contenidoChirper() {
     .subscribe();
   canalAbierto = canal;
 
-  // ------------------------------------------------------------ marco de navegador
+  // ------------------------------------------------------------ como sitio del navegador
   const DOMINIO = 'chirper.as';
   const ruta = (v) => {
     if (v.tipo === 'siguiendo') return '/siguiendo';
@@ -750,39 +753,26 @@ export async function contenidoChirper() {
     if (v.tipo === 'cuenta') return `/${cuentas.get(v.cuenta)?.usuario ?? ''}`;
     return '';
   };
-  const tituloPestana = el('span', { class: 'navegador-titulo' });
-  // La dirección se ve pero no se puede cambiar
-  const direccion = el('span', { class: 'navegador-direccion', 'aria-label': 'Dirección' });
-  const atras = el('button', { type: 'button', class: 'navegador-boton', 'aria-label': 'Atrás', title: 'Atrás', onclick: () => moverHistorial(-1) }, iconos.atras());
-  const adelante = el('button', { type: 'button', class: 'navegador-boton', 'aria-label': 'Adelante', title: 'Adelante', onclick: () => moverHistorial(1) }, iconos.adelante());
-  const recargar = el('button', {
-    type: 'button', class: 'navegador-boton', 'aria-label': 'Recargar', title: 'Recargar',
-    onclick: async () => { await recargarCuentas(); pintarLado(); pintarTendencias(); if (vista.tipo === 'cuenta') pintarPerfil(cuentas.get(vista.cuenta)); cargarVista(); },
-  }, iconoRecargar());
-
-  function pintarNavegador() {
-    direccion.textContent = `https://${DOMINIO}${ruta(vista)}`;
+  function estado() {
     const c = vista.tipo === 'cuenta' ? cuentas.get(vista.cuenta) : null;
-    const titulo = c ? `${c.nombre} (@${c.usuario}) · Chirper`
-      : vista.tipo === 'etiqueta' ? `#${vista.etiqueta} · Chirper`
-        : vista.tipo === 'siguiendo' ? 'Siguiendo · Chirper' : 'Chirper';
-    tituloPestana.textContent = titulo;
-    tituloPestana.title = titulo;
-    atras.disabled = posicion <= 0;
-    adelante.disabled = posicion >= historial.length - 1;
+    return {
+      titulo: c ? `${c.nombre} (@${c.usuario}) · Chirper`
+        : vista.tipo === 'etiqueta' ? `#${vista.etiqueta} · Chirper`
+          : vista.tipo === 'siguiendo' ? 'Siguiendo · Chirper' : 'Chirper',
+      direccion: `https://${DOMINIO}${ruta(vista)}`,
+      puedeAtras: posicion > 0,
+      puedeAdelante: posicion < historial.length - 1,
+    };
+  }
+  function pintarNavegador() { alCambiar(); }
+  async function recargarTodo() {
+    await recargarCuentas(); pintarLado(); pintarTendencias();
+    if (vista.tipo === 'cuenta') pintarPerfil(cuentas.get(vista.cuenta));
+    cargarVista();
   }
 
-  const barraDireccion = el('div', { class: 'navegador-campo' }, el('span', { class: 'navegador-candado', title: 'Conexión segura' }, iconoCandado()), direccion);
-
-  const navegador = el('div', { class: 'navegador-cabecera' },
-    el('div', { class: 'navegador-pestanas' },
-      el('div', { class: 'navegador-pestana' }, el('span', { class: 'navegador-favicon', 'aria-hidden': 'true' }, iconoChirper()), tituloPestana)),
-    el('div', { class: 'navegador-barra' }, atras, adelante, recargar, barraDireccion));
-
   const nodo = el('div', { class: 'chirper' },
-    el('div', { class: 'navegador' },
-      navegador,
-      el('div', { class: 'navegador-pagina' }, el('div', { class: 'chirper-app' }, columna, lado))),
+    el('div', { class: 'chirper-app' }, columna, lado),
     botonMas,
     ventana);
 
@@ -805,7 +795,7 @@ export async function contenidoChirper() {
     crearAlEntrar = null;
     requestAnimationFrame(() => { if (nodo.isConnected) ventanaCuenta({ tipo }); });
   }
-  return nodo;
+  return { nodo, estado, atras: () => moverHistorial(-1), adelante: () => moverHistorial(1), recargar: recargarTodo, favicon: iconoChirper };
 }
 
 async function cargarPost(id) {

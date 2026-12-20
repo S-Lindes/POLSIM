@@ -7,7 +7,7 @@ import { contenidoPerfil } from './perfil.js';
 import { contenidoAdmin } from './admin.js';
 import { contenidoCalendario } from './calendario.js';
 import { contenidoCampana } from './avales.js';
-import { contenidoChirper } from './chirper.js';
+import { contenidoInternet } from './internet.js';
 import { contenidoListas } from './elecciones.js';
 
 /** Pantallas que no están en la barra lateral, y qué sección marcan en ella. */
@@ -90,7 +90,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (clave === 'admin') return contenidoAdmin(personaje, opciones);
     if (clave === 'calendario') return contenidoCalendario(personaje, opciones);
     if (clave === 'campana') return contenidoCampana(personaje, opciones);
-    if (clave === 'chirper') return contenidoChirper(personaje, opciones);
+    if (clave === 'chirper') return contenidoInternet(personaje, opciones);
     if (clave === 'listas') return contenidoListas(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
