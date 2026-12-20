@@ -30,7 +30,15 @@ const COLOR = {
   elegido: 0xe4002b,
   presidencia: 0xe4002b,
   pared: 0xf2f2f4,
+  laton: 0xc9a253,      // placa y campanilla
+  latonOscuro: 0x7a5a24,
+  metal: 0x2a2a2e,      // micrófonos
+  luzMicro: 0xe4002b,
+  papel: 0xfafafa,
 };
+
+/** Material de caras planas: da el aspecto low poly. */
+const plano = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.8, ...extra });
 
 // Posiciones de cámara para los botones de vista
 export const VISTAS = {
@@ -58,25 +66,155 @@ function sectorAnular(rDentro, rFuera, alto, abertura = ABERTURA, base = 0) {
   return g;
 }
 
-/** Texto pintado en una textura (para el rótulo del fondo). */
-function rotulo(texto, ancho, alto) {
+/** Textura de la placa: latón con el texto grabado y un filete alrededor. */
+function texturaPlaca(texto, ancho, alto) {
   const lienzo = document.createElement('canvas');
-  lienzo.width = 1024;
-  lienzo.height = Math.round(1024 * (alto / ancho));
+  lienzo.width = 2048;
+  lienzo.height = Math.round(2048 * (alto / ancho));
   const c = lienzo.getContext('2d');
-  c.fillStyle = '#f2f2f4';
-  c.fillRect(0, 0, lienzo.width, lienzo.height);
-  c.fillStyle = '#e4002b';
-  c.fillRect(lienzo.width / 2 - 60, lienzo.height * 0.12, 120, lienzo.height * 0.06);
-  c.fillStyle = '#111111';
-  c.font = `700 ${Math.round(lienzo.height * 0.36)}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  const { width: w, height: h } = lienzo;
+  // Latón con un degradado suave, como pulido
+  const brillo = c.createLinearGradient(0, 0, w, h);
+  brillo.addColorStop(0, '#d8b46a');
+  brillo.addColorStop(0.5, '#c9a253');
+  brillo.addColorStop(1, '#b38c40');
+  c.fillStyle = brillo;
+  c.fillRect(0, 0, w, h);
+  // Filete grabado
+  c.strokeStyle = '#6e5020';
+  c.lineWidth = h * 0.025;
+  c.strokeRect(h * 0.09, h * 0.09, w - h * 0.18, h - h * 0.18);
+  // Letras grabadas: sombra clara debajo y tinta oscura encima
+  c.font = `700 ${Math.round(h * 0.4)}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(texto, lienzo.width / 2, lienzo.height * 0.6, lienzo.width * 0.92);
+  if ('letterSpacing' in c) c.letterSpacing = `${Math.round(h * 0.05)}px`;
+  c.fillStyle = 'rgba(255, 240, 200, .55)';
+  c.fillText(texto, w / 2, h * 0.53 + 3, w * 0.86);
+  c.fillStyle = '#4a3410';
+  c.fillText(texto, w / 2, h * 0.53, w * 0.86);
   const t = new THREE.CanvasTexture(lienzo);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
+}
+
+/** Estrella de cinco puntas extruida (low poly). */
+function estrella(radio, grueso, material) {
+  const forma = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 ? radio * 0.42 : radio;
+    if (i === 0) forma.moveTo(r * Math.cos(a), r * Math.sin(a)); else forma.lineTo(r * Math.cos(a), r * Math.sin(a));
+  }
+  const g = new THREE.ExtrudeGeometry(forma, { depth: grueso, bevelEnabled: true, bevelThickness: grueso * 0.4, bevelSize: radio * 0.06, bevelSegments: 1 });
+  return new THREE.Mesh(g, material);
+}
+
+/** Corona de laurel con estrella, el emblema de la República, en hojas facetadas. */
+function emblema(radio, material) {
+  const g = new THREE.Group();
+  const hoja = new THREE.OctahedronGeometry(1, 0);
+  for (const lado of [-1, 1]) {
+    // Cada rama sube por un lado, desde abajo hasta casi arriba
+    for (let i = 0; i < 9; i++) {
+      const a = -Math.PI / 2 + 0.25 + i * 0.31;           // ángulo a lo largo del arco
+      const x = lado * radio * Math.cos(a);
+      const y = radio * Math.sin(a);
+      for (const abre of [-1, 1]) {
+        const m = new THREE.Mesh(hoja, material);
+        m.scale.set(radio * 0.2, radio * 0.075, radio * 0.05);
+        m.position.set(x + lado * abre * radio * 0.07 * Math.cos(a), y + abre * radio * 0.07, 0);
+        m.rotation.z = lado * (a + Math.PI / 2) + abre * lado * 0.7;
+        g.add(m);
+      }
+    }
+  }
+  const e = estrella(radio * 0.42, radio * 0.08, material);
+  e.position.z = -radio * 0.02;
+  g.add(e);
+  for (const m of g.children) m.castShadow = true;
+  return g;
+}
+
+/** Micrófono de cuello de cisne: base, cuello en tres tramos, cabeza facetada y luz roja. */
+let materialesMicro = null;
+function microfono(escala = 1) {
+  const g = new THREE.Group();
+  materialesMicro ??= {
+    metal: plano(COLOR.metal, { roughness: 0.45, metalness: 0.3 }),
+    luz: plano(COLOR.luzMicro, { emissive: COLOR.luzMicro, emissiveIntensity: 0.6 }),
+  };
+  const { metal, luz } = materialesMicro;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.03, 8), metal);
+  base.position.y = 0.015;
+  g.add(base);
+  // El cuello se curva hacia −z (hacia quien habla)
+  let punto = new THREE.Vector3(0, 0.03, 0);
+  const tramos = [[0, 0.16], [-0.35, 0.13], [-0.8, 0.11]]; // [inclinación, largo]
+  for (const [inclina, largo] of tramos) {
+    const tramo = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, largo, 5), metal);
+    const dir = new THREE.Vector3(0, Math.cos(inclina), Math.sin(inclina));
+    tramo.position.copy(punto).addScaledVector(dir, largo / 2);
+    tramo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    g.add(tramo);
+    punto = punto.clone().addScaledVector(dir, largo);
+  }
+  const anillo = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 6), luz);
+  anillo.position.copy(punto);
+  anillo.rotation.x = -1.2;
+  const cabeza = new THREE.Mesh(new THREE.IcosahedronGeometry(0.032, 0), metal);
+  cabeza.scale.set(1, 1.5, 1);
+  cabeza.position.copy(punto).add(new THREE.Vector3(0, -0.012, -0.035));
+  cabeza.rotation.x = -1.2;
+  g.add(anillo, cabeza);
+  g.scale.setScalar(escala);
+  for (const m of g.children) m.castShadow = true;
+  return g;
+}
+
+/** Campanilla de la presidencia: copa facetada y mango. */
+function campanilla() {
+  const g = new THREE.Group();
+  const laton = plano(COLOR.laton, { roughness: 0.35, metalness: 0.5 });
+  const copa = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.075, 0.09, 7, 1, true), laton);
+  copa.position.y = 0.045;
+  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.01, 7), laton);
+  tapa.position.y = 0.09;
+  const mango = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.1, 6), plano(COLOR.pupitre));
+  mango.position.y = 0.145;
+  const pomo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.022, 0), plano(COLOR.pupitre));
+  pomo.position.y = 0.205;
+  g.add(copa, tapa, mango, pomo);
+  for (const m of g.children) m.castShadow = true;
+  return g;
+}
+
+/** Vaso de agua facetado (seis caras), medio lleno. */
+function vaso() {
+  const g = new THREE.Group();
+  const cristal = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.032, 0.11, 6, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xdfeaf0, transparent: true, opacity: 0.45, roughness: 0.1, flatShading: true, side: THREE.DoubleSide }));
+  cristal.position.y = 0.055;
+  const agua = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.031, 0.06, 6),
+    new THREE.MeshStandardMaterial({ color: 0x9cc7dc, transparent: true, opacity: 0.6, flatShading: true }));
+  agua.position.y = 0.032;
+  g.add(agua, cristal);
+  return g;
+}
+
+/** Folios sobre una mesa. */
+function folios(n = 3) {
+  const g = new THREE.Group();
+  const papel = plano(COLOR.papel, { roughness: 1 });
+  for (let i = 0; i < n; i++) {
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.004, 0.297), papel);
+    f.position.y = 0.002 + i * 0.004;
+    f.rotation.y = (i - 1) * 0.12;
+    f.receiveShadow = true;
+    g.add(f);
+  }
+  return g;
 }
 
 /** Un sillón: asiento, respaldo y pie. Mira hacia −z (el respaldo queda en +z). */
@@ -135,23 +273,26 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   escena.add(sol);
 
   // ------------------------------------------------------------ suelo y sala
-  const matSuelo = new THREE.MeshStandardMaterial({ color: COLOR.suelo, roughness: 0.95 });
+  const matSuelo = plano(COLOR.suelo, { roughness: 0.95 });
   const suelo = new THREE.Mesh(new THREE.CircleGeometry(40, 64), matSuelo);
   suelo.rotation.x = -Math.PI / 2;
   suelo.receiveShadow = true;
   escena.add(suelo);
 
   // Moqueta del centro del hemiciclo, entre la presidencia y la primera fila
-  const moqueta = new THREE.Mesh(sectorAnular(0, FILAS[0].radio - 0.95, 0.02, Math.PI), new THREE.MeshStandardMaterial({ color: COLOR.moqueta, roughness: 1 }));
+  const moqueta = new THREE.Mesh(sectorAnular(0, FILAS[0].radio - 0.95, 0.02, Math.PI), plano(COLOR.moqueta, { roughness: 1 }));
   moqueta.receiveShadow = true;
   escena.add(moqueta);
+  const cenefa = new THREE.Mesh(sectorAnular(FILAS[0].radio - 1.2, FILAS[0].radio - 1.05, 0.03, Math.PI), plano(0xb4b4bb, { roughness: 1 }));
+  cenefa.receiveShadow = true;
+  escena.add(cenefa);
 
   // ------------------------------------------------------------ gradas, pupitres y escaños
-  const matGrada = new THREE.MeshStandardMaterial({ color: COLOR.grada, roughness: 0.8 });
-  const matPupitre = new THREE.MeshStandardMaterial({ color: COLOR.pupitre, roughness: 0.55 });
-  const matSillon = new THREE.MeshStandardMaterial({ color: COLOR.sillon, roughness: 0.7 });
-  const matEncima = new THREE.MeshStandardMaterial({ color: COLOR.encima, roughness: 0.6 });
-  const matElegido = new THREE.MeshStandardMaterial({ color: COLOR.elegido, roughness: 0.5 });
+  const matGrada = plano(COLOR.grada, { roughness: 0.8 });
+  const matPupitre = plano(COLOR.pupitre, { roughness: 0.55 });
+  const matSillon = plano(COLOR.sillon, { roughness: 0.7 });
+  const matEncima = plano(COLOR.encima, { roughness: 0.6 });
+  const matElegido = plano(COLOR.elegido, { roughness: 0.5 });
 
   const pulsables = [];   // mallas que reaccionan al ratón
   const objetos = [];     // { grupo, material, info }
@@ -175,6 +316,12 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
       const s = sillon(matSillon);
       s.position.set(fila.radio * Math.sin(a), altura, fila.radio * Math.cos(a));
       s.rotation.y = a; // el respaldo hacia fuera, mirando al centro
+      // Micrófono en el pupitre, delante del sillón y curvado hacia él
+      const micro = microfono(0.85);
+      const rm = fila.radio - 0.6;
+      micro.position.set(rm * Math.sin(a), altura + 0.75, rm * Math.cos(a));
+      micro.rotation.y = a + Math.PI;
+      escena.add(micro);
       const info = { tipo: 'escano', numero, fila: f + 1, filas: FILAS.length };
       const o = { grupo: s, material: matSillon, info };
       s.traverse((m) => { if (m.isMesh) { m.userData.objeto = o; pulsables.push(m); } });
@@ -184,7 +331,7 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   });
 
   // ------------------------------------------------------------ presidencia
-  const matEstrado = new THREE.MeshStandardMaterial({ color: COLOR.grada, roughness: 0.8 });
+  const matEstrado = plano(COLOR.grada, { roughness: 0.8 });
   const estrado = new THREE.Mesh(new THREE.BoxGeometry(9, 1.2, 2.8), matEstrado);
   estrado.position.set(0, 0.6, -3.9);
   estrado.castShadow = true;
@@ -201,8 +348,15 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   mesa.castShadow = true;
   mesa.receiveShadow = true;
   escena.add(mesa);
+  const sobreMesa = (objeto, x, z) => { objeto.position.set(x, 2.0, z); escena.add(objeto); return objeto; };
+  sobreMesa(microfono(1.1), 0, -3.62);      // presidencia
+  sobreMesa(microfono(), -2.2, -3.62);      // secretarios de la Mesa
+  sobreMesa(microfono(), 2.2, -3.62);
+  sobreMesa(campanilla(), 0.62, -3.55);
+  sobreMesa(vaso(), -0.55, -3.6);
+  sobreMesa(folios(), -0.28, -3.55);
   // Sillón de la presidencia: más alto y en rojo
-  const matPresidencia = new THREE.MeshStandardMaterial({ color: COLOR.presidencia, roughness: 0.5 });
+  const matPresidencia = plano(COLOR.presidencia, { roughness: 0.5 });
   const presidente = sillon(matPresidencia, { alto: 1.7 });
   presidente.scale.setScalar(1.15);
   presidente.position.set(0, 1.2, -4.25);
@@ -213,23 +367,70 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, alEle
   escena.add(presidente);
 
   // Tribuna de oradores, delante de la mesa
-  const tribuna = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.15, 0.7), matPupitre);
-  tribuna.position.set(0, 0.575, -1.35);
+  // Cuerpo: tronco de pirámide (cilindro de 4 lados girado 45°), más ancho arriba
+  const cuerpo = new THREE.CylinderGeometry(0.56, 0.42, 1.12, 4);
+  cuerpo.rotateY(Math.PI / 4); // primero se gira (caras rectas) y luego se estira
+  const tribuna = new THREE.Mesh(cuerpo, matPupitre);
+  tribuna.scale.set(1.45, 1, 0.8);
+  tribuna.position.set(0, 0.56, -1.35);
   tribuna.castShadow = true;
-  const atril = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.55), matGrada);
-  atril.position.set(0, 1.18, -1.35);
-  atril.rotation.x = 0.25;
+  tribuna.receiveShadow = true;
+  // Peana y franja roja delante
+  const peana = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.8), matGrada);
+  peana.position.set(0, 0.04, -1.35);
+  const franja = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.02), plano(COLOR.presidencia, { roughness: 0.5 }));
+  franja.position.set(0, 0.95, -1.03);
+  franja.rotation.x = -0.11;
+  // Atril inclinado hacia quien habla (que está del lado de la presidencia)
+  const atril = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.62), matGrada);
+  atril.position.set(0, 1.15, -1.35);
+  atril.rotation.x = -0.22;
+  const papeles = folios();
+  papeles.position.set(-0.15, 0.03, -0.04);
+  atril.add(papeles);
+  const microTribuna = microfono(1.25);
+  microTribuna.position.set(0, 1.2, -1.12);
   const oTribuna = { grupo: null, material: null, info: { tipo: 'tribuna' } };
-  for (const m of [tribuna, atril]) { m.userData.objeto = oTribuna; pulsables.push(m); escena.add(m); }
+  for (const m of [tribuna, peana, franja, atril]) { m.userData.objeto = oTribuna; pulsables.push(m); escena.add(m); }
+  escena.add(microTribuna);
 
-  // Pared del fondo con el rótulo
-  const pared = new THREE.Mesh(new THREE.BoxGeometry(14, 5.5, 0.4), new THREE.MeshStandardMaterial({ color: COLOR.pared, roughness: 0.9 }));
-  pared.position.set(0, 2.75, -5.6);
-  pared.receiveShadow = true;
-  escena.add(pared);
-  const cartel = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), new THREE.MeshStandardMaterial({ map: rotulo('CONGRESO DE ASTORIA', 9, 1.4), roughness: 0.9 }));
-  cartel.position.set(0, 4.3, -5.39);
-  escena.add(cartel);
+  // ------------------------------------------------------------ pared del fondo
+  const matPared = plano(COLOR.pared, { roughness: 0.9 });
+  const pieza = (geometria, material, x, y, z) => {
+    const m = new THREE.Mesh(geometria, material);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    escena.add(m);
+    return m;
+  };
+  pieza(new THREE.BoxGeometry(14, 5.5, 0.4), matPared, 0, 2.75, -5.6);
+  pieza(new THREE.BoxGeometry(14, 0.35, 0.5), matGrada, 0, 0.175, -5.4);            // zócalo
+  pieza(new THREE.BoxGeometry(14.6, 0.3, 0.75), matGrada, 0, 5.62, -5.45);          // cornisa
+  pieza(new THREE.BoxGeometry(14.3, 0.12, 0.6), matPared, 0, 5.42, -5.42);
+  // Pilastras hexagonales con basa y capitel
+  for (const x of [-6.3, -4.5, 4.5, 6.3]) {
+    pieza(new THREE.CylinderGeometry(0.24, 0.26, 5.0, 6), matGrada, x, 2.75, -5.36);
+    pieza(new THREE.BoxGeometry(0.66, 0.2, 0.55), matGrada, x, 5.25, -5.36);
+    pieza(new THREE.BoxGeometry(0.66, 0.24, 0.55), matGrada, x, 0.12, -5.36);
+  }
+  // Placa de latón: marco, plancha grabada y cuatro remaches
+  const matLaton = plano(COLOR.laton, { roughness: 0.4, metalness: 0.45 });
+  const matLatonOscuro = plano(COLOR.latonOscuro, { roughness: 0.5, metalness: 0.4 });
+  pieza(new THREE.BoxGeometry(7.5, 1.5, 0.1), matLatonOscuro, 0, 3.88, -5.35);
+  const plancha = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.22),
+    new THREE.MeshStandardMaterial({ map: texturaPlaca('CONGRESO DE ASTORIA', 7.2, 1.22), roughness: 0.4, metalness: 0.35 }));
+  plancha.position.set(0, 3.88, -5.295);
+  plancha.receiveShadow = true;
+  escena.add(plancha);
+  for (const [x, y] of [[-3.47, 4.37], [3.47, 4.37], [-3.47, 3.39], [3.47, 3.39]]) {
+    const remache = pieza(new THREE.CylinderGeometry(0.045, 0.05, 0.05, 6), matLaton, x, y, -5.28);
+    remache.rotation.x = Math.PI / 2;
+  }
+  // Emblema de la República encima de la placa
+  const corona = emblema(0.36, plano(COLOR.presidencia, { roughness: 0.55 }));
+  corona.position.set(0, 5.0, -5.36);
+  escena.add(corona);
 
   // ------------------------------------------------------------ cámara y controles
   const controles = new OrbitControls(camara, renderer.domElement);

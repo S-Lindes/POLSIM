@@ -396,6 +396,10 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   se acerca con la rueda y tiene tres vistas: general, desde la presidencia y planta. Al pulsar un
   escaño o la presidencia se ven sus datos (de momento, todos vacantes). Al lado: composición y
   escaños por circunscripción.
+  Estilo **low poly** (caras planas y pocos polígonos): placa de latón grabada con «Congreso de
+  Astoria» y el emblema de la República encima, pilastras hexagonales, zócalo y cornisa; tribuna
+  en tronco de pirámide con micrófono de cuello de cisne y folios; en la mesa de la presidencia,
+  micrófonos, campanilla, vaso de agua y folios; un micrófono en cada escaño; moqueta con cenefa.
 - Si un partido obtiene más escaños que candidatos tiene en su lista, los escaños sobrantes los
   ocupan **diputados IA**, que **votan automáticamente lo que diga el líder del partido**.
 
