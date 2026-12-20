@@ -392,8 +392,8 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
 - **52 escaños**, siempre. Mayoría absoluta: **27**.
 - ✅ **Sección «Congreso»** en la barra lateral: modelo 3D sencillo del hemiciclo (Three.js, que solo
   se descarga al entrar). Herradura de 200° con 4 filas escalonadas (9 + 12 + 14 + 17 escaños)
-  frente a la mesa de la presidencia (sillón rojo) y la tribuna de oradores. Se gira arrastrando,
-  se acerca con la rueda y tiene dos vistas: general y planta (desde arriba, con la presidencia abajo). Al pulsar un
+  frente a la mesa de la presidencia (sillón rojo) y la tribuna de oradores. Se desplaza con el clic
+  izquierdo, se gira con el derecho, se acerca con la rueda y tiene dos vistas: general y planta (desde arriba, con la presidencia abajo). Al pulsar un
   escaño o la presidencia se ven sus datos (de momento, todos vacantes). Al lado, dos tarjetas:
   la del escaño elegido y la composición (ocupados, presidencia y reparto por partido).
   Estilo **low poly** (caras planas y pocos polígonos): placa de latón grabada con «Congreso de

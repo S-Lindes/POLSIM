@@ -56,7 +56,7 @@ export async function contenidoCongreso(personaje) {
   }, texto));
   escenaNodo.append(
     el('div', { class: 'congreso-vistas', role: 'group', 'aria-label': 'Vista de la cámara' }, botonesVista),
-    el('p', { class: 'congreso-ayuda' }, 'Arrastra para girar · rueda para acercar · pulsa un escaño'),
+    el('p', { class: 'congreso-ayuda' }, 'Clic izquierdo: desplazar · clic derecho: girar · rueda: acercar · pulsa un escaño'),
   );
 
   // ------------------------------------------------------------ ficha de lo elegido

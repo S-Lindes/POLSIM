@@ -440,7 +440,12 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, ocupa
   const controles = new OrbitControls(camara, renderer.domElement);
   controles.enableDamping = true;
   controles.dampingFactor = 0.08;
-  controles.enablePan = false;
+  // Clic izquierdo: desplazarse por el suelo; clic derecho: girar; rueda: acercar.
+  // En pantallas táctiles: un dedo desplaza y dos dedos acercan y giran.
+  controles.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  controles.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  controles.screenSpacePanning = false; // se desplaza en horizontal, sin subir ni bajar
+  controles.panSpeed = 0.9;
   controles.minDistance = 5;
   controles.maxDistance = 34;
   controles.maxPolarAngle = THREE.MathUtils.degToRad(84);
@@ -510,7 +515,8 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, ocupa
 
   // Un clic sin arrastrar elige; arrastrar solo gira
   let pulsado = null;
-  renderer.domElement.addEventListener('pointerdown', (e) => { pulsado = [e.clientX, e.clientY]; });
+  // Solo el clic izquierdo (o un toque) elige; el derecho es para girar
+  renderer.domElement.addEventListener('pointerdown', (e) => { pulsado = e.button === 0 ? [e.clientX, e.clientY] : null; });
   renderer.domElement.addEventListener('pointerup', (e) => {
     if (!pulsado || Math.hypot(e.clientX - pulsado[0], e.clientY - pulsado[1]) > 5) return;
     const o = buscar(e);
@@ -533,7 +539,16 @@ export function crearCongreso(contenedor, { animar = true, sombras = true, ocupa
   });
 
   // ------------------------------------------------------------ tamaño y dibujo
-  controles.addEventListener('change', pedirDibujo);
+  // Que no se pueda desplazar lejos del hemiciclo: si el punto al que mira se sale de
+  // esta caja, se devuelve dentro y la cámara se mueve lo mismo (no gira de golpe).
+  const LIMITE_MIN = new THREE.Vector3(-11, -1, -6);
+  const LIMITE_MAX = new THREE.Vector3(11, 4, 11);
+  const corregido = new THREE.Vector3();
+  controles.addEventListener('change', () => {
+    corregido.copy(controles.target).clamp(LIMITE_MIN, LIMITE_MAX).sub(controles.target);
+    if (corregido.lengthSq() > 0) { controles.target.add(corregido); camara.position.add(corregido); }
+    pedirDibujo();
+  });
 
   function ajustarTamano() {
     const { clientWidth: w, clientHeight: h } = contenedor;
