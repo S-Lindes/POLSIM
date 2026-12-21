@@ -255,6 +255,11 @@ viernes no concurre a las elecciones.
 - Los **afiliados IA** de cualquier partido (también del tuyo) **votan en las primarias** si hay
   candidatos, con preferencia por los de más influencia. Cuentan para el mínimo de 5 afiliados y
   pueden ir en las listas.
+- Al afiliarse, cada persona IA **aporta a la hucha** del partido entre la **mitad y el 80 %** de
+  su patrimonio (sale en «Últimas aportaciones»). Su **influencia** cuenta como la de cualquier
+  afiliado para la popularidad diaria.
+- En la lista de **afiliados** de «Mi partido» se ve la influencia de cada uno, la total (y cuánta
+  popularidad suma cada noche) y una etiqueta **IA** en las personas IA.
 - Botones: «Crear 3 partidos IA», «Añadir 5 afiliados IA a mi partido» y «Borrar todo lo IA».
   «Reiniciar la partida» también borra las personas IA.
 

@@ -181,11 +181,15 @@ async function conPartido(personaje, { alCambiarPrograma, alRecargar, alIrACampa
   ]);
 
   // Afiliados
+  const influenciaTotal = afiliados.reduce((s, a) => s + (a.influencia ?? 0), 0);
   const listaAfiliados = el('section', { class: 'tarjeta' },
     el('h3', { class: 'subtitulo' }, 'Afiliados', el('span', { class: 'contador' }, String(afiliados.length))),
     el('ol', { class: 'lista-afiliados' }, afiliados.map((a) => el('li', {},
       el('span', {}, `${a.nombre} ${a.apellidos}`),
-      a.es_lider ? el('span', { class: 'etiqueta-tipo' }, 'Líder') : null))),
+      a.es_lider ? el('span', { class: 'etiqueta-tipo' }, 'Líder') : null,
+      a.es_ia ? el('span', { class: 'etiqueta-tipo etiqueta-ia', title: 'Persona IA: no hay un jugador detrás' }, 'IA') : null,
+      el('span', { class: 'afiliado-influencia' }, `${num(a.influencia ?? 0)} de influencia`)))),
+    el('p', { class: 'nota' }, `Influencia total: ${num(influenciaTotal)}. Cada noche suma ${(influenciaTotal * 0.01).toLocaleString('es-ES', { maximumFractionDigits: 2 })} puntos de popularidad en todas las circunscripciones.`),
   );
 
   // Solicitudes (solo el líder de una organización privada)

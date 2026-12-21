@@ -2195,3 +2195,5 @@ main:has(.internet) { padding-right: 0; padding-bottom: 0; }
 @media (max-width: 900px) { .noche-resumen { grid-template-columns: 1fr; } }
 .admin-botones { display: flex; flex-wrap: wrap; gap: .6rem; }
 .admin-hecho:empty { display: none; }
+.etiqueta-ia { border-color: var(--tinta-suave); color: var(--tinta-suave); }
+.afiliado-influencia { min-width: 8.5rem; text-align: right; font-size: .8rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
