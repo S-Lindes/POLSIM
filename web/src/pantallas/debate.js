@@ -498,8 +498,9 @@ export async function contenidoDebate(_personaje, { alVolver } = {}) {
     for (const [orden, a] of atriles) {
       const p = participante(orden);
       a.nodo.classList.toggle('habla', orden === habla);
-      a.nodo.classList.toggle('conectado', enLinea.has(orden) || (p.soy_yo && !!micro));
-      const texto = orden === habla ? 'En el aire'
+      a.nodo.classList.toggle('conectado', enLinea.has(orden) || (p.soy_yo && !!micro) || p.es_ia);
+      const texto = p.es_ia ? (orden === habla ? 'Candidato IA · sin voz' : 'Candidato IA')
+        : orden === habla ? 'En el aire'
         : enLinea.has(orden) || (p.soy_yo && micro) ? 'Micrófono encendido'
           : (m.fase === 'antes' || m.fase === 'directo') ? (p.soy_yo ? 'Tú' : 'Sin conectar')
             : p.presente ? 'Se presentó' : 'No se presentó';
@@ -519,7 +520,8 @@ export async function contenidoDebate(_personaje, { alVolver } = {}) {
     if (m.fase === 'directo') {
       const p = participante(m.turno.orden);
       rotulo.textContent = rotuloBloque(d, m.turno.bloque);
-      quien.replaceChildren('Turno de ', el('strong', {}, p.nombre), p.siglas ? ` (${p.siglas})` : '');
+      quien.replaceChildren('Turno de ', el('strong', {}, p.nombre), p.siglas ? ` (${p.siglas})` : '',
+        p.es_ia ? ': candidato IA, no interviene' : '');
     } else if (m.fase === 'antes') {
       rotulo.textContent = `Empieza a las ${hora(d.inicio)}`;
       quien.textContent = `Primer bloque: ${d.bloques[0].nombre}`;

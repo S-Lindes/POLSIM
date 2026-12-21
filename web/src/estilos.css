@@ -2193,3 +2193,5 @@ main:has(.internet) { padding-right: 0; padding-bottom: 0; }
 .noche-circ-escanos { text-align: right; font-weight: 700; }
 .noche-electos { margin: .2rem 0 0 4rem; font-size: .78rem; }
 @media (max-width: 900px) { .noche-resumen { grid-template-columns: 1fr; } }
+.admin-botones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.admin-hecho:empty { display: none; }

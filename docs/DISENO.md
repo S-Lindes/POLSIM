@@ -240,6 +240,24 @@ viernes no concurre a las elecciones.
 - Un administrador puede **cerrar las urnas ahora** (solo el domingo electoral): el escrutinio
   empieza en 30 segundos y dura 10 minutos. Al pasar de día, lo pendiente se cierra solo.
 
+**Personas y partidos IA (para probar) ✅** (en «Administración»):
+- **Personas IA**: personajes sin jugador detrás, con nombre, ocupación, ciudad e ideología al
+  azar (cerca de la de su partido).
+- **Partidos IA** (8 posibles: PSA, AL, UC, IR, PO, PAG, EDA y CD): un líder IA y de 6 a 9
+  afiliados IA. Hacen solos la semana electoral, al terminar cada día:
+  - de lunes a jueves recogen **avales** donde encajan mejor (afinidad ≥ 0,45) y siempre en
+    Alcácer; en 4 días llegan a lo necesario;
+  - en precampaña y campaña ganan **popularidad** (1 a 2,5 puntos al día donde se presentan,
+    0,3 en el resto);
+  - el jueves hacen sus **listas** (el líder encabeza la de Alcácer) y el viernes se
+    **inscriben** donde tienen los avales;
+  - en el **debate** sus líderes cuentan como presentes, pero no hablan.
+- Los **afiliados IA** de cualquier partido (también del tuyo) **votan en las primarias** si hay
+  candidatos, con preferencia por los de más influencia. Cuentan para el mínimo de 5 afiliados y
+  pueden ir en las listas.
+- Botones: «Crear 3 partidos IA», «Añadir 5 afiliados IA a mi partido» y «Borrar todo lo IA».
+  «Reiniciar la partida» también borra las personas IA.
+
 ### 3.5 Ocupaciones ✅ (de momento)
 Lista cerrada. Cada ocupación da una **influencia** y un **patrimonio** iniciales (en coronas, §5).
 El nombre se adapta al género del personaje.

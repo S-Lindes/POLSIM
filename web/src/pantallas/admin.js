@@ -183,6 +183,49 @@ export async function contenidoAdmin(_personaje, { alRecargar, alIrADebate, alIr
     botonUrnas,
     errorUrnas);
 
+  // ------------------------------------------------------------ personas y partidos IA
+  const avisoIa = el('p', { class: 'error', role: 'alert', hidden: true });
+  const hechoIa = el('p', { class: 'nota admin-hecho', role: 'status' });
+  function botonIa(texto, confirmar, rpc, args, alAcabar) {
+    const b = el('button', { type: 'button', class: 'boton boton-secundario' }, texto);
+    let armado = null;
+    const desarmar = () => { armado = null; b.textContent = texto; b.classList.remove('confirmando'); };
+    b.addEventListener('click', async () => {
+      avisoIa.hidden = true;
+      if (!armado) {
+        armado = setTimeout(desarmar, 4000);
+        b.textContent = confirmar;
+        b.classList.add('confirmando');
+        return;
+      }
+      clearTimeout(armado);
+      desarmar();
+      b.disabled = true;
+      const { data, error: fallo } = await supabase.rpc(rpc, args);
+      b.disabled = false;
+      if (fallo) return mostrarError(avisoIa, fallo.message);
+      sonido.exito();
+      hechoIa.textContent = alAcabar(data);
+    });
+    return b;
+  }
+
+  const tarjetaIa = el('section', { class: 'tarjeta' },
+    el('h3', { class: 'subtitulo' }, 'Personas y partidos IA'),
+    el('p', { class: 'nota' },
+      'Para probar la partida. Los partidos IA tienen de 6 a 9 afiliados IA y hacen solos la semana electoral: ',
+      'recogen avales, hacen campaña, sus listas y se inscriben. En el debate están presentes, pero no hablan. ',
+      'Los afiliados IA votan en las primarias de su partido si hay candidatos.'),
+    el('div', { class: 'admin-botones' },
+      botonIa('Crear 3 partidos IA', 'Pulsa otra vez para crearlos', 'crear_partidos_ia', { p_cuantos: 3 },
+        (n) => `Creados ${n} ${n === 1 ? 'partido IA' : 'partidos IA'}.`),
+      botonIa('Añadir 5 afiliados IA a mi partido', 'Pulsa otra vez para añadirlos', 'anadir_afiliados_ia', { p_cuantos: 5 },
+        (n) => `Añadidos ${n} afiliados IA a tu partido.`),
+      botonIa('Borrar todo lo IA', 'Pulsa otra vez: se borran partidos y personas IA', 'borrar_ia', {},
+        () => 'Borrados los partidos IA y todas las personas IA.')),
+    hechoIa,
+    avisoIa);
+
   // ------------------------------------------------------------ historial
   const lista = el('ol', { class: 'admin-historial' });
   async function pintarHistorial() {
@@ -210,7 +253,7 @@ export async function contenidoAdmin(_personaje, { alRecargar, alIrADebate, alIr
         el('h2', {}, 'Herramientas de administrador'),
         el('p', { class: 'nota' }, 'Solo lo ven las cuentas con permisos de administrador.'))),
     el('div', { class: 'panel admin-cuerpo' },
-      el('div', { class: 'panel-columna' }, reloj, tarjetaReinicio),
+      el('div', { class: 'panel-columna' }, reloj, tarjetaIa, tarjetaReinicio),
       el('div', { class: 'panel-columna' }, tarjetaDebate, tarjetaUrnas, historial)),
   );
 }
