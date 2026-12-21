@@ -11,7 +11,7 @@ const HORA = new Intl.DateTimeFormat('es-ES', {
  * Sección «Administración», solo para administradores. El servidor comprueba
  * que lo eres: aunque alguien pinte este botón, no puede pasar de día.
  */
-export async function contenidoAdmin(_personaje, { alRecargar, alIrADebate } = {}) {
+export async function contenidoAdmin(_personaje, { alRecargar, alIrADebate, alIrAElecciones } = {}) {
   // ------------------------------------------------------------ día actual
   const diaGrande = el('strong', { class: 'admin-dia-numero' });
   const diaTexto = el('p', { class: 'admin-dia-texto' });
@@ -148,6 +148,41 @@ export async function contenidoAdmin(_personaje, { alRecargar, alIrADebate } = {
     botonDebate,
     errorDebate);
 
+  // ------------------------------------------------------------ cerrar las urnas ahora
+  const errorUrnas = el('p', { class: 'error', role: 'alert', hidden: true });
+  const botonUrnas = el('button', { type: 'button', class: 'boton boton-secundario' }, 'Cerrar las urnas ahora');
+  let armadoUrnas = null;
+  const desarmarUrnas = () => {
+    armadoUrnas = null;
+    botonUrnas.textContent = 'Cerrar las urnas ahora';
+    botonUrnas.classList.remove('confirmando');
+  };
+  botonUrnas.addEventListener('click', async () => {
+    errorUrnas.hidden = true;
+    if (!armadoUrnas) {
+      botonUrnas.textContent = 'Pulsa otra vez: nadie más podrá votar';
+      botonUrnas.classList.add('confirmando');
+      armadoUrnas = setTimeout(desarmarUrnas, 4000);
+      return;
+    }
+    clearTimeout(armadoUrnas);
+    botonUrnas.disabled = true;
+    const { error: fallo } = await supabase.rpc('cerrar_urnas_ahora');
+    botonUrnas.disabled = false;
+    desarmarUrnas();
+    if (fallo) return mostrarError(errorUrnas, fallo.message);
+    sonido.exito();
+    alIrAElecciones?.();
+  });
+
+  const tarjetaUrnas = el('section', { class: 'tarjeta' },
+    el('h3', { class: 'subtitulo' }, 'Elecciones'),
+    el('p', { class: 'nota' },
+      'Solo el domingo de la semana electoral. Cierra las urnas ya (en vez de a las 20:00): los ciudadanos IA votan, ',
+      'el escrutinio empieza en 30 segundos y dura 10 minutos, y al terminar se reparten los escaños del Congreso de verdad.'),
+    botonUrnas,
+    errorUrnas);
+
   // ------------------------------------------------------------ historial
   const lista = el('ol', { class: 'admin-historial' });
   async function pintarHistorial() {
@@ -176,6 +211,6 @@ export async function contenidoAdmin(_personaje, { alRecargar, alIrADebate } = {
         el('p', { class: 'nota' }, 'Solo lo ven las cuentas con permisos de administrador.'))),
     el('div', { class: 'panel admin-cuerpo' },
       el('div', { class: 'panel-columna' }, reloj, tarjetaReinicio),
-      el('div', { class: 'panel-columna' }, tarjetaDebate, historial)),
+      el('div', { class: 'panel-columna' }, tarjetaDebate, tarjetaUrnas, historial)),
   );
 }

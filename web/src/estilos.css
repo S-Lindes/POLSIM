@@ -2128,3 +2128,68 @@ main:has(.internet) { padding-right: 0; padding-bottom: 0; }
 .debate-efecto { font-size: .85rem; font-weight: 700; }
 .debate-efecto.sube { color: #1E7B3A; }
 .debate-efecto.baja { color: var(--rojo); }
+
+/* =====================================================================
+   Domingo electoral: papeletas, escrutinio y resultado
+   ===================================================================== */
+.tarjeta-elecciones h2 { display: flex; align-items: center; gap: .55rem; }
+.tarjeta-elecciones.en-directo { border-top-color: var(--rojo); }
+.noche { display: grid; gap: 1.2rem; }
+.noche-cuerpo { display: grid; gap: 1.2rem; }
+.noche-cuenta { margin: 0; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.debate-estado.fase-votacion, .debate-estado.fase-cerrada { border-color: var(--negro); }
+.debate-estado.fase-resultado { background: var(--negro); color: #fff; }
+
+.noche-papeletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.noche-papeleta {
+  display: grid; align-content: start; gap: .6rem; min-height: 12rem; padding: 1rem 1.1rem;
+  border: 1px solid var(--linea); border-top: 6px solid var(--color-partido, var(--linea));
+  background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.noche-papeleta:hover { border-color: var(--negro); }
+.noche-papeleta.elegida { border-color: var(--negro); box-shadow: 0 0 0 2px var(--negro); transform: translateY(-2px); }
+.noche-blanco { --color-partido: #FFFFFF; border-top-color: var(--linea); }
+.noche-papeleta-cabeza { display: flex; align-items: center; gap: .7rem; }
+.noche-papeleta-cabeza strong { display: block; font-size: 1.1rem; }
+.noche-papeleta-cabeza span { display: block; font-size: .82rem; color: var(--tinta-suave); }
+.noche-papeleta-circ { margin: 0; padding-bottom: .4rem; border-bottom: 1px solid var(--linea); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); }
+.noche-papeleta ol { margin: 0; padding-left: 1.3rem; font-size: .9rem; line-height: 1.55; }
+.noche-papeleta .nota { margin: 0; font-size: .82rem; }
+.noche-votar { min-height: 2.8rem; }
+.noche-votado p { max-width: 46rem; }
+
+.noche-resumen { display: grid; grid-template-columns: minmax(16rem, 1.3fr) minmax(14rem, 1fr); gap: 2rem; align-items: center; padding: 1.4rem; border: 1px solid var(--linea); border-top: 2px solid var(--negro); background: #fff; }
+.noche-hemiciclo { display: block; width: 100%; max-width: 34rem; margin: 0 auto; }
+.noche-hemiciclo circle { transition: fill .4s; }
+.noche-hemiciclo-cifra { font: 700 13px var(--helvetica); fill: var(--negro); }
+.noche-hemiciclo-nota { font: 5px var(--helvetica); fill: var(--tinta-suave); }
+.noche-datos { display: grid; gap: 1rem; }
+.noche-etiqueta { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-suave); }
+.noche-cifra { font-size: 2.2rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.noche-datos .nota { margin: 0; }
+
+.noche-tabla { list-style: none; margin: .6rem 0; padding: 0; }
+.noche-tabla li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .9rem; padding: .7rem 0; border-bottom: 1px solid var(--linea); }
+.noche-tabla-nombre strong { margin-right: .4rem; }
+.noche-tabla-nombre > span { font-size: .85rem; color: var(--tinta-suave); }
+.noche-barra { height: .6rem; margin-top: .35rem; background: #EEEEF1; }
+.noche-barra span { display: block; height: 100%; background: var(--color-partido); transition: width .6s; }
+.noche-tabla-cifras { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.noche-tabla-cifras strong { font-size: 1.15rem; }
+.noche-tabla-cifras span { font-size: .8rem; color: var(--tinta-suave); }
+
+.noche-subtitulo { margin: .4rem 0 0; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+.noche-circs { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1rem; }
+.noche-circ h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .6rem; }
+.noche-circ h3 span { font-size: .82rem; font-weight: 400; color: var(--tinta-suave); }
+.noche-escrutado { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .7rem; margin-bottom: .7rem; font-size: .8rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.noche-progreso { height: 4px; background: #EEEEF1; }
+.noche-progreso span { display: block; height: 100%; background: var(--rojo); transition: width .6s; }
+.noche-circ ul { list-style: none; margin: 0 0 .6rem; padding: 0; display: grid; gap: .5rem; }
+.noche-circ-fila { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 3.8rem 1.6rem; align-items: center; gap: .5rem; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.noche-circ-fila .noche-barra { margin: 0; }
+.noche-circ-fila > span:nth-child(3) { text-align: right; }
+.noche-circ-escanos { text-align: right; font-weight: 700; }
+.noche-electos { margin: .2rem 0 0 4rem; font-size: .78rem; }
+@media (max-width: 900px) { .noche-resumen { grid-template-columns: 1fr; } }

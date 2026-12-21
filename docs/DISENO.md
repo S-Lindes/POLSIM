@@ -220,6 +220,26 @@ viernes no concurre a las elecciones.
 - 🟡 Técnica: el audio va en trozos de 2 segundos por Supabase Realtime (canal privado: solo
   emiten los participantes). Cada cliente solo reproduce al que tiene el turno.
 
+**Domingo: votación, escrutinio y resultado ✅** (tarjeta en «Inicio» y pantalla «Elecciones»):
+- **Votación hasta las 20:00**: cada jugador vota **una vez** en **su circunscripción**, eligiendo
+  una **papeleta** (siglas, nombre y la lista de candidatos) o **en blanco**. No se puede cambiar.
+- **Voto secreto**: el servidor guarda por un lado quién ha votado y por otro las papeletas, sin
+  votante ni hora, así que nadie puede saber a quién votó cada uno.
+- **20:00, cierre de urnas**: los ciudadanos IA votan con el modelo de voto (§7.5, con poco azar)
+  y se suman las papeletas de los jugadores (un voto cada una). Escaños por circunscripción con
+  **Sainte-Laguë**.
+- **21:00 a 22:00, escrutinio en directo** (se actualiza cada 10 s): cada circunscripción se
+  cuenta a su ritmo y los primeros votos se desvían un poco del resultado final. Se ven el % escrutado,
+  la participación, los votos y los **escaños provisionales** en un hemiciclo de 52, y el detalle
+  de cada circunscripción.
+- **22:00, resultado**: los escaños se ocupan por orden de lista (solo quien sigue en el partido);
+  si faltan candidatos, **diputados IA**. En el Congreso cada partido ocupa un **sector**, de
+  izquierda a derecha según su eje económico, con sus diputados jugadores en las filas de delante.
+  Se anuncia en el chat de cada partido (escaños, votos, %, diputados electos). El resultado se ve
+  el domingo y el lunes en «Inicio».
+- Un administrador puede **cerrar las urnas ahora** (solo el domingo electoral): el escrutinio
+  empieza en 30 segundos y dura 10 minutos. Al pasar de día, lo pendiente se cierra solo.
+
 ### 3.5 Ocupaciones ✅ (de momento)
 Lista cerrada. Cada ocupación da una **influencia** y un **patrimonio** iniciales (en coronas, §5).
 El nombre se adapta al género del personaje.
@@ -515,7 +535,7 @@ pulsar un aviso lleva a Mi partido. «Marcar como leídas» vacía la campana.
   (diputado jugador, o diputado IA si no tiene personaje). Quien **preside** el Congreso se sienta en
   la presidencia con el color de su partido, y su escaño se ve vacío. La ficha, la etiqueta y la
   tarjeta «Composición» (con el reparto por partido) salen de `composicion_congreso()`.
-  🟡 De momento todos están vacíos: los rellenará el recuento de las elecciones.
+  ✅ Los rellena el resultado de las elecciones (§3.4, domingo).
 - ✅ **Lo que se vota:** tarjeta en la columna del Congreso con las votaciones abiertas (tablas
   `votaciones` y `votos`). De cada una se ve el título, la descripción, cuándo cierra y cómo va
   (porcentaje y número de sí, no y abstenciones, con barras verde, roja y amarilla). **Solo los

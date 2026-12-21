@@ -10,9 +10,10 @@ import { contenidoCampana } from './avales.js';
 import { contenidoInternet } from './internet.js';
 import { contenidoListas } from './elecciones.js';
 import { contenidoDebate } from './debate.js';
+import { contenidoElecciones } from './noche-electoral.js';
 
 /** Pantallas que no están en la barra lateral, y qué sección marcan en ella. */
-const SUBSECCIONES = { campana: 'partido', listas: 'partido', debate: 'inicio' };
+const SUBSECCIONES = { campana: 'partido', listas: 'partido', debate: 'inicio', elecciones: 'inicio' };
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
@@ -82,6 +83,8 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     alIrACampana: () => ir('campana'),
     alIrAListas: () => ir('listas'),
     alIrADebate: () => ir('debate'),
+    alIrAElecciones: () => ir('elecciones'),
+    alIrACongreso: () => ir('congreso'),
     alVolver: () => ir('inicio'),
     alIrAChirper: () => ir('chirper'),
   };
@@ -96,6 +99,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (clave === 'chirper') return contenidoInternet(personaje, opciones);
     if (clave === 'listas') return contenidoListas(personaje, opciones);
     if (clave === 'debate') return contenidoDebate(personaje, opciones);
+    if (clave === 'elecciones') return contenidoElecciones(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 

@@ -4,9 +4,10 @@ import { barrasIdeologia } from '../ideologia.js';
 import { logoPartido } from '../logo-partido.js';
 import { tarjetaCandidaturas } from './elecciones.js';
 import { tarjetaDebate } from './debate.js';
+import { tarjetaElecciones } from './noche-electoral.js';
 
 /** Sección «Inicio» del juego: tu personaje, tu ideología, tu camino y el país. */
-export async function contenidoInicio(personaje, { alRepetirTest, alFundar, alIrAPartido, alIrADebate }) {
+export async function contenidoInicio(personaje, { alRepetirTest, alFundar, alIrAPartido, alIrADebate, alIrAElecciones }) {
   const [{ data: pais, error: e1 }, { data: ocup, error: e2 }, { data: circ, error: e3 }, { data: ciudad, error: e4 }] = await Promise.all([
     supabase.from('paises').select('nombre, forma_estado').eq('id', personaje.pais_id).single(),
     supabase.from('ocupaciones').select('nombre, nombre_femenino').eq('codigo', personaje.ocupacion).single(),
@@ -84,11 +85,12 @@ export async function contenidoInicio(personaje, { alRepetirTest, alFundar, alIr
     ),
   );
 
-  const [candidaturas, debate] = await Promise.all([tarjetaCandidaturas(), tarjetaDebate({ alAbrir: alIrADebate })]);
+  const [candidaturas, debate, elecciones] = await Promise.all([
+    tarjetaCandidaturas(), tarjetaDebate({ alAbrir: alIrADebate }), tarjetaElecciones({ alAbrir: alIrAElecciones })]);
 
   return el('div', { class: 'panel' },
     el('div', { class: 'panel-columna' }, ficha, ideologia, acciones),
-    el('div', { class: 'panel-columna' }, debate, candidaturas, paisInfo),
+    el('div', { class: 'panel-columna' }, elecciones, debate, candidaturas, paisInfo),
   );
 }
 
