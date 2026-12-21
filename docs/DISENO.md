@@ -714,14 +714,20 @@ preocupan; los **4 primeros son los bloques del debate**. De momento: economía,
 reparaciones y política. 🟡 Más adelante cambiarán con las leyes y los sucesos.
 
 **Encuestas ✅:** cada noche, al cambiar de día, el **Instituto Astoriano de Opinión** (IAO)
-publica un **barómetro** en su web, `https://iao.as`, dentro de «Internet»:
-- Estimación de voto y de escaños (con la diferencia respecto al día anterior) y la tira de los
-  52 escaños.
-- Participación, cuánto se conoce a cada partido y los principales problemas.
+publica dos estudios en su web, `https://iao.as`, dentro de «Internet». El color del IAO es el
+**rojo**.
+- **Barómetro**: estimación de voto y de escaños (con la diferencia respecto al día anterior),
+  participación y cuánto se conoce a cada partido. Los escaños se ven en un **hemiciclo en arco**:
+  fuera, el barómetro del día; dentro, el anterior; los partidos de izquierda a derecha según su eje
+  económico, y una línea en el centro marca la mayoría absoluta (27).
+- **Encuesta de problemas**: los principales problemas de la ciudadanía, con la diferencia
+  respecto al día anterior.
 - Ficha técnica: entre 2.400 y 3.600 entrevistas (error de unos ±2 puntos). Usa el modelo de voto
   con más azar (±12 % por partido y circunscripción).
 - Una vez proclamadas las candidaturas, cada partido solo cuenta donde se presenta.
-- **Hemeroteca** con los barómetros anteriores. «Reiniciar la partida» las borra.
+- La web tiene tres secciones: **Inicio** (lo último publicado: hemiciclo, participación, los
+  4 primeros problemas y las últimas publicaciones), **Último barómetro** y **Hemeroteca** (todos
+  los estudios, con filtro por tipo). «Reiniciar la partida» los borra.
 
 ### 7.6 Circunscripciones ✅
 **Astoria es una isla**: no tiene fronteras terrestres. Se divide en **6 circunscripciones**.
