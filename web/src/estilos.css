@@ -2051,3 +2051,80 @@ main:has(.internet) { padding-right: 0; padding-bottom: 0; }
 .iao-flecha svg { width: 16px; height: 16px; }
 .iao-vacio { padding: 3rem 0; }
 @media (max-width: 1000px) { .iao-rejilla { grid-template-columns: 1fr; } .iao-cabecera { flex-wrap: wrap; } }
+
+/* =====================================================================
+   Debate electoral en directo
+   ===================================================================== */
+.tarjeta-debate h2 { display: flex; align-items: center; gap: .55rem; }
+.tarjeta-debate.en-directo { border-top-color: var(--rojo); }
+.debate-punto { width: .7rem; height: .7rem; flex: none; border-radius: 50%; background: var(--rojo); animation: debate-latido 1.4s ease-in-out infinite; }
+@keyframes debate-latido { 50% { opacity: .25; } }
+.debate-mini { list-style: none; margin: .8rem 0 1rem; padding: 0; display: grid; gap: .45rem; }
+.debate-mini li { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
+
+.debate { display: grid; gap: 1.2rem; }
+.debate-cabecera { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.debate-cabecera h1 { margin: .1rem 0 .3rem; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.035em; line-height: 1; }
+.debate-cabecera .nota { margin: 0; }
+.debate-cabecera-lado { display: grid; justify-items: end; gap: .35rem; }
+.debate-estado { padding: .35rem .7rem; border: 1px solid var(--negro); font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.debate-estado.fase-directo { border-color: var(--rojo); background: var(--rojo); color: #fff; }
+.debate-estado.fase-directo::before { content: ''; display: inline-block; width: .5rem; height: .5rem; margin-right: .45rem; border-radius: 50%; background: #fff; vertical-align: .05em; animation: debate-latido 1.4s ease-in-out infinite; }
+.debate-oyentes { font-size: .82rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+
+/* Plató */
+.debate-plato { display: grid; gap: 1.6rem; padding: clamp(1.2rem, 3vw, 2.2rem); background: #111; color: #fff; }
+.debate-pantalla { display: grid; justify-items: center; gap: .3rem; text-align: center; }
+.debate-rotulo { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FF5A6E; }
+.debate-quien { margin: 0; font-size: 1.05rem; color: #D7D7DC; }
+.debate-quien strong { color: #fff; }
+.debate-reloj { margin: .2rem 0 0; min-height: 1em; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.debate-reloj.acaba { color: #FF5A6E; }
+.debate-progreso { width: min(32rem, 100%); height: 3px; margin-top: .6rem; background: #333; }
+.debate-progreso span { display: block; height: 100%; background: var(--rojo); transform-origin: left; transform: scaleX(0); transition: transform .2s linear; }
+
+.debate-atriles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 12rem)); justify-content: center; gap: 1rem 2rem; }
+.debate-atril { display: grid; gap: .55rem; opacity: .55; transition: opacity .3s; }
+.debate-atril.conectado, .debate-atril.habla { opacity: 1; }
+.debate-atril-foto { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid #333; transition: border-color .3s; }
+.debate-atril.habla .debate-atril-foto { border-color: var(--rojo); }
+.debate-atril-foto .retrato { display: block; width: 100%; height: 100%; }
+.debate-nivel { position: absolute; inset: auto 0 0 0; height: 6px; background: rgba(0, 0, 0, .35); }
+.debate-nivel span { display: block; height: 100%; background: var(--rojo); transform-origin: left; transform: scaleX(0); transition: transform .12s linear; }
+.debate-atril-placa { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .55rem; padding-top: .5rem; border-top: 4px solid var(--color-partido); }
+.debate-atril-placa strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .92rem; }
+.debate-atril-placa span { font-size: .78rem; color: #AAA; }
+.debate-atril-marca { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8A8A90; }
+.debate-atril.conectado .debate-atril-marca { color: #9FE3B4; }
+.debate-atril.habla .debate-atril-marca { color: #FF5A6E; }
+
+/* Controles */
+.debate-controles { display: grid; gap: .6rem; padding: 1rem 1.2rem; border: 1px solid var(--linea); background: #fff; }
+.debate-botones { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.debate-botones .boton { display: inline-flex; align-items: center; gap: .5rem; }
+.debate-botones .boton svg { width: 18px; height: 18px; }
+.debate-volumen { width: 9rem; accent-color: var(--rojo); }
+.debate-controles-texto { margin: 0; }
+
+/* Escaleta, votación y resultado */
+.debate-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.2rem; align-items: start; }
+.debate-bloque h3 { margin: 1rem 0 .3rem; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+.debate-bloque ol { list-style: none; margin: 0; padding: 0; }
+.debate-bloque li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-height: 2.4rem; padding: .25rem 0 .25rem .6rem; border-left: 3px solid var(--color-partido); border-bottom: 1px solid var(--linea); font-size: .9rem; }
+.debate-bloque li.pasado { color: var(--tinta-suave); }
+.debate-bloque li.actual { background: #FFF1F3; }
+.debate-bloque time { font-variant-numeric: tabular-nums; color: var(--tinta-suave); }
+.debate-fila-quien { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.debate-fila-lado audio { width: 13rem; height: 2rem; }
+.debate-ahora { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--rojo); }
+
+.debate-candidatos, .debate-resultado { list-style: none; margin: .8rem 0 0; padding: 0; }
+.debate-candidatos li, .debate-resultado li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .7rem 0 .7rem .7rem; border-left: 3px solid var(--color-partido); border-bottom: 1px solid var(--linea); }
+.debate-candidatos li.votado { background: #FFF1F3; }
+.debate-candidatos strong, .debate-resultado strong { display: block; }
+.debate-resultado li { grid-template-columns: 2.2rem auto minmax(0, 1fr) auto; }
+.debate-resultado li.ganador { background: #F3F3F5; }
+.debate-puesto { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.debate-efecto { font-size: .85rem; font-weight: 700; }
+.debate-efecto.sube { color: #1E7B3A; }
+.debate-efecto.baja { color: var(--rojo); }

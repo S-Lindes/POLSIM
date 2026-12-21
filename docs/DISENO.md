@@ -197,6 +197,29 @@ viernes no concurre a las elecciones.
 - Desde entonces **todos los jugadores** ven en «Inicio» la tarjeta **Candidaturas proclamadas**:
   por circunscripción, qué partidos se presentan y quién encabeza cada lista.
 
+**Debate electoral en directo ✅** (tarjeta en «Inicio» y pantalla «Debate»):
+- Se prepara al empezar el **sábado**: participan los **líderes** de los **4 partidos con más voto
+  en la encuesta del sábado** (al menos 2; si no, ese sábado no hay debate).
+- **4 bloques**: los 4 temas que más **preocupan a la ciudadanía** (§7.5). En cada bloque cada
+  líder habla **3 minutos** (con 4 líderes, 12 minutos por bloque); el orden rota de un bloque a
+  otro. Al final, el **minuto de oro**: 1 minuto cada uno, del que menos voto tiene al que más.
+  Con 4 líderes, de 20:00 a 20:52.
+- **Hablan con su micrófono** (la web pide permiso al navegador). El participante entra al plató
+  desde media hora antes y enciende el micrófono; solo se emite en sus turnos. Los espectadores
+  pulsan «Escuchar en directo» y oyen al que tiene el turno con 1–2 segundos de retraso. Se ve el
+  reloj del turno, quién habla, quién está conectado y cuántos escuchan.
+- Cada turno se **graba** y queda en la **escaleta** para escucharlo después.
+- **Votación de 21:00 a 23:59**: cada jugador vota una vez quién ha ganado (no a sí mismo ni a
+  quien no se presentó). **A medianoche**, en todas las circunscripciones:
+  - el **ganador**, **+3** puntos de popularidad; el **segundo**, **+1**;
+  - todos los que se **presentaron**, **+0,5** más;
+  - quien debía ir y **no se presentó**, **−1**.
+  Se anuncia en el chat de cada partido y el resultado se ve en «Inicio» el domingo.
+- Un administrador puede **empezar un debate ahora mismo** (en «Administración»). Si no es el
+  sábado electoral es **de prueba**: basta un participante y no cambia la popularidad.
+- 🟡 Técnica: el audio va en trozos de 2 segundos por Supabase Realtime (canal privado: solo
+  emiten los participantes). Cada cliente solo reproduce al que tiene el turno.
+
 ### 3.5 Ocupaciones ✅ (de momento)
 Lista cerrada. Cada ocupación da una **influencia** y un **patrimonio** iniciales (en coronas, §5).
 El nombre se adapta al género del personaje.

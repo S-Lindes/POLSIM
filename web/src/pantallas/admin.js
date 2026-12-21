@@ -11,7 +11,7 @@ const HORA = new Intl.DateTimeFormat('es-ES', {
  * Sección «Administración», solo para administradores. El servidor comprueba
  * que lo eres: aunque alguien pinte este botón, no puede pasar de día.
  */
-export async function contenidoAdmin(_personaje, { alRecargar } = {}) {
+export async function contenidoAdmin(_personaje, { alRecargar, alIrADebate } = {}) {
   // ------------------------------------------------------------ día actual
   const diaGrande = el('strong', { class: 'admin-dia-numero' });
   const diaTexto = el('p', { class: 'admin-dia-texto' });
@@ -112,6 +112,42 @@ export async function contenidoAdmin(_personaje, { alRecargar } = {}) {
     botonReinicio,
     errorReinicio);
 
+  // ------------------------------------------------------------ debate ahora
+  const errorDebate = el('p', { class: 'error', role: 'alert', hidden: true });
+  const botonDebate = el('button', { type: 'button', class: 'boton boton-secundario' }, 'Empezar un debate ahora');
+  let armadoDebate = null;
+  const desarmarDebate = () => {
+    armadoDebate = null;
+    botonDebate.textContent = 'Empezar un debate ahora';
+    botonDebate.classList.remove('confirmando');
+  };
+  botonDebate.addEventListener('click', async () => {
+    errorDebate.hidden = true;
+    if (!armadoDebate) {
+      botonDebate.textContent = 'Pulsa otra vez: empieza en 30 segundos';
+      botonDebate.classList.add('confirmando');
+      armadoDebate = setTimeout(desarmarDebate, 4000);
+      return;
+    }
+    clearTimeout(armadoDebate);
+    botonDebate.disabled = true;
+    const { error: fallo } = await supabase.rpc('empezar_debate_ahora');
+    botonDebate.disabled = false;
+    desarmarDebate();
+    if (fallo) return mostrarError(errorDebate, fallo.message);
+    sonido.exito();
+    alIrADebate?.();
+  });
+
+  const tarjetaDebate = el('section', { class: 'tarjeta' },
+    el('h3', { class: 'subtitulo' }, 'Debate electoral'),
+    el('p', { class: 'nota' },
+      'Para probar el audio. Empieza el debate de hoy dentro de 30 segundos, con los líderes de los partidos con más voto en la encuesta de hoy (si ya había uno hoy, vuelve a empezar). ',
+      'Si hoy no es el sábado electoral, es de prueba: basta un participante y no cambia la popularidad.'),
+    el('p', { class: 'nota' }, 'Para oírte, abre el debate en otra pestaña o en otro dispositivo y pulsa «Escuchar en directo».'),
+    botonDebate,
+    errorDebate);
+
   // ------------------------------------------------------------ historial
   const lista = el('ol', { class: 'admin-historial' });
   async function pintarHistorial() {
@@ -140,6 +176,6 @@ export async function contenidoAdmin(_personaje, { alRecargar } = {}) {
         el('p', { class: 'nota' }, 'Solo lo ven las cuentas con permisos de administrador.'))),
     el('div', { class: 'panel admin-cuerpo' },
       el('div', { class: 'panel-columna' }, reloj, tarjetaReinicio),
-      el('div', { class: 'panel-columna' }, historial)),
+      el('div', { class: 'panel-columna' }, tarjetaDebate, historial)),
   );
 }

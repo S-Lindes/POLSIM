@@ -9,9 +9,10 @@ import { contenidoCalendario } from './calendario.js';
 import { contenidoCampana } from './avales.js';
 import { contenidoInternet } from './internet.js';
 import { contenidoListas } from './elecciones.js';
+import { contenidoDebate } from './debate.js';
 
 /** Pantallas que no están en la barra lateral, y qué sección marcan en ella. */
-const SUBSECCIONES = { campana: 'partido', listas: 'partido' };
+const SUBSECCIONES = { campana: 'partido', listas: 'partido', debate: 'inicio' };
 
 /** Secciones de la barra lateral, en orden. */
 const SECCIONES = [
@@ -80,6 +81,8 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     alIrAPartido: () => ir('partido'),
     alIrACampana: () => ir('campana'),
     alIrAListas: () => ir('listas'),
+    alIrADebate: () => ir('debate'),
+    alVolver: () => ir('inicio'),
     alIrAChirper: () => ir('chirper'),
   };
 
@@ -92,6 +95,7 @@ export async function pantallaJuego(personaje, { seccion = 'inicio', alCambiarSe
     if (clave === 'campana') return contenidoCampana(personaje, opciones);
     if (clave === 'chirper') return contenidoInternet(personaje, opciones);
     if (clave === 'listas') return contenidoListas(personaje, opciones);
+    if (clave === 'debate') return contenidoDebate(personaje, opciones);
     return contenidoInicio(personaje, opciones);
   }
 
