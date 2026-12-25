@@ -27,6 +27,7 @@ el turno se resuelve automáticamente a una hora fija. Habrá eventos puntuales 
 | Comando | Qué hace |
 |---|---|
 | `npm install` | Instala las dependencias (solo la primera vez) |
+| Doble clic en `Abrir POLSIM.bat` | Arranca el juego en local y lo abre en el navegador (Windows). Cerrar la ventana negra lo apaga |
 | `npm run dev` | Arranca el juego en local en http://localhost:5173 |
 | `npm run build` | Genera la versión publicable en `dist/` |
 | `npx supabase migration new <nombre>` | Crea un archivo de migración nuevo |
